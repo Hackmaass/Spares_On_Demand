@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { updateLine } from "@/app/actions";
 import { FitChip } from "@/components/fit";
+import { PixelIcon } from "@/components/pixel-icon";
 import { OrderSummary } from "@/components/summary";
 import { formatINR } from "@/lib/money";
 import { cartLines, savedBike } from "@/lib/session";
@@ -37,11 +38,11 @@ export default async function Cart() {
                       <input type="hidden" name="seller" value={offer.sellerId} />
                     </>
                   );
-                  const step = (to: number, label: string, text: string, disabled = false) => (
+                  const step = (to: number, label: string, icon: "minus" | "plus", disabled = false) => (
                     <form action={updateLine}>
                       {ids}
                       <input type="hidden" name="qty" value={to} />
-                      <button className="btn btn-quiet w-12" aria-label={`${label}: ${part.name}`} disabled={disabled}>{text}</button>
+                      <button className="btn btn-quiet w-12 px-0" aria-label={`${label}: ${part.name}`} disabled={disabled}><PixelIcon name={icon} size={14} /></button>
                     </form>
                   );
                   return (
@@ -59,9 +60,9 @@ export default async function Cart() {
                       {fitment.state === "NO" && <p className="mt-2 text-sm text-red">{s.cart.warnNo}</p>}
                       {fitment.state === "CHECK" && <p className="mt-2 text-sm text-orange"><Link href="/garage" className="underline">{s.cart.warnCheck}</Link></p>}
                       <div className="mt-2 flex items-center gap-2">
-                        {step(qty - 1, s.cart.less, "−", qty <= 1)}
+                        {step(qty - 1, s.cart.less, "minus", qty <= 1)}
                         <span className="w-8 text-center font-bold" aria-label={s.buy.qty}>{qty}</span>
-                        {step(qty + 1, s.cart.more, "+", qty >= MAX_QTY)}
+                        {step(qty + 1, s.cart.more, "plus", qty >= MAX_QTY)}
                         <form action={updateLine} className="ml-auto">
                           {ids}
                           <input type="hidden" name="qty" value="0" />
@@ -77,7 +78,13 @@ export default async function Cart() {
         </div>
         <div className="h-fit lg:sticky lg:top-24">
           <OrderSummary cart={cart} />
-          <Link href="/checkout" className="btn btn-gold mt-3 w-full">{s.cart.checkout}</Link>
+          <div className="buybar mt-3 flex items-center justify-between gap-3">
+            <p className="leading-tight lg:hidden">
+              <span className="block text-sm text-dim">{s.cart.total}</span>
+              <span className="text-lg font-bold">{formatINR(cart.total)}</span>
+            </p>
+            <Link href="/checkout" className="btn btn-gold min-w-40 lg:w-full">{s.cart.checkout}</Link>
+          </div>
         </div>
       </div>
     </div>

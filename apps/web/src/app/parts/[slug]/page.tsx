@@ -60,7 +60,7 @@ export default async function PartPage({ params }: Props) {
 
       {/* fitment first, before the price */}
       <section aria-label={s.part.compatibility} className={`fit fit-${fit.state} !flex w-full flex-col !items-start gap-2 !px-3 !py-2 !text-base`}>
-        <p className="flex items-center gap-3 text-xl font-bold md:text-2xl">
+        <p className="flex items-center gap-3 text-xl font-bold text-balance md:text-2xl">
           <PixelIcon name={fit.state === "FITS" ? "fits" : fit.state === "NO" ? "no" : fit.state === "CHECK" ? "check" : "bike"} size={28} className="shrink-0" />
           {headline}
         </p>
@@ -72,7 +72,7 @@ export default async function PartPage({ params }: Props) {
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[3fr_2fr]">
         <div className="min-w-0">
-          <h1 className="h1">{part.name}</h1>
+          <h1 className="text-3xl leading-tight font-bold text-balance break-words md:text-4xl">{part.name}</h1>
           <p className="mt-2 text-sm break-words text-dim">{s.part.printed}: {part.catalogueName}</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <span className="text-dim">{s.part.number}</span>
@@ -102,7 +102,13 @@ export default async function PartPage({ params }: Props) {
           <p className="mt-3 font-semibold">{s.buy.dispatch(best.dispatchDays)}</p>
           <p className="text-dim">{s.buy.soldBy(best.sellerName)}</p>
           <p className="mt-3 mb-2 text-sm">{s.buy.perBike(part.qty)}</p>
-          <AddToCart partNo={part.partNo} sellerId={best.sellerId} qty={part.qty} name={part.name} withQty />
+          <AddToCart partNo={part.partNo} sellerId={best.sellerId} qty={part.qty} name={part.name} withQty
+            bar={
+              <>
+                <span className="block text-lg leading-tight font-bold">{formatINR(best.price)}</span>
+                <FitChip state={fit.state} />
+              </>
+            } />
           {others.length > 0 && (
             <div className="mt-5 border-t-2 border-line pt-3">
               <h2 className="font-semibold">{s.buy.otherSellers}</h2>

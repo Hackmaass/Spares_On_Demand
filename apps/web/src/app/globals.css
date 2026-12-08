@@ -40,8 +40,8 @@ a { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 @layer components {
   .shell { width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: 1rem; }
   .pixel { font-family: var(--font-pixel); font-weight: 400; line-height: 0.95; letter-spacing: 0.01em; text-wrap: balance; }
-  .h1 { font-family: var(--font-pixel); font-size: clamp(2.25rem, 5vw, 3.25rem); line-height: 1; text-wrap: balance; overflow-wrap: anywhere; }
-  .h2 { font-family: var(--font-pixel); font-size: clamp(1.9rem, 3.6vw, 2.5rem); line-height: 1; text-wrap: balance; }
+  .h1 { font-family: var(--font-pixel); text-transform: uppercase; font-size: clamp(2.25rem, 5vw, 3.25rem); line-height: 1; text-wrap: balance; overflow-wrap: anywhere; }
+  .h2 { font-family: var(--font-pixel); text-transform: uppercase; font-size: clamp(1.9rem, 3.6vw, 2.5rem); line-height: 1; text-wrap: balance; }
   .partno { font-weight: 600; letter-spacing: 0.04em; overflow-wrap: anywhere; }
   .link { color: var(--color-cyan); text-decoration-line: underline; }
   .link:hover { color: var(--color-ink); }
@@ -74,6 +74,21 @@ a { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 
   .swatch { width: 1.75rem; height: 1.75rem; border: 2px solid var(--color-ink); box-shadow: inset 0 0 0 2px var(--color-night); flex: none; }
   .row-list > * + * { border-top: 2px solid var(--color-line); }
+
+  /* hero: the same sky bands and road the canvas paints, for the moment before it does */
+  .night-sky { background: linear-gradient(to bottom, #07070f 0 14%, #0b0a1d 14% 28%, #120f2f 28% 42%, #1c1342 42% 56%, #2c1750 56% 70%, #451a55 70% 84%, #3c3f66 84% 85%, #12121e 85%); }
+  /* one dark line per art pixel */
+  .scanlines { background: repeating-linear-gradient(to top, transparent 0 calc(var(--art-px, 4px) - 1px), rgb(0 0 0 / 0.22) calc(var(--art-px, 4px) - 1px) var(--art-px, 4px)); }
+}
+
+/* phone and tablet: price and the one action stay in reach, above the tab bar. Unlayered on purpose, to beat utilities. */
+@media (width < 64rem) {
+  html { scroll-padding-bottom: 9rem; }
+  .buybar { position: fixed; inset-inline: 0; bottom: calc(3.625rem + env(safe-area-inset-bottom)); z-index: 30; margin: 0; flex-wrap: nowrap; padding: 0.5rem 0.75rem; background: var(--color-night); border-top: 2px solid var(--color-line); }
+  body:has(.buybar) footer { padding-bottom: 11rem; }
+}
+@media (48rem <= width < 64rem) {
+  .buybar { bottom: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

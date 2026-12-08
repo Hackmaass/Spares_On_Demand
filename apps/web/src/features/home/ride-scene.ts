@@ -67,9 +67,6 @@ export function drawBike(c: Ctx, x: number, ground: number, paintId: ColourId | 
   const axle = ground - 18;
   const spin = frame * 0.55;
 
-  // shadow
-  for (let i = -58; i < 58; i += 2) px(c, x + i, ground + 1, "#05050a", 2, 2);
-
   wheel(c, x - 39, axle, spin);
   wheel(c, x + 39, axle, spin);
 
@@ -103,9 +100,9 @@ export function drawBike(c: Ctx, x: number, ground: number, paintId: ColourId | 
   line(c, P(18, -31), P(19, -17), "#b6b9d4", 3);
   line(c, P(19, -17), P(10, -10), "#b6b9d4", 3);
   line(c, P(10, -10), P(-20, -10), "#b6b9d4", 3);
-  line(c, P(-20, -11), P(-56, -17), "#d8dae9", 6);
-  line(c, P(-22, -13), P(-56, -19), "#ffffff", 1);
-  line(c, P(-57, -17), P(-59, -17), "#14141c", 5);
+  line(c, P(-20, -11), P(-56, -17), "#d8dae9", 4);
+  line(c, P(-22, -12), P(-56, -18), "#ffffff", 1);
+  line(c, P(-57, -17), P(-59, -17), "#14141c", 4);
 
   // tank
   const tank: Pt[] = [P(-11, -41), P(-6, -51), P(5, -56), P(19, -55), P(26, -49), P(24, -43), P(10, -40), P(0, -38)];
@@ -134,6 +131,29 @@ export function drawBike(c: Ctx, x: number, ground: number, paintId: ColourId | 
   disc(c, x + 10, ground - 55 - bob, 2, "#c9cbe0");
 }
 
+let layers: HTMLCanvasElement[] | undefined;
+
+/** Draws onto a spare canvas first, so the bike gets a 1px dark edge that keeps it clear of the city. */
+function outlined(c: Ctx, w: number, h: number, draw: (art: Ctx) => void) {
+  layers ??= [document.createElement("canvas"), document.createElement("canvas")];
+  const [art, edge] = layers.map((el) => {
+    if (el.width !== w || el.height !== h) {
+      el.width = w;
+      el.height = h;
+    }
+    const ctx = el.getContext("2d")!;
+    ctx.clearRect(0, 0, w, h);
+    return ctx;
+  });
+  draw(art);
+  edge.drawImage(art.canvas, 0, 0);
+  edge.globalCompositeOperation = "source-in";
+  px(edge, 0, 0, "#05050a", w, h);
+  edge.globalCompositeOperation = "source-over";
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) c.drawImage(edge.canvas, dx, dy);
+  c.drawImage(art.canvas, 0, 0);
+}
+
 const noise = (n: number) => {
   const v = Math.sin(n * 127.1) * 43758.5453;
   return v - Math.floor(v);
@@ -141,7 +161,8 @@ const noise = (n: number) => {
 
 export function drawScene(c: Ctx, w: number, h: number, opts: { frame: number; paint: ColourId | "none"; flash: boolean; bikeX: number }) {
   const { frame, paint, flash, bikeX } = opts;
-  const road = h - Math.max(18, Math.round(h * 0.16));
+  const road = h - 18;
+  const narrow = w < 240;
 
   // sky in flat bands with a dithered seam between each
   const bands = ["#07070f", "#0b0a1d", "#120f2f", "#1c1342", "#2c1750", "#451a55"];
@@ -154,8 +175,10 @@ export function drawScene(c: Ctx, w: number, h: number, opts: { frame: number; p
     const twinkle = (frame + i * 7) % 40 < 4;
     px(c, noise(i) * w, noise(i + 99) * road * 0.6, twinkle ? "#ffffff" : "#7d80ad");
   }
-  disc(c, Math.round(w * 0.56), Math.round(h * 0.22), 7, "#ffe9a8");
-  disc(c, Math.round(w * 0.56) - 3, Math.round(h * 0.22) - 2, 6, "#0b0a1d");
+  const moonX = Math.round(w * (narrow ? 0.11 : 0.56));
+  const moonY = narrow ? 14 : Math.round(h * 0.22);
+  disc(c, moonX, moonY, 7, "#ffe9a8");
+  disc(c, moonX - 3, moonY - 2, 6, "#0b0a1d");
 
   // far hills, then the city, scrolling at different speeds
   for (let x = 0; x < w; x++) {
@@ -178,13 +201,13 @@ export function drawScene(c: Ctx, w: number, h: number, opts: { frame: number; p
   px(c, 0, road, "#3c3f66", w, 1);
   const kerb = (frame * 5) % 16;
   for (let x = -kerb; x < w; x += 16) {
-    px(c, x, road + 1, "#ff3d2e", 8, 2);
-    px(c, x + 8, road + 1, "#f5f5f7", 8, 2);
+    px(c, x, road + 5, "#ff3d2e", 8, 2);
+    px(c, x + 8, road + 5, "#f5f5f7", 8, 2);
   }
   const dash = (frame * 7) % 36;
   for (let x = -dash; x < w; x += 36) px(c, x, h - 6, "#ffc83d", 18, 2);
 
-  const ground = road + Math.round((h - road) * 0.45);
+  const ground = road; // tyres sit on the road line, above the kerb
 
   // headlamp beam on the road ahead
   c.globalAlpha = 0.14;
@@ -200,5 +223,7 @@ export function drawScene(c: Ctx, w: number, h: number, opts: { frame: number; p
   // tail-light trail
   for (let i = 1; i < 7; i++) px(c, bikeX - 47 - i * 4, ground - 42, i < 3 ? "#ff3d2e" : "#8e231b", 3, 2);
 
-  drawBike(c, bikeX, ground, paint, frame, flash);
+  // dithered contact shadow
+  for (let i = -56; i < 56; i++) for (let j = 1; j <= 2; j++) if ((i + j) % 2 === 0) px(c, bikeX + i, ground + j, "#05050a");
+  outlined(c, w, h, (art) => drawBike(art, bikeX, ground, paint, frame, flash));
 }

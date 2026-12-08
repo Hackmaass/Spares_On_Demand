@@ -27,7 +27,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en-IN" className={`${barlow.variable} ${jersey.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <a href="#main" className="btn btn-gold sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50">{s.skip}</a>
-        <p className="border-b-2 border-line bg-panel px-4 py-1 text-center text-sm text-dim">{s.demo.bar}</p>
+        <p className="border-b-2 border-line bg-panel px-4 py-1 text-center text-sm text-dim">{s.demo.bar} <span className="max-md:hidden">{s.demo.barMore}</span></p>
         <Header bikeLabel={bikeLabel} count={cart.reduce((n, l) => n + l.q, 0)} />
         <main id="main" className="flex-1">{children}</main>
         <footer className="mt-16 border-t-2 border-line bg-panel pt-8 pb-24 text-sm text-dim md:pb-8">

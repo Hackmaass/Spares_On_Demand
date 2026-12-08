@@ -84,6 +84,27 @@ test("find a part on a drawing and add it", async ({ page }) => {
   await expect(page.getByRole("status").filter({ hasText: "Added to cart" })).toBeVisible();
 });
 
+test("a link to a key shows that part on arrival", async ({ page }) => {
+  await page.goto(`${BIKE}/diagrams/clutch?h=14`);
+  await expect(page.getByText("575587/A").filter({ visible: true }).first()).toBeInViewport();
+});
+
+test("the buy action and the tank picker are on the first screen", async ({ page, isMobile }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Ventura Blue", exact: true })).toBeInViewport({ ratio: 1 });
+  await page.getByRole("button", { name: "Pause the animation" }).click();
+  await expect(page.getByRole("button", { name: "Play the animation" })).toBeVisible();
+  if (!isMobile) return;
+  await page.goto("/parts/575139-f-filter-comp-engine-oil");
+  await page.getByRole("button", { name: "One more" }).click();
+  const add = page.getByRole("button", { name: "Add to cart", exact: true });
+  await expect(add).toBeInViewport({ ratio: 1 });
+  await add.click();
+  await expect(page.getByRole("link", { name: "Cart, 2 items" })).toBeVisible();
+  await page.goto("/cart");
+  await expect(page.getByRole("link", { name: "Checkout" })).toBeInViewport({ ratio: 1 });
+});
+
 test("service basket, listings, empty and error states", async ({ page }) => {
   await page.goto(`${BIKE}/service-kit`);
   await sound(page);

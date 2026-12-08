@@ -1,9 +1,13 @@
 // Every customer-facing sentence, so Hindi can be added as a second object of the same shape.
+import { DRAWINGS_ON } from "./flags";
+
+const drawn = (yes: string, no: string) => (DRAWINGS_ON ? yes : no);
+
 export const s = {
   brand: "Spares on Demand",
   tagline: "Parts for the Continental GT 650",
   skip: "Skip to content",
-  nav: { home: "Home", parts: "Parts", drawings: "Drawings", service: "Service basket", garage: "My Garage", cart: "Cart" },
+  nav: { home: "Home", parts: "Parts", drawings: drawn("Drawings", "Tables"), service: "Service basket", garage: "My Garage", cart: "Cart" },
   header: {
     addBike: "Add your bike",
     cartLabel: (n: number) => (n === 1 ? "Cart, 1 item" : `Cart, ${n} items`),
@@ -12,7 +16,8 @@ export const s = {
     search: "Search",
   },
   demo: {
-    bar: "Demo store: prices, sellers and delivery are made up. Part numbers come from the GT 650 parts book.",
+    bar: "Demo store: prices, sellers and delivery are made up.",
+    barMore: "Part numbers come from the GT 650 parts book.",
     price: "Demo price",
   },
   home: {
@@ -20,23 +25,23 @@ export const s = {
     sub: "The whole Continental GT 650 BS6 parts book, checked against your bike.",
     placeholder: "575139/F or pads",
     find: "Find it",
-    drawings: "Open the drawings",
+    drawings: drawn("Open the drawings", "Open the part tables"),
+    pause: "Pause the animation",
+    play: "Play the animation",
     tank: "Select your tank",
     tankSaved: (name: string) => `${name} saved to My Garage`,
     tankHint: "Paint changes which tank and decals fit.",
     categories: "Pick a part of the bike",
     partsCount: (n: number) => `${n} parts`,
-    proofTitle: "Don't know the name? Point at it.",
-    proofBody: "Every drawing from the parts book is numbered. Tap a number, get the exact part, with the quantity your bike uses.",
-    proofOpen: (title: string) => `Open the ${title} drawing`,
+    proofTitle: drawn("Don't know the name? Point at it.", "Know the area? Start there."),
+    proofBody: drawn(
+      "Every drawing from the parts book is numbered. Tap a number, get the exact part, with the quantity your bike uses.",
+      "Every table from the parts book lists each key number, the exact part and the quantity your bike uses.",
+    ),
+    proofOpen: (title: string) => drawn(`Open the ${title} drawing`, `Open the ${title} parts table`),
     basketTitle: "Service basket",
     basketBody: "Common wear parts for a weekend service, ready to add together.",
     basketOpen: "Build the basket",
-    facts: [
-      ["Part numbers, not guesses", "Search by number or name. Old and alternate numbers are quoted exactly as the book states them."],
-      ["Fit is checked for your bike", "Save your tank paint once. Anything that depends on it says so before you pay."],
-      ["Find it by looking", "Numbered drawings link straight to the part and how many you need."],
-    ],
   },
   fit: {
     fits: "Fits your GT 650",
@@ -78,7 +83,7 @@ export const s = {
     unconfirmed: "We have not confirmed that the other number fits the same way, so check before you swap.",
     where: "Where it sits",
     key: (k: string) => `Key ${k}`,
-    viewDrawing: "View in drawing",
+    viewDrawing: drawn("View in drawing", "View in table"),
     alsoNeeded: "Usually renewed with it",
     compatibility: "Compatibility",
     bike: "Bike",
@@ -93,17 +98,21 @@ export const s = {
     showAll: "Show all",
     hide: "Show only parts that fit",
     sort: "Sort",
-    sorts: { relevance: "Best match", low: "Price: low to high", high: "Price: high to low" },
+    sorts: { relevance: "Best match", low: "₹ low–high", high: "₹ high–low" },
     previous: "Previous",
     next: "Next",
     page: (a: number, b: number) => `Page ${a} of ${b}`,
     noteLead: (q: string) => `${q} is not listed on its own.`,
     emptyTitle: (q: string) => `No parts found for “${q}”`,
-    emptyBody: "Try a shorter word, the part number from the old part, or find it on a drawing.",
+    emptyBody: drawn(
+      "Try a shorter word, the part number from the old part, or find it on a drawing.",
+      "Try a shorter word, the part number from the old part, or look through the part tables.",
+    ),
     startTitle: "Search the parts book",
     startBody: "Type a part number like 575139/F, or a name like “clutch cable”.",
     allCategories: "All parts",
-    figures: "Drawings in this section",
+    figures: drawn("Drawings in this section", "Part tables in this section"),
+    figure: (title: string) => drawn(`${title} drawing`, `${title} parts table`),
   },
   bike: {
     spec: "Your bike",
@@ -120,8 +129,8 @@ export const s = {
     onlyOne: "Only the Continental GT 650 BS6 is stocked for now.",
   },
   diagrams: {
-    title: "Parts drawings",
-    body: "The book's drawings, by part of the bike. Open one and tap a number.",
+    title: drawn("Parts drawings", "Parts tables"),
+    body: drawn("The book's drawings, by part of the bike. Open one and tap a number.", "The book's tables, by part of the bike. Open one to see every part in it."),
     rows: (n: number) => `${n} rows`,
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",

@@ -70,15 +70,6 @@ export default async function Home() {
           <PartList parts={SERVICE_BASKET.slice(0, 4)} bike={bikeContext(bike)} />
         </div>
       </section>
-
-      <section className="shell grid gap-8 pt-16 md:grid-cols-3">
-        {s.home.facts.map(([title, body]) => (
-          <div key={title}>
-            <h2 className="pixel text-2xl text-gold">{title}</h2>
-            <p className="mt-2 max-w-prose text-dim">{body}</p>
-          </div>
-        ))}
-      </section>
     </>
   );
 }

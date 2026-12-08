@@ -24,14 +24,14 @@ export default async function Category({ params, searchParams }: Props) {
       <nav aria-label="Breadcrumb" className="text-sm text-dim">
         <Link href="/categories" className="link inline-flex min-h-12 items-center">{s.list.allCategories}</Link> / {category.name}
       </nav>
-      <h1 className="h1 mb-4">{category.name}</h1>
+      <h1 className="h1 mb-2">{category.name}</h1>
       <h2 className="sr-only">{s.list.figures}</h2>
-      <ul className="mb-4 flex gap-2 overflow-x-auto py-1">
+      <ul className="mb-2 flex gap-2 overflow-x-auto py-1">
         {category.figures.map((id) => (
           <li key={id} className="shrink-0">
             <Link href={`/bike/${GT650.id}/diagrams/${id}`} className="btn btn-ghost text-sm">
               <PixelIcon name="drawing" size={16} />
-              {figureById(id)!.title}
+              {s.list.figure(figureById(id)!.title)}
             </Link>
           </li>
         ))}

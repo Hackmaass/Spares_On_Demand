@@ -14,7 +14,7 @@ type Props = { params: Promise<{ configId: string; figureId: string }>; searchPa
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const figure = figureById((await params).figureId);
-  return { title: figure ? `${figure.title} drawing, ${GT650.model}` : s.notFound.title };
+  return { title: figure ? `${s.list.figure(figure.title)}, ${GT650.model}` : s.notFound.title };
 }
 
 export default async function FigurePage({ params, searchParams }: Props) {

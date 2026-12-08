@@ -18,12 +18,12 @@ export function Listing({ parts, bike, query, path }: { parts: Part[]; bike: Bik
   };
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-y-2 border-line py-2">
-        <p className="font-semibold">{s.list.count(r.total)}</p>
-        <div className="flex flex-wrap items-center gap-x-1" role="group" aria-label={s.list.sort}>
+      <div className="flex items-center justify-between gap-2 border-y-2 border-line py-1">
+        <p className="shrink-0 text-sm font-semibold">{s.list.count(r.total)}</p>
+        <div className="flex items-center overflow-x-auto" role="group" aria-label={s.list.sort}>
           {SORTS.map((sort) => (
             <Link key={sort} href={href({ sort: sort === "relevance" ? undefined : sort })} aria-current={r.sort === sort ? "true" : undefined}
-              className="flex min-h-12 items-center px-2 text-sm font-semibold text-dim hover:text-cyan aria-[current=true]:text-gold aria-[current=true]:underline">
+              className="flex min-h-12 shrink-0 items-center px-1.5 text-sm font-semibold text-dim hover:text-cyan aria-[current=true]:text-gold aria-[current=true]:underline">
               {s.list.sorts[sort]}
             </Link>
           ))}

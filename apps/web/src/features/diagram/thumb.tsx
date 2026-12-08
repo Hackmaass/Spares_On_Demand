@@ -14,7 +14,7 @@ export function DrawingThumb({ figure, keyNo }: { figure: Figure; keyNo: string 
       {/* eslint-disable-next-line @next/next/no-img-element -- local-only file, not for the image optimiser */}
       <img src={url} alt={`${figure.title} drawing, key ${keyNo} marked`} width={drawing.width} height={drawing.height} loading="lazy" className="h-auto w-full" />
       {marks.map((m, i) => (
-        <span key={i} aria-hidden="true" className="absolute size-7 -translate-x-1/2 -translate-y-1/2 border-4 border-red" style={{ left: `${m.x * 100}%`, top: `${m.y * 100}%` }} />
+        <span key={i} aria-hidden="true" className="absolute size-8 -translate-x-1/2 -translate-y-1/2 border-2 border-red bg-gold/55" style={{ left: `${m.x * 100}%`, top: `${m.y * 100}%` }} />
       ))}
     </div>
   );
