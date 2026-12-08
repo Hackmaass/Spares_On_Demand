@@ -97,6 +97,9 @@ describe("imported books", () => {
     });
     expect(clashes).toEqual([]);
   });
+  it("writes paint names as names", () => {
+    expect(partByNumber("148720")!.name).toContain("Ventura Blue");
+  });
   it("gives every part a unique page address", () => {
     expect(new Set(parts.map((p) => p.slug)).size).toBe(parts.length);
   });

@@ -1,0 +1,465 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T20:43:03+00:00",
+  "title": "Design System: Spares on Demand",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Counter Grey",
+        "canonical": "#f4f5f7",
+        "tonalRamp": [
+          "oklch(15% 0.002 265)",
+          "oklch(26% 0.003 265)",
+          "oklch(38% 0.003 265)",
+          "oklch(49% 0.003 265)",
+          "oklch(61% 0.003 265)",
+          "oklch(72% 0.003 265)",
+          "oklch(84% 0.002 265)",
+          "oklch(95% 0.001 265)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#dfe3e8",
+        "tonalRamp": [
+          "oklch(15% 0.005 254)",
+          "oklch(26% 0.007 254)",
+          "oklch(38% 0.008 254)",
+          "oklch(49% 0.008 254)",
+          "oklch(61% 0.008 254)",
+          "oklch(72% 0.008 254)",
+          "oklch(84% 0.006 254)",
+          "oklch(95% 0.003 254)"
+        ]
+      },
+      "edge": {
+        "role": "neutral",
+        "displayName": "Control Edge",
+        "canonical": "#8a939e",
+        "tonalRamp": [
+          "oklch(15% 0.013 253)",
+          "oklch(26% 0.018 253)",
+          "oklch(38% 0.019 253)",
+          "oklch(49% 0.019 253)",
+          "oklch(61% 0.019 253)",
+          "oklch(72% 0.019 253)",
+          "oklch(84% 0.014 253)",
+          "oklch(95% 0.007 253)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#15191e",
+        "tonalRamp": [
+          "oklch(15% 0.008 254)",
+          "oklch(26% 0.011 254)",
+          "oklch(38% 0.012 254)",
+          "oklch(49% 0.012 254)",
+          "oklch(61% 0.012 254)",
+          "oklch(72% 0.011 254)",
+          "oklch(84% 0.008 254)",
+          "oklch(95% 0.004 254)"
+        ]
+      },
+      "dim": {
+        "role": "neutral",
+        "displayName": "Dim Ink",
+        "canonical": "#525b66",
+        "tonalRamp": [
+          "oklch(15% 0.014 253)",
+          "oklch(26% 0.020 253)",
+          "oklch(38% 0.021 253)",
+          "oklch(49% 0.021 253)",
+          "oklch(61% 0.021 253)",
+          "oklch(72% 0.020 253)",
+          "oklch(84% 0.015 253)",
+          "oklch(95% 0.007 253)"
+        ]
+      },
+      "bar": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "#1d232a",
+        "tonalRamp": [
+          "oklch(15% 0.010 252)",
+          "oklch(26% 0.015 252)",
+          "oklch(38% 0.016 252)",
+          "oklch(49% 0.016 252)",
+          "oklch(61% 0.016 252)",
+          "oklch(72% 0.015 252)",
+          "oklch(84% 0.011 252)",
+          "oklch(95% 0.005 252)"
+        ]
+      },
+      "bar-dim": {
+        "role": "neutral",
+        "displayName": "Graphite Dim",
+        "canonical": "#c3cad2",
+        "tonalRamp": [
+          "oklch(15% 0.009 252)",
+          "oklch(26% 0.013 252)",
+          "oklch(38% 0.014 252)",
+          "oklch(49% 0.014 252)",
+          "oklch(61% 0.014 252)",
+          "oklch(72% 0.013 252)",
+          "oklch(84% 0.009 252)",
+          "oklch(95% 0.005 252)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Petrol Teal",
+        "canonical": "#0a6c74",
+        "tonalRamp": [
+          "oklch(15% 0.053 204)",
+          "oklch(26% 0.075 204)",
+          "oklch(38% 0.080 204)",
+          "oklch(49% 0.080 204)",
+          "oklch(61% 0.080 204)",
+          "oklch(72% 0.077 204)",
+          "oklch(84% 0.056 204)",
+          "oklch(95% 0.027 204)"
+        ]
+      },
+      "accent-strong": {
+        "role": "primary",
+        "displayName": "Deep Petrol",
+        "canonical": "#084f55",
+        "tonalRamp": [
+          "oklch(15% 0.042 204)",
+          "oklch(26% 0.059 204)",
+          "oklch(38% 0.064 204)",
+          "oklch(49% 0.064 204)",
+          "oklch(61% 0.064 204)",
+          "oklch(72% 0.061 204)",
+          "oklch(84% 0.045 204)",
+          "oklch(95% 0.022 204)"
+        ]
+      },
+      "accent-tint": {
+        "role": "primary",
+        "displayName": "Petrol Wash",
+        "canonical": "#e5f1f2",
+        "tonalRamp": [
+          "oklch(15% 0.008 203)",
+          "oklch(26% 0.012 203)",
+          "oklch(38% 0.013 203)",
+          "oklch(49% 0.013 203)",
+          "oklch(61% 0.013 203)",
+          "oklch(72% 0.012 203)",
+          "oklch(84% 0.009 203)",
+          "oklch(95% 0.004 203)"
+        ]
+      },
+      "fit": {
+        "role": "fitment",
+        "displayName": "Fits Green",
+        "canonical": "#17692f",
+        "tonalRamp": [
+          "oklch(15% 0.078 149)",
+          "oklch(26% 0.110 149)",
+          "oklch(38% 0.119 149)",
+          "oklch(49% 0.119 149)",
+          "oklch(61% 0.119 149)",
+          "oklch(72% 0.113 149)",
+          "oklch(84% 0.083 149)",
+          "oklch(95% 0.040 149)"
+        ]
+      },
+      "fit-tint": {
+        "role": "fitment",
+        "displayName": "Fits Wash",
+        "canonical": "#e7f4eb",
+        "tonalRamp": [
+          "oklch(15% 0.012 156)",
+          "oklch(26% 0.017 156)",
+          "oklch(38% 0.018 156)",
+          "oklch(49% 0.018 156)",
+          "oklch(61% 0.018 156)",
+          "oklch(72% 0.017 156)",
+          "oklch(84% 0.013 156)",
+          "oklch(95% 0.006 156)"
+        ]
+      },
+      "no": {
+        "role": "fitment",
+        "displayName": "No-Fit Red",
+        "canonical": "#a8201a",
+        "tonalRamp": [
+          "oklch(15% 0.114 28)",
+          "oklch(26% 0.160 28)",
+          "oklch(38% 0.172 28)",
+          "oklch(49% 0.172 28)",
+          "oklch(61% 0.172 28)",
+          "oklch(72% 0.165 28)",
+          "oklch(84% 0.121 28)",
+          "oklch(95% 0.059 28)"
+        ]
+      },
+      "no-tint": {
+        "role": "fitment",
+        "displayName": "No-Fit Wash",
+        "canonical": "#fdeceb",
+        "tonalRamp": [
+          "oklch(15% 0.012 22)",
+          "oklch(26% 0.017 22)",
+          "oklch(38% 0.019 22)",
+          "oklch(49% 0.019 22)",
+          "oklch(61% 0.019 22)",
+          "oklch(72% 0.018 22)",
+          "oklch(84% 0.013 22)",
+          "oklch(95% 0.006 22)"
+        ]
+      },
+      "check": {
+        "role": "fitment",
+        "displayName": "Check Amber",
+        "canonical": "#7a4a00",
+        "tonalRamp": [
+          "oklch(15% 0.066 68)",
+          "oklch(26% 0.092 68)",
+          "oklch(38% 0.100 68)",
+          "oklch(49% 0.100 68)",
+          "oklch(61% 0.100 68)",
+          "oklch(72% 0.095 68)",
+          "oklch(84% 0.070 68)",
+          "oklch(95% 0.034 68)"
+        ]
+      },
+      "check-tint": {
+        "role": "fitment",
+        "displayName": "Check Wash",
+        "canonical": "#fff3d9",
+        "tonalRamp": [
+          "oklch(15% 0.024 86)",
+          "oklch(26% 0.034 86)",
+          "oklch(38% 0.036 86)",
+          "oklch(49% 0.036 86)",
+          "oklch(61% 0.036 86)",
+          "oklch(72% 0.035 86)",
+          "oklch(84% 0.025 86)",
+          "oklch(95% 0.012 86)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page title."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section and card headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text and field input."
+      },
+      "body-small": {
+        "displayName": "Body small",
+        "purpose": "Secondary lines, labels, footer."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Primary and outline button text, uppercase."
+      },
+      "part-number": {
+        "displayName": "Part number",
+        "purpose": "Part and order numbers."
+      },
+      "fit-chip": {
+        "displayName": "Fit chip",
+        "purpose": "Fitment state words."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 2px rgb(21 25 30 / 0.06), 0 4px 12px rgb(21 25 30 / 0.05)",
+        "purpose": "Cards and toast."
+      },
+      {
+        "name": "sheet",
+        "value": "0 -8px 32px rgb(21 25 30 / 0.18)",
+        "purpose": "Bottom sheets."
+      },
+      {
+        "name": "drawer",
+        "value": "8px 0 32px rgb(21 25 30 / 0.18)",
+        "purpose": "Side menu."
+      },
+      {
+        "name": "buybar",
+        "value": "0 -4px 16px rgb(21 25 30 / 0.08)",
+        "purpose": "Phone bottom bar."
+      }
+    ],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "40rem"
+      },
+      {
+        "name": "md",
+        "value": "48rem"
+      },
+      {
+        "name": "lg",
+        "value": "64rem"
+      },
+      {
+        "name": "xl",
+        "value": "80rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "description": "The main action of a view or offer.",
+      "html": "<button class=\"ds-btn-primary\">Add to cart</button>",
+      "css": ".ds-btn-primary { font-family: var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif); font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 16px; border: 1px solid transparent; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; background: var(--color-accent, #0a6c74); color: #fff; text-transform: uppercase; letter-spacing: .04em; } .ds-btn-primary:focus-visible { outline: 3px solid var(--color-accent, #0a6c74); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: .55; cursor: not-allowed; } .ds-btn-primary:hover:not(:disabled) { background: var(--color-accent-strong, #084f55); }",
+      "refersTo": "button-primary"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "description": "The second action.",
+      "html": "<button class=\"ds-btn-outline\">Buy now</button>",
+      "css": ".ds-btn-outline { font-family: var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif); font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 16px; border: 1px solid transparent; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; background: #fff; color: var(--color-accent, #0a6c74); border-color: var(--color-accent, #0a6c74); text-transform: uppercase; letter-spacing: .04em; } .ds-btn-outline:focus-visible { outline: 3px solid var(--color-accent, #0a6c74); outline-offset: 2px; } .ds-btn-outline:disabled { opacity: .55; cursor: not-allowed; } .ds-btn-outline:hover:not(:disabled) { background: var(--color-accent-tint, #e5f1f2); }",
+      "refersTo": "button-outline"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "description": "Utilities: copy, quantity, zoom, view part.",
+      "html": "<button class=\"ds-btn-quiet\">View part</button>",
+      "css": ".ds-btn-quiet { font-family: var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif); font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 16px; border: 1px solid transparent; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; background: #fff; color: var(--color-ink, #15191e); border-color: var(--color-edge, #8a939e); } .ds-btn-quiet:focus-visible { outline: 3px solid var(--color-accent, #0a6c74); outline-offset: 2px; } .ds-btn-quiet:disabled { opacity: .55; cursor: not-allowed; } .ds-btn-quiet:hover:not(:disabled) { background: var(--color-ground, #f4f5f7); }",
+      "refersTo": "button-quiet"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "description": "Labelled text field.",
+      "html": "<label class=\"ds-field-label\">Pincode<input class=\"ds-field\" placeholder=\"Pincode\"></label>",
+      "css": ".ds-field-label { font-family: var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif); font-variant-numeric: tabular-nums; display: grid; gap: 4px; font-size: 14px; font-weight: 600; color: var(--color-ink, #15191e); } .ds-field { font-family: var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif); font-variant-numeric: tabular-nums; min-height: 48px; padding: 8px 12px; border: 1px solid var(--color-edge, #8a939e); background: #fff; color: var(--color-ink, #15191e); font-size: 16px; border-radius: 8px; } .ds-field::placeholder { color: var(--color-dim, #525b66); } .ds-field:focus-visible { outline: 3px solid var(--color-accent, #0a6c74); outline-offset: 2px; }",
+      "refersTo": "field"
+    },
+    {
+      "name": "Joined Search",
+      "kind": "input",
+      "description": "Header search: field and button as one control.",
+      "html": "<form class=\"ds-search\" onsubmit=\"return false\"><input type=\"search\" aria-label=\"Search\" placeholder=\"Part name or part number\"><button aria-label=\"Search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></svg></button></form>",
+      "css": ".ds-search { display: flex; } .ds-search input { font-family: var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif); font-variant-numeric: tabular-nums; min-height: 48px; padding: 8px 12px; border: 1px solid var(--color-edge, #8a939e); background: #fff; color: var(--color-ink, #15191e); font-size: 16px; flex: 1; min-width: 0; border-radius: 8px 0 0 8px; } .ds-search button { width: 56px; border: 0; border-radius: 0 8px 8px 0; background: var(--color-accent, #0a6c74); color: #fff; cursor: pointer; display: grid; place-items: center; } .ds-search button:hover { background: var(--color-accent-strong, #084f55); } .ds-search :focus-visible { outline: 3px solid var(--color-accent, #0a6c74); outline-offset: 2px; }"
+    },
+    {
+      "name": "Header Bar",
+      "kind": "nav",
+      "description": "Sticky graphite header with brand, saved bike and cart.",
+      "html": "<header class=\"ds-header\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/></svg><strong>Spares on Demand</strong><button><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m18 14-1-3\"/><path d=\"m3 9 6 2a2 2 0 0 1 2-2h2a2 2 0 0 1 1.99 1.81\"/><path d=\"M8 17h3a1 1 0 0 0 1-1 6 6 0 0 1 6-6 1 1 0 0 0 1-1v-.75A5 5 0 0 0 17 5\"/><circle cx=\"19\" cy=\"17\" r=\"3\"/><circle cx=\"5\" cy=\"17\" r=\"3\"/></svg><span>Select bike</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></button><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18\"/><path d=\"M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25\"/><circle cx=\"18\" cy=\"20\" r=\"2\"/><circle cx=\"8\" cy=\"20\" r=\"2\"/></svg></header>",
+      "css": ".ds-header { font-family: var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 0 16px; background: var(--color-bar, #1d232a); color: #fff; font-size: 18px; } .ds-header button { margin-left: auto; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border: 1px solid rgb(255 255 255 / .3); border-radius: 8px; background: none; color: #fff; font: inherit; font-size: 14px; cursor: pointer; } .ds-header button:hover { background: rgb(255 255 255 / .1); } .ds-header button:focus-visible { outline: 3px solid #7fd6dc; outline-offset: 2px; }",
+      "refersTo": "header-bar"
+    },
+    {
+      "name": "Fit Chips",
+      "kind": "chip",
+      "description": "The four fitment states: words, icon and colour together.",
+      "html": "<div class=\"ds-chips\"><span class=\"ds-chip ds-chip-fits\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/></svg>Fits</span><span class=\"ds-chip ds-chip-no\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/></svg>Doesn't fit</span><span class=\"ds-chip ds-chip-check\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/></svg>Check fit</span><span class=\"ds-chip ds-chip-nobike\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\"/><path d=\"M12 17h.01\"/></svg>Select bike</span></div>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 8px; } .ds-chip { font-family: var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif); font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 4px; font-size: 13px; font-weight: 600; line-height: 1.4; } .ds-chip-fits { color: var(--color-fit, #17692f); background: var(--color-fit-tint, #e7f4eb); } .ds-chip-no { color: var(--color-no, #a8201a); background: var(--color-no-tint, #fdeceb); } .ds-chip-check { color: var(--color-check, #7a4a00); background: var(--color-check-tint, #fff3d9); } .ds-chip-nobike { color: var(--color-dim, #525b66); background: var(--color-ground, #f4f5f7); }",
+      "refersTo": "fit-chip-fits"
+    },
+    {
+      "name": "Linked Card",
+      "kind": "card",
+      "description": "Category and bike tiles; border turns teal on hover.",
+      "html": "<a class=\"ds-card\" href=\"#\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M6 12c0-1.7.7-3.2 1.8-4.2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M18 12c0 1.7-.7 3.2-1.8 4.2\"/></svg><span>Brakes</span></a>",
+      "css": ".ds-card { font-family: var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif); font-variant-numeric: tabular-nums; background: #fff; border: 1px solid var(--color-line, #dfe3e8); border-radius: 8px; box-shadow: var(--shadow-card, 0 1px 2px rgb(21 25 30 / 0.06), 0 4px 12px rgb(21 25 30 / 0.05)); display: inline-flex; flex-direction: column; align-items: center; gap: 8px; min-width: 128px; min-height: 112px; padding: 12px 8px 8px; color: var(--color-ink, #15191e); font-size: 14px; font-weight: 500; text-decoration: none; } .ds-card svg { color: var(--color-accent, #0a6c74); stroke-width: 1.5; } .ds-card:hover { border-color: var(--color-accent, #0a6c74); } .ds-card:focus-visible { outline: 3px solid var(--color-accent, #0a6c74); outline-offset: 2px; }",
+      "refersTo": "card"
+    },
+    {
+      "name": "Drawing Key Row",
+      "kind": "custom",
+      "description": "A row under an exploded drawing; the key button links it to the hotspot.",
+      "html": "<div class=\"ds-keyrow\"><button aria-pressed=\"true\">A1</button><div><strong>Caliper assembly, rear</strong><span>148053/E &nbsp; Qty 1</span></div></div>",
+      "css": ".ds-keyrow { font-family: var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif); font-variant-numeric: tabular-nums; background: #fff; border: 1px solid var(--color-line, #dfe3e8); border-radius: 8px; box-shadow: var(--shadow-card, 0 1px 2px rgb(21 25 30 / 0.06), 0 4px 12px rgb(21 25 30 / 0.05)); display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--color-accent-tint, #e5f1f2); color: var(--color-ink, #15191e); } .ds-keyrow button { width: 48px; height: 48px; flex: none; border-radius: 9999px; border: 1px solid var(--color-edge, #8a939e); background: #fff; font: inherit; font-weight: 600; cursor: pointer; } .ds-keyrow button[aria-pressed=true] { background: var(--color-accent, #0a6c74); border-color: var(--color-accent, #0a6c74); color: #fff; } .ds-keyrow button:focus-visible { outline: 3px solid var(--color-accent, #0a6c74); outline-offset: 2px; } .ds-keyrow span { display: block; color: var(--color-dim, #525b66); font-size: 14px; letter-spacing: .03em; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Parts Counter",
+    "overview": "A parts counter a mechanic trusts. The layout and catalogue steps follow Boodmo's marketplace; the identity is our own and is set with more care. White cards sit on very light grey under a graphite header, one petrol teal marks what can be pressed, and the three status colours are kept for the question that matters: does it fit this bike?\n\nDensity is that of a working catalogue: compact text, hairline dividers, long scannable lists, and controls large enough for a phone held in a workshop. Nothing moves and nothing is decorative. The build is light mode only.\n\nConfirmed rejections: animation, themed art and arcade styling (\"a toy market\"); decoration that is not information; Boodmo's colours, logo, wording or badges; any Royal Enfield trade dress. \"Royal Enfield\" appears only as plain text naming what a part fits.",
+    "keyCharacteristics": [
+      "Light only, white on very light grey, graphite header",
+      "One accent, petrol teal, for actions, links and selection",
+      "Fitment states carry words, an icon and a colour together",
+      "One typeface (IBM Plex Sans) with tabular figures throughout",
+      "Hairline borders, 8px corners, one soft resting shadow",
+      "One line-icon set (Lucide)",
+      "No transitions or animation"
+    ],
+    "rules": [
+      {
+        "name": "The Fitment-Only Rule",
+        "body": "Green, red and amber mean fitment or a fitment warning, and nothing else. Success, savings, discounts and completed orders use ink or teal.",
+        "section": "colors"
+      },
+      {
+        "name": "The Never-Colour-Alone Rule",
+        "body": "A fitment state is always words plus an icon plus colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Accent Rule",
+        "body": "Teal is the only accent. It marks actions, links and selection, and tints the line icons on category tiles, home facts and order success.",
+        "section": "colors"
+      },
+      {
+        "name": "The Readable Number Rule",
+        "body": "A part number is set with the part-number style, never truncated where it identifies the product. Listing cards alone show a deliberately masked form.",
+        "section": "typography"
+      },
+      {
+        "name": "The Fit Before Price Rule",
+        "body": "A product view states the fitment answer before it shows a price.",
+        "section": "layout"
+      },
+      {
+        "name": "The Still Surface Rule",
+        "body": "No transitions, animations or hover lift. State changes are instant changes of colour or border.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep green, red and amber for fitment and fitment warnings.",
+      "**Do** pair every fitment colour with words and an icon.",
+      "**Do** use teal for actions, links, selection and feature line icons, and ink or grey for text and structure.",
+      "**Do** keep targets at least 48px and put the main phone action in the bottom bar.",
+      "**Do** set part numbers in the part-number style with tabular figures."
+    ],
+    "donts": [
+      "**Don't** add animation, transitions or themed art.",
+      "**Don't** add a dark theme without a decision to do so; the system is light only.",
+      "**Don't** use a second accent or a second typeface.",
+      "**Don't** use Boodmo's colours, logo, wording or badges, or anything resembling Royal Enfield's branding."
+    ]
+  }
+}

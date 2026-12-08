@@ -1,6 +1,6 @@
 "use client";
 
-import { Bike, ChevronDown, Menu, Search, ShoppingCart, X } from "lucide-react";
+import { ChevronDown, Menu, Motorbike, Search, ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { s } from "@/lib/strings";
@@ -33,7 +33,7 @@ export function Header({ count, bike }: Props) {
         <div className="ml-auto flex items-center gap-1">
           {!openSearch && <Link href="/search" className={`${icon} lg:hidden`} aria-label={s.header.searchLabel}><Search aria-hidden="true" /></Link>}
           <button type="button" popoverTarget="bike-sheet" className="hidden min-h-12 max-w-64 cursor-pointer items-center gap-2 rounded-card border border-white/30 px-3 text-sm hover:bg-white/10 sm:flex">
-            <Bike aria-hidden="true" className="size-5 shrink-0" />
+            <Motorbike aria-hidden="true" className="size-5 shrink-0" />
             <span className="truncate">{bike?.label ?? s.header.selectBike}</span>
             <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
           </button>
@@ -51,7 +51,7 @@ export function Header({ count, bike }: Props) {
       )}
       {/* the saved bike changes every result, so on phones it gets its own always-visible line */}
       <button type="button" popoverTarget="bike-sheet" className="flex min-h-12 w-full cursor-pointer items-center gap-2 border-t border-white/15 px-4 text-sm sm:hidden">
-        <Bike aria-hidden="true" className="size-5 shrink-0 text-bar-dim" />
+        <Motorbike aria-hidden="true" className="size-5 shrink-0 text-bar-dim" />
         <span className="min-w-0 flex-1 truncate text-left">{bike ? (bike.paint ? `${bike.label} · ${bike.paint}` : bike.label) : s.header.selectBike}</span>
         <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-bar-dim" />
       </button>

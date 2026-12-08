@@ -13,7 +13,7 @@ export default async function Success({ params }: { params: Promise<{ orderId: s
   if (!order || order.id !== (await params).orderId) notFound();
   return (
     <div className="shell max-w-2xl pt-10 text-center">
-      <CircleCheck aria-hidden="true" className="mx-auto size-16 text-fit" strokeWidth={1.5} />
+      <CircleCheck aria-hidden="true" className="mx-auto size-16 text-accent" strokeWidth={1.5} />
       <h1 className="h1 mt-3">{s.success.title}</h1>
       <p className="mt-1 text-dim">{s.success.body}</p>
       <dl className="card row-list mt-6 px-4 text-left">

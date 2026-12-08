@@ -33,7 +33,7 @@ export function PartCard({ part, bike, categoryId }: { part: Part; bike: BikeCon
           {offer.mrp > offer.price && (
             <>
               <s className="text-sm text-dim"><span className="sr-only">{s.buy.mrp} </span>{formatINR(offer.mrp)}</s>
-              <span className="rounded bg-fit-tint px-1.5 text-sm font-semibold text-fit">{s.buy.off(percentOff(offer.price, offer.mrp))}</span>
+              <span className="rounded bg-ground px-1.5 text-sm font-semibold">{s.buy.off(percentOff(offer.price, offer.mrp))}</span>
             </>
           )}
         </p>

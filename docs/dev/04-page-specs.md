@@ -69,7 +69,8 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 12. **All sellers' offers** table (when > 1 seller)
 13. Reviews (phase 2), Q&A (phase 2)
 14. Trust row: return policy, GST invoice, genuine-proof note for "Genuine RE"
-**Sticky bottom bar (mobile):** price, fit chip and Add to cart.
+**Sticky bottom bar (mobile):** price, fit chip and Add to cart; the offer card keeps quantity and Buy now. With Check or Doesn't fit, the bar shows only *Check before adding*, which leads to the sentence to tick.
+**Desktop:** the offers sit under the picture, in the first screen. **Phone:** the picture box is hidden until real photos exist.
 **Uncertain or wrong fit:** when the state is Check or Doesn't fit, the buyer must tick a sentence ("I have checked this is the version on my bike" / "I am buying this for a different bike") before Add to cart or Buy now works. Listings and drawing rows never add such a part directly; they open this page.
 **Logic:** fitment computed server-side per request (bike from cookie/garage) and **not cached across users**. Out of stock everywhere → "Notify me" + alternatives up top. Superseded part page → banner + redirect option to the current revision.
 **Data:** `GET /parts/:slug?bike=`, `GET /parts/:id/offers?pincode=`, `GET /parts/:id/related`

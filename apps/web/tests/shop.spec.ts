@@ -129,12 +129,27 @@ test("the main action of each phone screen is on the first screen", async ({ pag
   await page.getByRole("link", { name: "Price: low to high" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/sort=low/);
   await page.goto(FILTER);
-  const add = page.getByRole("button", { name: /^Add to cart/ }).first();
+  const add = page.locator(".buybar").getByRole("button", { name: /^Add to cart/ });
   await expect(add).toBeInViewport({ ratio: 1 });
+  await page.getByRole("button", { name: "One more" }).click();
   await add.click();
-  await expect(added(page)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Cart, 2 items" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Buy now/ })).toBeVisible();
+  // an uncertain fit gets no add button in the bar, only the way to the sentence to tick
+  await page.goto("/search?q=148720");
+  await expect(page.locator(".buybar").getByRole("button")).toHaveCount(0);
+  await page.locator(".buybar").getByRole("link", { name: "Check before adding" }).click();
+  await expect(page.getByLabel("I have checked this is the version on my bike").first()).toBeInViewport();
   await page.goto("/cart");
   await expect(page.getByRole("link", { name: "Checkout" })).toBeInViewport({ ratio: 1 });
+});
+
+test("on desktop the price and buy actions are on the first screen", async ({ page, isMobile }) => {
+  test.skip(isMobile, "desktop layout only");
+  await page.goto(FILTER);
+  await expect(page.getByRole("button", { name: /^Add to cart/ }).first()).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: /^Buy now/ }).first()).toBeInViewport({ ratio: 1 });
+  await sound(page);
 });
 
 test("the menu and the bike sheet open from any page", async ({ page }) => {

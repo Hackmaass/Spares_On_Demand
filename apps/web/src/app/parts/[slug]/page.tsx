@@ -67,17 +67,16 @@ export default async function PartPage({ params }: Props) {
     <div className="shell">
       <Crumbs items={[{ label: category.name, href: `/c/${category.id}` }, { label: part.name }]} />
 
-      <div className="grid gap-4 lg:grid-cols-[2fr_3fr] lg:items-start">
-        <div className="min-w-0 space-y-4 lg:sticky lg:top-20">
-          <div className="card grid h-40 place-items-center text-edge lg:h-80">
-            <div className="grid justify-items-center gap-2">
-              <CategoryIcon id={category.id} className="size-14" />
-              <span className="text-sm text-dim">{s.part.noPhoto}</span>
-            </div>
+      <div className="grid gap-4 lg:grid-cols-[2fr_3fr] lg:grid-rows-[auto_1fr_auto] lg:items-start">
+        {/* an empty picture tells a phone buyer nothing: it returns there with real photos */}
+        <div className="card hidden h-52 min-w-0 place-items-center text-edge lg:col-start-1 lg:row-start-1 lg:grid">
+          <div className="grid justify-items-center gap-1">
+            <CategoryIcon id={category.id} className="size-14" />
+            <span className="text-sm text-dim">{s.part.noPhoto}</span>
           </div>
         </div>
 
-        <div className="min-w-0 space-y-4">
+        <div className="min-w-0 space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <section className="card p-4">
             <h1 className="h1">{part.name}</h1>
             <p className="mt-1 text-sm break-words text-dim">{s.part.printed}: {part.catalogueName}</p>
@@ -132,7 +131,9 @@ export default async function PartPage({ params }: Props) {
             </ul>
           </section>
 
-          <section aria-labelledby="offers">
+        </div>
+
+          <section aria-labelledby="offers" className="min-w-0 lg:col-start-1 lg:row-start-2">
             <h2 id="offers" className="h2 mb-2">{s.buy.offers(offers.length)}</h2>
             {onBike.length > 0 && <p className="mb-2 text-sm text-dim">{s.buy.perBike(qty)}</p>}
             <ul className="space-y-3">
@@ -147,7 +148,7 @@ export default async function PartPage({ params }: Props) {
                       {o.mrp > o.price && (
                         <span className="ml-2 text-sm">
                           <s className="text-dim"><span className="sr-only">{s.buy.mrp} </span>{formatINR(o.mrp)}</s>{" "}
-                          <span className="rounded bg-fit-tint px-1.5 font-semibold text-fit">{s.buy.off(percentOff(o.price, o.mrp))}</span>
+                          <span className="rounded bg-ground px-1.5 font-semibold">{s.buy.off(percentOff(o.price, o.mrp))}</span>
                         </span>
                       )}
                       <span className="block text-xs text-dim">{s.buy.taxes}. {s.demo.price}.</span>
@@ -168,6 +169,7 @@ export default async function PartPage({ params }: Props) {
             </ul>
           </section>
 
+        <div className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-3">
           <section className="card p-4">
             <h2 className="h2 mb-2">{s.part.spec}</h2>
             <dl className="row-list text-sm">

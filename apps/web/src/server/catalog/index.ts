@@ -51,6 +51,13 @@ export const figureById = (configId: string, figureId: string) => figureMaps.get
 export const paintsFor = (configId: string): Paint[] => paints.get(configId) ?? [];
 export const sourceRef = (configId: string) => BOOKS[configId].sourceRef;
 
+// longest first, so "Fireball Black" is not half-matched by a shorter paint
+const paintNames = [...new Set([...paints.values()].flat().map((p) => p.name))]
+  .sort((a, b) => b.length - a.length)
+  .map((name) => [new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), name] as const);
+/** A part's name for people: sentence case, with paint names written as names. */
+const partName = (desc: string) => paintNames.reduce((out, [pattern, name]) => out.replace(pattern, name), displayName(desc));
+
 const byNumber = new Map<string, Part>();
 const fitRows = new Map<string, FitRow[]>();
 for (const { id: configId } of CONFIGS) {
@@ -62,7 +69,7 @@ for (const { id: configId } of CONFIGS) {
       if (!partNo) continue;
       let part = byNumber.get(partNo);
       if (!part) {
-        const name = displayName(item.desc);
+        const name = partName(item.desc);
         part = { partNo, name, catalogueName: item.desc, slug: slugify(`${partNo} ${name}`).slice(0, 80), categoryIds: [], occurrences: [] };
         byNumber.set(partNo, part);
         fitRows.set(partNo, []);

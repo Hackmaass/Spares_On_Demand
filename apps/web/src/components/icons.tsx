@@ -1,4 +1,4 @@
-import { Armchair, Bike, Cog, Disc3, Fuel, Lightbulb, LifeBuoy, MoveVertical, Package, Settings2, SlidersHorizontal, Waves, Wind, type LucideIcon } from "lucide-react";
+import { Armchair, Cog, Disc3, Fuel, Lightbulb, LifeBuoy, Motorbike, MoveVertical, Package, Settings2, SlidersHorizontal, Waves, Wind, type LucideIcon } from "lucide-react";
 import type { CategoryId } from "@/server/catalog/categories";
 
 const CATEGORY: Record<CategoryId, LucideIcon> = {
@@ -17,6 +17,6 @@ const CATEGORY: Record<CategoryId, LucideIcon> = {
 };
 
 export function CategoryIcon({ id, className }: { id: CategoryId | undefined; className?: string }) {
-  const Icon = (id && CATEGORY[id]) || Bike;
+  const Icon = (id && CATEGORY[id]) || Motorbike;
   return <Icon aria-hidden="true" className={className} strokeWidth={1.5} />;
 }

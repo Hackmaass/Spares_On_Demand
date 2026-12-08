@@ -44,9 +44,9 @@ export default async function BikePage({ params }: Props) {
       <section className="card p-4 md:p-6">
         <h1 className="h1">{s.bike.title(bikeLabel(config))}</h1>
         <div className="mt-4 grid gap-5 lg:grid-cols-2">
-          <dl className="flex flex-wrap gap-px self-start overflow-hidden rounded-card border border-line bg-line">
+          <dl className="grid grid-cols-2 gap-px self-start overflow-hidden rounded-card border border-line bg-line [&>*:last-child:nth-child(odd)]:col-span-2">
             {spec.map(([term, value]) => (
-              <div key={term} className="flex-[1_0_40%] bg-surface p-3 sm:flex-[1_0_30%]">
+              <div key={term} className="bg-surface p-3">
                 <dt className="text-xs text-dim">{term}</dt>
                 <dd className="font-semibold break-words">{value}</dd>
               </div>
@@ -74,7 +74,7 @@ export default async function BikePage({ params }: Props) {
             <div className="flex flex-wrap items-center gap-3">
               {mine ? (
                 <>
-                  <p className="fit fit-FITS"><CircleCheck aria-hidden="true" className="size-4" />{s.bike.saved}</p>
+                  <p className="fit bg-accent-tint text-accent-strong"><CircleCheck aria-hidden="true" className="size-4" />{s.bike.saved}</p>
                   <form action={removeBike}><button className="btn btn-quiet">{s.bike.remove}</button></form>
                 </>
               ) : (

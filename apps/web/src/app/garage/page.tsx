@@ -1,4 +1,4 @@
-import { Bike } from "lucide-react";
+import { Motorbike } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { removeBike } from "@/app/actions";
@@ -19,7 +19,7 @@ export default async function Garage() {
       <h1 className="h1 mb-4">{s.bike.garageTitle}</h1>
       {bike ? (
         <div className="card mb-4 flex flex-wrap items-center gap-3 p-4">
-          <Bike aria-hidden="true" className="size-8 text-accent" strokeWidth={1.5} />
+          <Motorbike aria-hidden="true" className="size-8 text-accent" strokeWidth={1.5} />
           <p className="min-w-0 flex-1 font-semibold">
             {bike.label}
             {bike.paint && <span className="block text-sm font-normal text-dim">{s.bike.paint}: {bike.paint}</span>}

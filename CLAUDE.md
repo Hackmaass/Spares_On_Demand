@@ -4,7 +4,7 @@ A **Royal Enfield-only spare parts marketplace** (India). Web first, Android lat
 
 ## Read first
 - `PRODUCT.md`: product truth (users, positioning, constraints, stack). Every design skill reads it
-- `DESIGN.md`: visual system. **Doesn't exist until milestone M2**; see "Design workflow" below
+- `DESIGN.md`: visual system, recorded from the built storefront (2026-12-09); see "Design workflow" below
 - `docs/README.md` (planning) and `docs/dev/README.md` (build specs: pages, logic, schema, API, architecture, build plan)
 - Current milestone: `docs/dev/10-build-plan.md`
 
@@ -20,7 +20,7 @@ A **Royal Enfield-only spare parts marketplace** (India). Web first, Android lat
 
 ## Design workflow (binding for any UI work)
 Full detail: `docs/dev/02-ux-guidelines.md` §10.
-- **Use `/impeccable` for every UI surface.** The first UI session (home page, M2) runs impeccable's new-world flow *with the user*. It ends with the finish review and the documenter writing `DESIGN.md` + `.impeccable/design.json`. Don't hand-write DESIGN.md or pick colours/fonts outside that flow
+- **Use `/impeccable` for every UI surface.** The visual world is set: `DESIGN.md` + `.impeccable/design.json`, written by impeccable's documenter after the finish review. Don't hand-write DESIGN.md or pick colours/fonts outside that flow
 - Every later page inherits DESIGN.md (impeccable: new surface inside an established world)
 - Brief constraint to pass impeccable: *follow Boodmo's structure strictly (docs/dev/01 §4), light mode first, professional and premium, no animation, our own identity*
 - After scaffolding (M0), run `/impeccable hooks on` once so the design detector runs automatically after every UI edit. If `/impeccable hooks status` shows it off, turn it back on

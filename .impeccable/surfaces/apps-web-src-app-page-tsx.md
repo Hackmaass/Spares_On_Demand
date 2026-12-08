@@ -18,5 +18,5 @@ THESIS: A parts counter a mechanic trusts: Boodmo's layout and catalogue steps, 
 OWN-WORLD: White and very light grey ground, graphite header bar, one petrol-teal for actions and links. Green, red and amber appear only as fitment states. IBM Plex Sans everywhere, tabular figures, part numbers set to be read. Hairline borders, 8px corners, one soft shadow level. One line-icon set. Boodmo's structure, never its colours, logo, wording or badges.
 STORY: Choose my bike, find the part by search, category or drawing, see that it fits, compare offers, buy.
 FIRST VIEWPORT: Graphite header with logo, cart and a full-width search. Below it the "Select your bike" card (model, variant, paint, Search parts), then the category grid.
-FORM: Boodmo's marketplace layout (docs/dev/01 §1, §3). The user pinned it, so no concept seed or decision page.
+FORM: Boodmo's marketplace layout (docs/dev/01 §1, §3). seed: none (pinned), by the user's words "strictly follow the boodmo's UI/UX", "light mode first", "keep it professional", "Very similar to Boodmo, but better and more premium feeling than that".
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

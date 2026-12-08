@@ -74,6 +74,7 @@ export const s = {
     seeRight: "Parts for your bike that do the same job",
     confirmCheck: "I have checked this is the version on my bike",
     confirmNo: "I am buying this for a different bike",
+    review: "Check before adding",
   },
   buy: {
     add: "Add to cart",
@@ -156,7 +157,8 @@ export const s = {
   },
   bike: {
     spec: { model: "Model", variant: "Variant", emission: "Emission", abs: "ABS", sections: "Sections", parts: "Part numbers" },
-    title: (label: string) => `${label} spare parts`,
+    // non-breaking before each dot, so a line never starts with "·"
+    title: (label: string) => `${label.replaceAll(" ·", "\u00a0·")} spare parts`,
     save: "Save to My Garage",
     saved: "In My Garage",
     remove: "Remove bike",
@@ -176,7 +178,7 @@ export const s = {
     body: drawn("The parts book, section by section. Open one and tap a number.", "The parts book, section by section. Open one to see every part in it."),
     filter: "Filter sections",
     noMatch: "No section matches that.",
-    rows: (count: number) => n(count, "row"),
+    rows: (count: number) => n(count, "entry", "entries"),
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",
     columns: { key: "No.", part: "Part", qty: "Qty", price: "Price" },

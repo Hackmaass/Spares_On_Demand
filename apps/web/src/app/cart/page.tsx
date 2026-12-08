@@ -60,7 +60,7 @@ export default async function Cart() {
                             {bike && <FitChip state={fitment.state} splitAttr={fitment.splitAttr} />}
                           </p>
                         </div>
-                        <p className="shrink-0 text-right font-bold">{formatINR(total)}</p>
+                        <p className="shrink-0 py-3 text-right font-bold">{formatINR(total)}</p>
                       </div>
                       {fitment.state === "NO" && <p className="mt-2 text-sm text-no">{s.cart.warnNo}</p>}
                       {fitment.state === "CHECK" && <p className="mt-2 text-sm text-check">{s.cart.warnCheck}</p>}

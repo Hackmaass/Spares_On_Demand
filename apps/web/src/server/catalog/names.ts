@@ -1,7 +1,7 @@
 // Catalogue descriptions are dealer shorthand in capitals. This only changes case and expands "ASSY";
 // the printed description is always shown alongside, so nothing is lost or "corrected".
 
-const KEEP = new Set(["ABS", "RH", "LH", "RR", "FR", "M/C", "MAP", "LED", "ECU", "DID", "FLH", "RRH", "FRH", "RLH", "H4", "R", "ACV", "DR", "EVAP", "GA-P2-"]);
+const KEEP = new Set(["ABS", "RH", "LH", "RR", "FR", "M/C", "MAP", "LED", "ECU", "DID", "FLH", "RRH", "FRH", "RLH", "H4", "R", "ACV", "DR", "EVAP", "GA-P2-", "UCE", "EFI"]);
 
 export function displayName(desc: string): string {
   const words = desc

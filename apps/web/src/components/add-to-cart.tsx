@@ -45,7 +45,8 @@ export function Stepper({ count, onChange }: { count: number; onChange: (next: n
 
 /**
  * `confirm`: the fit is not certain, so the buyer must tick that sentence first (native required checkbox).
- * `bar`: this one form becomes the phone's sticky buy bar, so quantity can never differ between two copies.
+ * `bar`: adds the phone's sticky buy bar inside this same form, so both buttons send the same quantity.
+ * With `confirm`, the bar only leads to the sentence to tick: it must not look like a certain fit.
  */
 export function AddToCart({ partNo, sellerId, qty = 1, name, withQty = false, buyNow = false, compact = false, confirm, bar }: {
   partNo: string; sellerId: string; qty?: number; name: string; withQty?: boolean; buyNow?: boolean; compact?: boolean; confirm?: string; bar?: ReactNode;
@@ -53,7 +54,7 @@ export function AddToCart({ partNo, sellerId, qty = 1, name, withQty = false, bu
   const [state, action, pending] = useActionState(addToCart, IDLE);
   const [count, setCount] = useState(Math.min(10, qty));
   return (
-    <form action={action}>
+    <form action={action} id={`buy-${sellerId}-${partNo}`} className="scroll-mt-28">
       <input type="hidden" name="item" value={`${partNo}|${sellerId}`} />
       <input type="hidden" name="qty" value={count} />
       {confirm && (
@@ -62,18 +63,27 @@ export function AddToCart({ partNo, sellerId, qty = 1, name, withQty = false, bu
           {confirm}
         </label>
       )}
-      <div className={`flex flex-wrap items-center gap-2 ${bar ? "buybar" : ""}`}>
-        {bar && <div className="mr-auto min-w-0 lg:hidden">{bar}</div>}
-        {withQty && <div className={bar ? "max-lg:hidden" : ""}><Stepper count={count} onChange={setCount} /></div>}
+      <div className="flex flex-wrap items-center gap-2">
+        {withQty && <div className="max-sm:basis-full"><Stepper count={count} onChange={setCount} /></div>}
         <button className={`btn ${compact ? "btn-outline px-3" : "btn-primary"} ${buyNow ? "flex-1" : ""}`} disabled={pending} aria-label={`${s.buy.add}: ${name}`}>
           {pending ? s.buy.adding : s.buy.add}
         </button>
         {buyNow && (
-          <button className={`btn btn-outline flex-1 ${bar ? "max-lg:hidden" : ""}`} name="buy" value="1" disabled={pending} aria-label={`${s.buy.buyNow}: ${name}`}>
+          <button className="btn btn-outline flex-1" name="buy" value="1" disabled={pending} aria-label={`${s.buy.buyNow}: ${name}`}>
             {s.buy.buyNow}
           </button>
         )}
       </div>
+      {bar && (
+        <div className="buybar flex items-center gap-3 lg:hidden">
+          <div className="mr-auto min-w-0">{bar}</div>
+          {confirm ? (
+            <a href={`#buy-${sellerId}-${partNo}`} className="btn btn-outline">{s.fit.review}</a>
+          ) : (
+            <button className="btn btn-primary" disabled={pending} aria-label={`${s.buy.add}: ${name}`}>{pending ? s.buy.adding : s.buy.add}</button>
+          )}
+        </div>
+      )}
       <AddResult state={state} />
     </form>
   );

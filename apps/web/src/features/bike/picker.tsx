@@ -20,7 +20,7 @@ export function BikePicker({ models, idPrefix, initial }: { models: PickerModel[
       <input type="hidden" name="go" value="bike" />
       <div>
         <label htmlFor={`${idPrefix}-model`} className="mb-1 block text-sm font-semibold">{s.picker.model}</label>
-        <select id={`${idPrefix}-model`} className="field" value={modelId} onChange={(e) => {
+        <select id={`${idPrefix}-model`} required className="field" value={modelId} onChange={(e) => {
           const next = models.find((m) => m.id === e.target.value);
           setModel(e.target.value);
           setConfig(next?.variants.length === 1 ? next.variants[0].id : "");
@@ -46,7 +46,8 @@ export function BikePicker({ models, idPrefix, initial }: { models: PickerModel[
           </select>
         </div>
       )}
-      <button className="btn btn-primary w-full" disabled={!variant}>{s.picker.submit}</button>
+      {/* never disabled: the required selects tell the buyer what is missing */}
+      <button className="btn btn-primary w-full">{s.picker.submit}</button>
     </form>
   );
 }
