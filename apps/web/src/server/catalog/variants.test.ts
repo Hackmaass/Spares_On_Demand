@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { family, paintSections, placements, type Section } from "./variants";
+import { family, namesAnotherBike, paintSections, placements, type Section } from "./variants";
 
 const section = (id: string, title: string, rows: [key: string, partNo: string, desc?: string, remarks?: string][]): Section => ({
   id,
@@ -18,6 +18,27 @@ describe("versions in a parts book", () => {
     expect(rowsOf(book, "B")[0].version).toBe(true);
     expect(rowsOf(book, "K")[0].version).toBe(true);
     expect(rowsOf(book, "G")).toEqual([{ configId: "c" }]);
+  });
+
+  it("spots a row that names a different bike", () => {
+    const c350 = { modelId: "classic-350", emission: "BS3" } as const;
+    for (const text of ["VALVE REPAIR MAJOR KIT (UCE 500CC)", "Spark Plug Kit Bu. 500 Carburetor", "CYLINDER BARREL ASSY-TB350", "2D Accessories Classic 500 V2", "Tail lamp - Electra"]) {
+      expect(namesAnotherBike(text, c350), text).toBe(true);
+    }
+    for (const text of ["10/50/70K Kit C350/B350-BS4&BS3,B500-BS3", "Spark plug kit 350cc Domestic", "COVER BATTERY CARRIER - CLASSIC TAN", "FLANGED BOLT M8X1.25 X 500", "TB ADAPTOR"]) {
+      expect(namesAnotherBike(text, c350), text).toBe(false);
+    }
+    const him = { modelId: "himalayan", emission: "BS6" } as const;
+    expect(namesAnotherBike("Star Index & Stopper Kit_Himalayan BSIV", him)).toBe(true);
+    expect(namesAnotherBike("Fork oil seal kit - TB 350 & 500cc", him)).toBe(true);
+    expect(namesAnotherBike("CAM CHAIN_HIM_BSVI", him)).toBe(false);
+    expect(namesAnotherBike("ECU (650EFI-BS6-OBD1)", { modelId: "continental-gt-650", emission: "BS6" })).toBe(false);
+  });
+
+  it("is not talked out of it by a heading that names the right bike", () => {
+    const book = [{ ...section("k", "Kits", [["1", "BIG", "VALVE KIT (UCE 500CC)"], ["2", "OK", "VALVE KIT (UCE 350CC)"]]), raw: "Kits Classic 350 BSIII" }];
+    expect(placements("classic-350-bs3", book).get("BIG")![0].row.version).toBe(true);
+    expect(placements("classic-350-bs3", book).get("OK")![0].row.version).toBeUndefined();
   });
 
   it("groups alternative sections", () => {

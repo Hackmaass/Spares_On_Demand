@@ -31,6 +31,16 @@ const GOLDEN: [partNo: string, configId: string, paint: string | undefined, expe
   ["RAK00628/A", FIREBALL, "fireball-red", "NO"],
   ["RAK00908/A", FIREBALL, "fireball-black", "CHECK"],
   ["RAK00628/A", GT, undefined, "NO"],
+  // listed by the book, but its own text names another bike
+  ["888113", "classic-350-bs3", undefined, "CHECK"],
+  ["888113", "classic-500-bs3", undefined, "FITS"],
+  ["888237", "classic-350-bs3", undefined, "CHECK"],
+  ["KLH00001", "himalayan-bs6", undefined, "CHECK"],
+  // headed "BSIV" in the BS6 book and listed nowhere else, against one also listed in the BS6 gearbox table
+  ["576133/B", "himalayan-bs6", undefined, "CHECK"],
+  ["888469", "himalayan-bs6", undefined, "FITS"],
+  ["RLX00455/A", GT, undefined, "CHECK"], // "BS_IV" silencer inside the BS6 book
+  ["888115", "bullet-350-es-bs6", undefined, "CHECK"],
 ];
 
 describe("fitment golden set", () => {

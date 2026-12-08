@@ -64,7 +64,7 @@ export const s = {
     fits: (bike: string) => `Fits your ${bike}`,
     no: (bike: string) => `Doesn't fit your ${bike}`,
     colour: "Fit depends on your tank paint",
-    version: "The parts book lists more than one version for your bike",
+    version: "The parts book lists more than one version, or a condition, for this part",
     other: "Check this fits your bike before ordering",
     nobike: "Select your bike to check if this fits",
     checkButton: "Check compatibility",

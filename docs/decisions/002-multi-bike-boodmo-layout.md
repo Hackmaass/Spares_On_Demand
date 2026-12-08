@@ -23,6 +23,8 @@ Reading rules learned from the books:
 ## Fitment
 The `version` rules in [dev/05 §2](../dev/05-business-logic.md) are deliberately cautious: some parts will show "Check version" where a mechanic knows the answer. Loosen a rule only with a test and a golden-set pair.
 
+The books also list other bikes' items: kits headed "BSIV" in the Himalayan BS6 book, a 500 cc valve kit in the Classic 350 book, a "BS IV" silencer in both 650 books, an accessories section headed "Classic 500" inside the Classic 350 BS3 book. Such rows read "Check", not "Fits" and not "No", because the book does list them. A distributor or mechanic should settle each
+
 ## Known limits
 - **Classic 500 BS3 and Classic 350 BS3 answer "Check" for many parts** (54% and 36%; other books 1 to 24%). These books list one number per colour on a single drawing position and name no paint sections. Reading colours out of the part names would fix most of it, and needs its own tests and golden pairs
 - A few accessories that are true alternatives (guard in two materials) also read "Check"
