@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { placeOrder, type CheckoutState } from "@/app/actions";
 import { s } from "@/lib/strings";
-import { PAYMENT_METHODS, type AddressField } from "@/server/checkout";
+import type { AddressField, PaymentMethod } from "@/server/checkout";
 
 const FIELDS: { name: Exclude<AddressField, "payment">; autoComplete: string; inputMode?: "numeric" | "tel"; maxLength: number; wide?: boolean }[] = [
   { name: "name", autoComplete: "name", maxLength: 60, wide: true },
@@ -14,7 +14,7 @@ const FIELDS: { name: Exclude<AddressField, "payment">; autoComplete: string; in
   { name: "state", autoComplete: "address-level1", maxLength: 40, wide: true },
 ];
 
-export function CheckoutForm() {
+export function CheckoutForm({ methods }: { methods: readonly PaymentMethod[] }) {
   const [state, action, pending] = useActionState(placeOrder, { errors: {}, values: {} } as CheckoutState);
   const failed = Object.keys(state.errors).length > 0;
   return (
@@ -35,7 +35,7 @@ export function CheckoutForm() {
       <fieldset aria-describedby={state.errors.payment ? "payment-error" : undefined} className="card p-4">
         <legend className="sr-only">{s.checkout.payment}</legend>
         <p aria-hidden="true" className="h2 mb-1">{s.checkout.payment}</p>
-        {PAYMENT_METHODS.map((m) => (
+        {methods.map((m) => (
           <label key={m} className="flex min-h-12 cursor-pointer items-center gap-3">
             <input type="radio" name="payment" value={m} defaultChecked={(state.values.payment ?? "upi") === m} className="size-5" />
             {s.checkout.methods[m]}

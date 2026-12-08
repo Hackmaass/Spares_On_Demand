@@ -15,7 +15,7 @@ colors:
   accent-tint: "#e5f1f2"
   fit: "#17692f"
   fit-tint: "#e7f4eb"
-  no: "#a8201a"
+  "no": "#a8201a"
   no-tint: "#fdeceb"
   check: "#7a4a00"
   check-tint: "#fff3d9"

@@ -34,3 +34,14 @@ The books also list other bikes' items: kits headed "BSIV" in the Himalayan BS6 
 - The service kit appears only on bikes whose book lists all six hand-picked items
 - No product photos, so cards show a category icon
 - This demo scope does not settle the MVP platform question in CLAUDE.md
+
+## Audit, 2026-12-09 (`/impeccable audit`): 16/20, good
+Measured on a production build at 360 px: 145 to 149 KB gzip of JavaScript per page (budget 170), no layout shift, no horizontal overflow, no serious axe findings, detector clean. Timing was on a fast local machine, so the mid-range Android and 4G budgets are **not** verified.
+
+Open, none blocking the demo:
+- Drawing hotspots are 40 px (32 px on dense drawings), under the 48 px rule; each key also has a 48 px button in the list
+- Checkout form errors use the same red as "Doesn't fit". Needs a decision on an error colour
+- Drawings are PNG at one size, not AVIF/WebP with `srcset` (dev/02 §8)
+- No screen reader or real-phone testing
+- `/impeccable critique` (bike picker, product page, checkout) and `polish` are still to run before launch
+

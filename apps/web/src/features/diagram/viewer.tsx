@@ -143,7 +143,7 @@ export function Viewer({ title, rows, drawings, containing, initial }: {
             </button>
             <div className="min-w-0 flex-1 basis-44">
               {r.slug ? (
-                <Link href={`/parts/${r.slug}`} className="inline-flex min-h-12 items-center font-semibold break-words hover:text-accent">{r.name}</Link>
+                <Link href={`/parts/${r.slug}`} className="inline-flex min-h-12 min-w-12 items-center font-semibold break-words hover:text-accent">{r.name}</Link>
               ) : (
                 <span className="font-semibold">{r.name}</span>
               )}

@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { PricedCart } from "../cart";
 
 export const PAYMENT_METHODS = ["upi", "card", "cod"] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 export const addressSchema = z.object({
   name: z.string().trim().min(2, "Enter the full name").max(60),

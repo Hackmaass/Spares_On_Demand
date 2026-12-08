@@ -14,7 +14,7 @@ export function Crumbs({ items }: { items: { label: string; href?: string }[] })
           <li key={`${item.label}-${i}`} className={`flex min-w-0 items-center gap-1 ${!item.href || (deep && i !== parent) ? "max-sm:hidden" : ""}`}>
             {i > 0 && <ChevronRight aria-hidden="true" className={`size-4 shrink-0 ${deep && i === parent ? "max-sm:rotate-180" : ""}`} />}
             {item.href ? (
-              <Link href={item.href} className="inline-flex min-h-12 items-center hover:text-accent">{item.label}</Link>
+              <Link href={item.href} className="inline-flex min-h-12 min-w-12 items-center hover:text-accent">{item.label}</Link>
             ) : (
               <span aria-current="page" className="py-3 text-ink">{item.label}</span>
             )}
