@@ -1,0 +1,47 @@
+# Spares on Demand: agent guide
+
+A **Royal Enfield-only spare parts marketplace** (India). Web first, Android later. Modelled on Boodmo's catalogue-led marketplace. **Built and run by one person**, so keep everything simple, organised and automated.
+
+## Read first
+- `PRODUCT.md`: product truth (users, positioning, constraints, stack). Every design skill reads it
+- `DESIGN.md`: visual system. **Doesn't exist until milestone M2**; see "Design workflow" below
+- `docs/README.md` (planning) and `docs/dev/README.md` (build specs: pages, logic, schema, API, architecture, build plan)
+- Current milestone: `docs/dev/10-build-plan.md`
+
+## Non-negotiables
+1. **Fitment correctness beats everything.** Logic in `apps/web/src/server/fitment` follows `docs/03-part-selection-flow.md` §5 and `docs/dev/05-business-logic.md` §2. Any change there needs tests, and the fitment golden set must still pass
+2. **Part number = product.** Sellers attach offers; they never create or edit catalogue data
+3. **One app, one database.** Next.js app `apps/web` (storefront + `/seller` + `/admin` + `/api/v1`) on Vercel; Supabase Postgres. No new services, queues, caches or search engines unless `docs/dev/08-architecture.md` §6's signal has fired. Ask the user first
+4. **Business logic only in `src/server/<feature>`**, never in React components or route files. Pages and `/api/v1` both call it (Android reuses it later)
+5. **Money in integer paise; time UTC in DB, IST in UI; prices GST-inclusive**
+6. **Privacy:** VIN, phone and number plate are personal data (DPDP Act). Encrypted at rest, never in logs, URLs or analytics
+7. **No invented claims.** No fake reviews, ratings, "1 lakh+ riders", stock counts or timers. Synthetic demo data is labelled and prefixed `TEST-`
+8. **No Royal Enfield, Boodmo or Sparify trade dress.** "Royal Enfield" appears only as plain text naming what a part fits
+
+## Design workflow (binding for any UI work)
+Full detail: `docs/dev/02-ux-guidelines.md` §10.
+- **Use `/impeccable` for every UI surface.** The first UI session (home page, M2) runs impeccable's new-world flow *with the user*. It ends with the finish review and the documenter writing `DESIGN.md` + `.impeccable/design.json`. Don't hand-write DESIGN.md or pick colours/fonts outside that flow
+- Every later page inherits DESIGN.md (impeccable: new surface inside an established world)
+- Brief constraint to pass impeccable: *structure familiar to Boodmo users (docs/dev/01 §3), our own identity*
+- After scaffolding (M0), run `/impeccable hooks on` once so the design detector runs automatically after every UI edit. If `/impeccable hooks status` shows it off, turn it back on
+- Before merging UI: `/impeccable audit` + `impeccable detect` on changed files; `/impeccable polish` before launch; `/impeccable critique` on bike picker, product page and checkout
+- Supporting skills: `frontend-design` (intentional, non-template choices), `ui-ux-pro-max` (UX rule lookups `--domain ux` + pre-delivery checklist), `emil:animate` / `emil:choreograph` / `emil:mobile-native` for motion and mobile feel
+- Page specs (sections, states, events) are in `docs/dev/04-page-specs.md`. Build every state: empty, loading, error, overlong text
+
+## Engineering conventions
+- TypeScript strict; Zod schemas shared by forms, server actions and `/api/v1`; Drizzle migrations as SQL in git (never edit an applied migration)
+- Folder per feature: `src/server/<feature>` (logic + tests), `src/features/<feature>` (UI), `src/components` (design-system parts)
+- Tests: Vitest for `src/server` (required for fitment, VIN, search normalisation, buy box, state machine, money), Playwright for the six E2E flows, axe in E2E. See `docs/dev/09-quality-testing.md`
+- Definition of done: `docs/dev/09-quality-testing.md` §3
+- Mobile first (360 px), touch targets ≥ 48 px, WCAG 2.2 AA, performance budgets in `docs/dev/02-ux-guidelines.md` §8
+- Strings via i18n keys (Hindi later)
+- Behaviour changes update `docs/dev/*` in the same change; decisions go in `docs/decisions/NNN-title.md`
+
+## Commands (fill in once scaffolded in M0)
+`pnpm dev` · `pnpm test` · `pnpm e2e` · `pnpm db:generate` · `pnpm db:migrate` · `pnpm db:seed` (refuses in production)
+
+## Open decisions (ask, don't assume)
+- MVP platforms: UCE vs J-series/650/450 (pending distributor sales data)
+- Diagram source: redraw vs licence from RE (legal advice pending)
+- Return window, commission rates, COD limits (pending distributor talks)
+- Android: PWA first, then Expo

@@ -1,0 +1,166 @@
+# 04 — Page specs
+
+Each page lists: **Job** (what the visitor gets done) · **Sections** (top to bottom, mobile order) · **Data** (API, see [07](07-api.md)) · **States** · **Logic** · **Events** (analytics, see [09 §4](09-quality-testing.md)).
+UX rules and components: [02](02-ux-guidelines.md). Business rules: [05](05-business-logic.md).
+Before building any page: run the design workflow in [02 §10](02-ux-guidelines.md#10-design-workflow-how-the-look-gets-made-binding-for-build-sessions).
+
+---
+
+## 1. Home
+**Job:** start a search or identify the bike in under 10 seconds.
+**Sections**
+1. Hero: headline (what we are: RE parts that fit, in plain words), **big search** (rotating examples: "Classic 350 clutch plate", "575139/F", "Himalayan 450 air filter"; voice mic), **"Add your bike"** primary button → bike picker sheet. With a garage bike active, the hero becomes: "Parts for your Classic 350 · 2023" + its service kit due + quick categories
+2. Shop by bike: model photo tiles grouped by platform (J-350, 650 Twin, 450, UCE…)
+3. Shop by category: icon tiles (service parts first)
+4. Service kits: "Service kit for your bike" (with bike) or popular kits per model (without)
+5. Why us, three real facts only: fitment check by chassis no., genuine parts from RE distributors, returns policy
+6. Popular parts (by real sales; hidden until data exists)
+7. Help strip: "Don't know the part's name? Use the diagram" → diagrams for the active bike
+**Data:** `GET /home` (models, categories, kits, popular), `GET /me/garage`
+**States:** no bike / bike active / returning user with an open order (show the order strip at the top)
+**Events:** `search_submitted`, `bike_picker_opened`, `home_tile_clicked`
+
+## 2. Search results
+**Job:** from a query to the right part.
+**Sections:** query + active-bike chip ("Showing parts that fit Classic 350 · change") → filter chips row (Origin, Category, Brand, Price, In stock, Fits only ✓ default on with a bike) → result count + sort (Relevance, Price ↑↓, Fastest delivery) → part cards grid (2 columns mobile, 4–5 desktop) → pagination (infinite scroll + "Load more" button for accessibility, URL page param)
+**Logic**
+- Part-number-shaped query with exactly one hit → redirect to the product page (keep `?q=` for back)
+- Superseded number → product page of the current revision with a banner "575139/D is replaced by 575139/F"
+- With a bike: default filter "Fits my bike"; a toggle shows all with fitment chips
+- Zero results: did-you-mean, synonym suggestion, category guess, "Ask us on WhatsApp", and log the query to `/admin/search`
+**Data:** `GET /search?q&bike&filters&sort&page`
+**Events:** `search_results_viewed {q, count, zero}`, `search_result_clicked {rank}`
+
+## 3. Bikes index, model hub, year landing
+**Job:** find "my bike" by browsing (also the SEO entry).
+- `/bikes`: platforms as sections, model tiles with year range
+- `/bikes/[model]`: hero photo, year chips, "Is yours UCE or J-series?" helper where it applies (photo comparison), popular parts and kits for the model, "Add to garage"
+- `/bikes/[model]/[year]`: runs the variant questions ([05 §1](05-business-logic.md)) → `/bike/[configId]`
+**Events:** `bike_selected {method:'browse'}`
+
+## 4. Bike page (`/bike/[configId]`)
+**Job:** everything for this exact bike: Boodmo's vehicle page plus RE depth.
+**Sections**
+1. Title "Classic 350 (J-series) · 2021–2024 · Dual ABS · Alloy", photo, **spec sheet** (platform, engine cc, emission, fuel system, ABS, wheels, start, production years), "Save to My Garage" / "This is my bike ✓"
+2. Colour picker (swatches), optional, explained: "Only needed for tank and body panels"
+3. **Service kit** card: odometer input → due items
+4. Entry points: **Categories** (tree, filtered) · **Diagrams** ("View in diagram") · **Search within this bike**
+5. Popular parts for this config
+**Data:** `GET /configs/:id`, `GET /configs/:id/categories`, `GET /configs/:id/popular`
+**Events:** `bike_page_viewed`, `garage_saved`
+
+## 5. Category listing (`/c/[category]` and `/c/[category]/[configId]`)
+**Job:** browse a category for a bike. Same layout as search results, with a breadcrumb `Classic 350 › Brakes › Brake pads`, the subcategory chips row, and a short SEO intro (collapsed on mobile).
+**Logic:** without a bike in the URL or garage, show all parts with "Fits N bikes" chips and a sticky "Add your bike to filter" bar.
+
+## 6. Product (part) page (`/parts/[partSlug]`) ★
+**Job:** be sure it fits, then buy it from the best seller.
+**Sections (mobile order)**
+1. Breadcrumb (category path)
+2. **Fitment banner** for the active bike (Fits / Doesn't fit + "See parts that fit" / Check + inline answer chips / no bike + "Add your bike")
+3. Gallery (swipe, zoom, alt text), origin badge
+4. Title (rider name + catalogue name), brand, **part number** (full, copy button), revision note ("Replaces 575139/D, /E")
+5. **Buy box:** price, MRP, % off, "Incl. of all taxes", stock, **dispatch + delivery date for the pincode**, seller name, Add to cart (primary) + Buy now, quantity, EMI line when applicable
+6. Pincode field (inline, remembered)
+7. **"You'll also need"** (from the same diagram figure / kit BOM: gaskets, washers, clips) with checkboxes → "Add all"
+8. **Alternatives:** Genuine ↔ OEM-supplier ↔ Aftermarket for the same role, each with a fitment chip
+9. **Where it sits:** diagram thumbnail with the hotspot → "View in diagram"
+10. **Specifications** (dimensions, thread, material)
+11. **Compatibility table:** platform → model → years → variant, with "Your bike ✓" highlighted; "Choose" per row sets the bike
+12. **All sellers' offers** table (when > 1 seller)
+13. Reviews (phase 2), Q&A (phase 2)
+14. Trust row: return policy, GST invoice, genuine-proof note for "Genuine RE"
+**Sticky bottom bar (mobile):** price + Add to cart, shown once the buy box scrolls away.
+**Logic:** fitment computed server-side per request (bike from cookie/garage) and **not cached across users**. Out of stock everywhere → "Notify me" + alternatives up top. Superseded part page → banner + redirect option to the current revision.
+**Data:** `GET /parts/:slug?bike=`, `GET /parts/:id/offers?pincode=`, `GET /parts/:id/related`
+**Events:** `part_viewed {fitment_state}`, `fitment_check_answered`, `add_to_cart {source:'pdp'}`, `alternative_clicked`
+
+## 7. Diagram groups and viewer
+**Job:** find a part by where it sits, without knowing its name.
+- `/bike/[configId]/diagrams`: groups (Engine, Frame & body, Electricals, Brakes & wheels, Transmission, Fuel & exhaust) → figure thumbnails with titles
+- **Viewer:** desktop = diagram left (zoom/pan), table right; mobile = diagram on top (pinch-zoom), table below as a bottom sheet that expands
+- Table columns: No. · Part (name + part no.) · Qty · Fitment · Price · Add
+- Tap hotspot ↔ highlight row (two-way); `?h=` in the URL; arrow keys move between hotspots
+- Rows without a part (not serviced separately) are shown greyed: "Sold only as part of #3"
+- Figures and rows that don't apply to this config are hidden; rows conditional on an unanswered attribute show "Check"
+- "Add selected" for several rows at once
+**Data:** `GET /configs/:id/figures`, `GET /figures/:id?bike=`
+**Events:** `diagram_opened`, `hotspot_clicked`, `add_to_cart {source:'diagram'}`
+
+## 8. Service kit and kits
+**Job:** one click for everything a service needs.
+- Input: odometer (km) or the service number from the RE schedule
+- Output: lines by role (oil + qty, oil filter, air filter, plug, drain washer, chain lube…), each resolved to the best part for this config, with Genuine/Aftermarket toggles per line, checkboxes, total, "Add N items to cart"
+- "What's in an RE service" explainer (collapsible)
+- `/kits/[slug]`: fixed bundles (chain sprocket kit, clutch kit) with fitment per bike
+**Data:** `GET /configs/:id/service-kit?km=`, `GET /kits/:slug?bike=`
+**Events:** `service_kit_viewed`, `kit_added {lines, value}`
+
+## 9. My Garage and add-bike flow
+**Job:** save my bikes once; the whole site adapts.
+- Garage: bike cards (photo, nickname, config summary, odometer, "Active" toggle, service due) + "Add a bike"
+- **Add-bike flow** (sheet on mobile, modal on desktop), three tabs:
+  1. **Chassis no. (VIN)**: 17-character field with live format check (`ME3…`), "Where do I find it?" (RC photo + frame photo). Result: decoded config + confidence; if partial → the remaining questions
+  2. **Number plate** (phase 2): plate field → consent checkbox → lookup → confirm "Is this your bike?"
+  3. **Pick it**: model tiles → year → questions
+- Ends on a **confirmation moment**: bike photo + summary + "Set as my bike". This is one of the designed "satisfying" moments
+- Works without login (garage in a cookie/localStorage); merges into the account on login
+**Events:** `bike_added {method, confidence}`, `vin_decode_failed`
+
+## 10. Cart
+**Job:** check everything fits and is affordable, then go.
+**Sections:** lines grouped **by seller** (separate shipments) → each line: image, name, part no., **fitment line note for the active bike**, qty stepper, price, remove/save for later → "You'll also need" suggestions → price summary (items, delivery per seller group, discount, total, "You save ₹X") → Checkout button (sticky on mobile)
+**Logic:** re-validates price, stock and fitment on open and before checkout; changes are shown as line messages ("Price changed from ₹420 to ₹450"). Lines marked ❌ or ⚠ get a warning, not a block.
+**Events:** `cart_viewed`, `cart_line_changed`, `checkout_started`
+
+## 11. Checkout and success
+**Job:** pay with as few taps as possible.
+One page, three collapsible steps; on mobile only one step is open at a time:
+1. **Login** (OTP via phone) if not logged in. Guest checkout with phone OTP counts as a login
+2. **Address:** saved addresses or a new one (pincode first → auto-fill city/state; name, phone, house/street, landmark); GSTIN optional for business invoices
+3. **Delivery:** per seller group, ETA and fee
+4. **Payment** (Razorpay): UPI (intent/QR) first, cards, netbanking, EMI (above threshold), **COD / partial COD** per [05 §5](05-business-logic.md)
+- Order summary sticky (desktop right column / mobile collapsible top)
+- "Place order" → in-flight state → success page: order number, per-shipment ETA, "Track on WhatsApp" opt-in, "Add another bike part" CTA. Second designed "satisfying" moment
+**Errors:** payment failed → stay on the page, order kept as `payment_pending`, retry options; never create a duplicate order (idempotency key)
+**Events:** `checkout_step_completed {step}`, `payment_initiated {method}`, `order_placed`, `payment_failed`
+
+## 12. Login and account
+- `/login`: phone → OTP (6 digits, auto-read on Android via WebOTP), resend in 30 s, no passwords
+- Account home: orders strip, garage, addresses, wishlist (phase 2), notification preferences (WhatsApp/SMS/email), privacy (download/delete my data, as the DPDP Act requires), logout
+
+## 13. Orders, tracking, returns
+- Order list: status chips; order detail: shipments (one per seller) with a tracking timeline, invoice download (GST), "Need help?"
+- `/track`: order no. + phone OTP, no account needed
+- **Return/replace:** pick lines → reason (**Didn't fit** / Damaged / Wrong item sent / Changed mind) → for "Didn't fit": confirm the bike it was fitted to + optional photo → pickup slot → refund method (original / store credit). Shows the policy window and the status timeline
+**Events:** `return_requested {reason}`
+
+## 14. Seller profile (phase 2)
+Name, city, ratings, dispatch performance, genuine-proof badge, return policy.
+
+## 15. Help, policies, articles (Read mode)
+- Help centre with search; key articles: *Find your chassis number*, *UCE vs J-series: which do I have?*, *Genuine vs aftermarket*, *Returns*, *COD*
+- Policies: returns, shipping, privacy (DPDP), terms, genuine-parts policy, seller policy
+
+## 16. "Sell with us" landing
+For distributors: what we do (demand, catalogue matching, no listing work), commission summary, requirements (GST, RE distributor proof), "Apply" form → admin onboarding queue.
+
+---
+
+## 17. Seller portal pages (dense Operate)
+- **Dashboard:** today's orders to accept or ship, SLA timers, low stock, payout summary
+- **Offers:** table (part no., name, matched part, price, MRP, stock, dispatch days, status), inline edit, filters (unmatched, out of stock); **CSV upload** → match report: exact matches, matched via supersession, unmatched (with suggestions), price-sanity warnings (price > MRP, > 3× median)
+- **Orders:** accept (or reject with a reason, which hurts the rating) → mark packed → generate label (Shiprocket) → handover; bulk actions
+- **Returns:** inspect → accept/reject with photo evidence
+- **Payouts:** settlement cycles, line-level commission, TCS/TDS, downloadable statements
+- **Profile:** GSTIN, PAN, bank (verified via penny drop by the payment provider), pickup addresses, documents (RE distributor proof)
+
+## 18. Admin pages (dense Operate, keyboard-first)
+- **Vehicle tree editor:** tree on the left, form on the right; config attributes as fixed enums; colour list with swatches; "configs that would merge or split" warnings
+- **Part editor:** base no. + revision, role, origin, brand, specs (key/value with units), images, supersession chain editor (with the `backward_compatible` flag), cross-refs
+- **Fitment grid:** rows = configs, columns = parts (or the reverse); bulk tick; every change becomes a **pending row** until a second person approves (two-person rule); source required on each change
+- **Diagram editor:** upload image → click to drop numbered hotspots → each hotspot links to a figure item (part, qty, note) → set config applicability/conditions → preview as a customer would see it
+- **VIN patterns:** table + unknown-VIN queue (VINs users entered that we couldn't decode, with the bike they picked manually → one-click "create pattern")
+- **Search tools:** synonyms editor, zero-result queries (sorted by count), pinned results
+- **Returns triage:** "didn't fit" returns list → open the fitment row → mark the row wrong / customer error / seller sent the wrong item
+- **Orders / sellers / content / users:** standard CRUD and state actions with an audit log
