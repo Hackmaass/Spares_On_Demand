@@ -1,0 +1,59 @@
+import Link from "next/link";
+import { formatINR, percentOff } from "@/lib/money";
+import { s } from "@/lib/strings";
+import { partFitment, qtyOn, type CategoryId, type Part } from "@/server/catalog";
+import type { BikeContext } from "@/server/fitment";
+import { bestOffer } from "@/server/offers";
+import { AddToCart } from "./add-to-cart";
+import { FitChip } from "./fit";
+import { CategoryIcon } from "./icons";
+
+export const maskPartNo = (no: string) => (no.length > 6 ? `${no.slice(0, 3)}…${no.slice(-3)}` : no);
+
+/** Boodmo's listing card: picture, name, price with MRP and % off, masked part number. */
+export function PartCard({ part, bike, categoryId }: { part: Part; bike: BikeContext | null; categoryId?: CategoryId }) {
+  const offer = bestOffer(part);
+  const fit = partFitment(part, bike);
+  const configId = bike?.candidates[0];
+  // an uncertain or wrong fit is never added from a list: the product page asks first
+  const direct = fit.state === "FITS" || fit.state === "NOBIKE";
+  return (
+    <li className="card flex min-w-0 gap-3 p-3 sm:flex-col">
+      <div className="grid size-20 shrink-0 place-items-center rounded-card bg-ground text-edge sm:h-32 sm:w-full" aria-hidden="true">
+        <CategoryIcon id={categoryId ?? part.categoryIds[0]} className="size-10" />
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+        <Link href={`/parts/${part.slug}`} className="flex min-h-12 items-center font-semibold break-words hover:text-accent">
+          <span className="line-clamp-2">{part.name}</span>
+        </Link>
+        <p className="text-sm text-dim">{s.part.masked} <span className="partno">{maskPartNo(part.partNo)}</span></p>
+        <FitChip state={fit.state} splitAttr={fit.splitAttr} />
+        <p className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
+          <span className="text-lg font-bold">{formatINR(offer.price)}</span>
+          {offer.mrp > offer.price && (
+            <>
+              <s className="text-sm text-dim"><span className="sr-only">{s.buy.mrp} </span>{formatINR(offer.mrp)}</s>
+              <span className="rounded bg-fit-tint px-1.5 text-sm font-semibold text-fit">{s.buy.off(percentOff(offer.price, offer.mrp))}</span>
+            </>
+          )}
+        </p>
+        <p className="text-xs text-dim">{s.demo.price}</p>
+        <div className="w-full pt-1">
+          {direct ? (
+            <AddToCart partNo={part.partNo} sellerId={offer.sellerId} qty={qtyOn(part, configId)} name={part.name} compact />
+          ) : (
+            <Link href={`/parts/${part.slug}`} className="btn btn-quiet" aria-label={`${s.buy.view}: ${part.name}`}>{s.buy.view}</Link>
+          )}
+        </div>
+      </div>
+    </li>
+  );
+}
+
+export function PartGrid({ parts, bike, categoryId }: { parts: Part[]; bike: BikeContext | null; categoryId?: CategoryId }) {
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+      {parts.map((p) => <PartCard key={p.partNo} part={p} bike={bike} categoryId={categoryId} />)}
+    </ul>
+  );
+}

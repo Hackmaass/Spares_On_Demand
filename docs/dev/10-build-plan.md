@@ -1,6 +1,6 @@
 # 10 — Build plan (solo, in order)
 
-**Where we are (2026-12-09):** a GT 650 demo slice of the storefront exists ([decision 001](../decisions/001-gt650-demo-slice.md)). It ran ahead of M0 and M1: no database, CI, deploy, staff login or admin yet.
+**Where we are (2026-12-09):** a demo storefront for 12 bikes exists, in Boodmo's layout ([decision 002](../decisions/002-multi-bike-boodmo-layout.md)). It ran ahead of M0 and M1: no database, CI, deploy, staff login or admin yet.
 
 Each milestone ends in something usable. Order follows the dependency chain: **data → fitment → catalogue UI → commerce → operations**. Rough sizing assumes one developer working with Claude Code.
 

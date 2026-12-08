@@ -1,7 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
-const BIKE = "/bike/continental-gt-650-bs6";
+const GT = "continental-gt-650-bs6";
+const BIKE = `/bike/${GT}`;
+const FILTER = "/parts/575139-f-filter-comp-engine-oil";
+
+const saveBike = (context: BrowserContext, value: string) =>
+  context.addCookies([{ name: "sod_bike", value, url: "http://localhost:3123" }]);
 
 /** No serious or critical accessibility violations, and nothing wider than the screen. */
 async function sound(page: Page) {
@@ -14,23 +19,31 @@ async function sound(page: Page) {
   expect(overflow, "horizontal overflow").toBeLessThanOrEqual(0);
 }
 
-test("pick tank, search a part number, buy it", async ({ page }) => {
+const added = (page: Page) => page.getByRole("status").filter({ hasText: "Added to cart" });
+
+test("pick a bike, search a part number, buy it", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
   await page.goto("/");
-  await page.getByRole("button", { name: "Ventura Blue", exact: true }).click();
-  await expect(page.getByText("Ventura Blue saved to My Garage")).toBeVisible();
+  await sound(page);
+  const main = page.locator("main");
+  await main.getByLabel("Model").selectOption({ label: "Continental GT 650" });
+  await main.getByLabel("Tank paint").selectOption({ label: "Ventura Blue" });
+  await main.getByRole("button", { name: "Search parts" }).click();
+  await expect(page).toHaveURL(new RegExp(`${BIKE}$`));
   await sound(page);
 
-  await page.locator("#q-hero").fill("575139f");
-  await page.getByRole("button", { name: "Find it" }).click();
+  await page.goto("/search");
+  const box = page.getByRole("searchbox").filter({ visible: true });
+  await box.fill("575139f");
+  await box.press("Enter");
   await expect(page).toHaveURL(/\/parts\/575139-f/);
-  await expect(page.getByText("Fits your Ventura Blue GT 650")).toBeVisible();
+  await expect(page.getByText("Fits your Continental GT 650 · BS6")).toBeVisible();
   await sound(page);
 
-  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Added to cart" })).toBeVisible();
+  await page.getByRole("button", { name: /^Add to cart/ }).first().click();
+  await expect(added(page)).toBeVisible();
   await page.goto("/cart");
   await expect(page.getByRole("heading", { name: "Your cart" })).toBeVisible();
   await sound(page);
@@ -54,24 +67,41 @@ test("pick tank, search a part number, buy it", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("another colour's tank warns and offers the right one", async ({ page }) => {
-  await page.goto("/garage");
-  await page.getByRole("button", { name: "Ice Queen", exact: true }).click();
-  await expect(page.getByText("Continental GT 650 BS6, Ice Queen")).toBeVisible();
+test("a part for another paint warns, offers the right one and asks before adding", async ({ page, context }) => {
+  await saveBike(context, `${GT}.ice-queen`);
   await page.goto("/search?q=148719");
-  await expect(page.getByText("Doesn't fit your bike")).toBeVisible();
-  await expect(page.locator("#right")).toContainText("148721");
+  await expect(page.getByText("Doesn't fit your Continental GT 650 · BS6")).toBeVisible();
+  await expect(page.locator("#versions")).toContainText("Ice queen", { ignoreCase: true });
+  await sound(page);
+
+  const add = page.getByRole("button", { name: /^Add to cart: .*TEST-/ }).first();
+  await add.click();
+  await expect(added(page)).toHaveCount(0);
+  await page.getByLabel("I am buying this for a different bike").first().check();
+  await add.click();
+  await expect(added(page)).toBeVisible();
+});
+
+test("a paint part asks for the paint in place", async ({ page, context }) => {
+  await saveBike(context, GT);
+  await page.goto("/search?q=148720");
+  await expect(page.getByText("Fit depends on your tank paint")).toBeVisible();
+  await sound(page);
+  await page.locator("#part-paint").selectOption("ventura-blue");
+  await page.locator("[data-fit]").getByRole("button", { name: "Apply" }).click();
+  await expect(page.getByText("Fits your Continental GT 650 · BS6")).toBeVisible();
+});
+
+test("a part with versions never reads as a plain fit", async ({ page, context }) => {
+  await saveBike(context, "meteor-350-fireball.fireball-black");
+  await page.goto("/search?q=RAK00628%2FA");
+  await expect(page.locator('[data-fit="CHECK"]')).toContainText("more than one version");
+  await expect(page.getByLabel("I have checked this is the version on my bike").first()).toBeVisible();
   await sound(page);
 });
 
-test("a colour part asks for the paint in place", async ({ page }) => {
-  await page.goto("/search?q=148720");
-  await expect(page.getByText("Check your tank paint")).toBeVisible();
-  await page.getByRole("button", { name: "Ventura Blue", exact: true }).click();
-  await expect(page.getByText("Fits your Ventura Blue GT 650")).toBeVisible();
-});
-
-test("find a part on a drawing and add it", async ({ page }) => {
+test("find a part on a drawing and add it", async ({ page, context }) => {
+  await saveBike(context, GT);
   await page.goto(`${BIKE}/diagrams`);
   await sound(page);
   await page.getByRole("link", { name: /^Clutch/ }).first().click();
@@ -81,7 +111,7 @@ test("find a part on a drawing and add it", async ({ page }) => {
   await expect(page.locator('[data-row="14"]')).toContainText("575587/A");
   await sound(page);
   await page.locator('[data-row="14"]').getByRole("button", { name: /Add to cart/ }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Added to cart" })).toBeVisible();
+  await expect(added(page)).toBeVisible();
 });
 
 test("a link to a key shows that part on arrival", async ({ page }) => {
@@ -89,32 +119,51 @@ test("a link to a key shows that part on arrival", async ({ page }) => {
   await expect(page.getByText("575587/A").filter({ visible: true }).first()).toBeInViewport();
 });
 
-test("the buy action and the tank picker are on the first screen", async ({ page, isMobile }) => {
+test("the main action of each phone screen is on the first screen", async ({ page, context, isMobile }) => {
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Ventura Blue", exact: true })).toBeInViewport({ ratio: 1 });
-  await page.getByRole("button", { name: "Pause the animation" }).click();
-  await expect(page.getByRole("button", { name: "Play the animation" })).toBeVisible();
+  await expect(page.locator("main").getByLabel("Model")).toBeInViewport({ ratio: 1 });
   if (!isMobile) return;
-  await page.goto("/parts/575139-f-filter-comp-engine-oil");
-  await page.getByRole("button", { name: "One more" }).click();
-  const add = page.getByRole("button", { name: "Add to cart", exact: true });
+  await saveBike(context, GT);
+  await page.goto("/c/brakes");
+  await page.getByRole("button", { name: "Sort" }).click();
+  await page.getByRole("link", { name: "Price: low to high" }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/sort=low/);
+  await page.goto(FILTER);
+  const add = page.getByRole("button", { name: /^Add to cart/ }).first();
   await expect(add).toBeInViewport({ ratio: 1 });
   await add.click();
-  await expect(page.getByRole("link", { name: "Cart, 2 items" })).toBeVisible();
+  await expect(added(page)).toBeVisible();
   await page.goto("/cart");
   await expect(page.getByRole("link", { name: "Checkout" })).toBeInViewport({ ratio: 1 });
 });
 
-test("service basket, listings, empty and error states", async ({ page }) => {
+test("the menu and the bike sheet open from any page", async ({ page }) => {
+  await page.goto(FILTER);
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.getByRole("navigation", { name: "Menu" })).toBeVisible();
+  await sound(page);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Check compatibility" }).click();
+  await expect(page.locator("#bike-sheet").getByLabel("Model")).toBeVisible();
+  await sound(page);
+});
+
+test("service kit, listings, every book, empty and error states", async ({ page, context }) => {
+  await saveBike(context, GT);
   await page.goto(`${BIKE}/service-kit`);
   await sound(page);
   await page.getByRole("checkbox").first().uncheck();
   await page.getByRole("button", { name: "Add 5 items" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Added to cart" })).toBeVisible();
-  for (const path of ["/categories", "/c/engine?sort=low&page=2", "/search?q=zzzzqq", "/search", BIKE, "/parts/no-such-part"]) {
+  await expect(added(page)).toBeVisible();
+  const paths = [
+    "/categories", "/c/engine?sort=low&page=2", "/search?q=oil+filter", "/search?q=zzzzqq", "/search", "/garage", BIKE,
+    "/bike/classic-500-bs3", "/bike/himalayan-bs6/diagrams", "/bike/meteor-350-stellar", "/parts/no-such-part",
+  ];
+  for (const path of paths) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await sound(page);
   }
-  expect((await page.request.get("/api/drawings/..%2F..%2Fpackage.json")).status()).toBe(404);
+  expect((await page.request.get(`/api/drawings/${GT}/..%2F..%2F..%2Fpackage.json`)).status()).toBe(404);
+  expect((await page.request.get("/api/drawings/..%2F../package.json")).status()).toBe(404);
 });

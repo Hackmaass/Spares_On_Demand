@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { GT650, isColourId, serialiseBike } from "@/server/bike";
+import { configById, parseSavedBike, serialiseBike } from "@/server/bike";
 import { addLine, priceCart, setQty, type CartLine } from "@/server/cart";
 import { checkAddress, demoOrder, type FieldErrors } from "@/server/checkout";
 import { COOKIE, cartLines } from "@/lib/session";
@@ -15,8 +15,12 @@ async function writeCart(cart: CartLine[]) {
 }
 
 export async function saveBike(form: FormData) {
-  const colour = form.get("colour");
-  (await cookies()).set(COOKIE.bike, serialiseBike({ configId: GT650.id, colourId: isColourId(colour) ? colour : undefined }), options);
+  const configId = String(form.get("configId") ?? "");
+  if (!configById(configId)) return;
+  // parsing what we are about to write drops a paint that this bike's book doesn't list
+  const bike = parseSavedBike(`${configId}.${String(form.get("colour") ?? "")}`)!;
+  (await cookies()).set(COOKIE.bike, serialiseBike(bike), options);
+  if (form.get("go") === "bike") redirect(`/bike/${configId}`);
 }
 
 export async function removeBike() {
@@ -38,11 +42,20 @@ export async function addToCart(_previous: AddState, form: FormData): Promise<Ad
     cart = next;
   }
   await writeCart(cart);
+  if (form.get("buy") === "1") redirect("/checkout");
   return { status: "added", at: Date.now() };
 }
 
 export async function updateLine(form: FormData) {
   await writeCart(setQty(await cartLines(), String(form.get("part")), String(form.get("seller")), Number(form.get("qty"))));
+}
+
+/** Remembers the delivery pincode so the product page can answer without asking again. */
+export async function setPincode(form: FormData) {
+  const pin = String(form.get("pincode") ?? "").trim();
+  const jar = await cookies();
+  if (/^[1-9]\d{5}$/.test(pin)) jar.set(COOKIE.pin, pin, options);
+  else jar.delete(COOKIE.pin);
 }
 
 export type CheckoutState = { errors: FieldErrors; values: Record<string, string> };

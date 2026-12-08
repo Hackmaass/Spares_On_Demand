@@ -14,9 +14,9 @@ describe("part number search", () => {
     expect(looksLikePartNo("650")).toBe(false);
   });
   it("shows the listed part for a newer number the book only mentions in a footnote", () => {
-    const r = search("584065/A");
-    expect(r.parts[0].partNo).toBe("140201/A");
-    expect(r.note).toMatchObject({ kind: "supersededBy", from: "140201/A", to: "584065/A" });
+    const r = search("RLM00015/A");
+    expect(r.parts[0].partNo).toBe("570244/C");
+    expect(r.note).toMatchObject({ kind: "supersededBy", from: "570244/C", to: "RLM00015/A" });
     expect(r.exact).toBeUndefined(); // never redirect silently to a different number
   });
 });
@@ -24,6 +24,9 @@ describe("part number search", () => {
 describe("text search", () => {
   it("finds parts by rider words and ignores bike words", () => {
     expect(search("gt 650 oil filter").parts.map((p) => p.partNo)).toContain("575139/F");
+  });
+  it("answers the docs' own example", () => {
+    expect(search("Classic 350 clutch plate").parts.length).toBeGreaterThan(0);
   });
   it("maps Hinglish to the book's words", () => {
     expect(search("tanki").parts.some((p) => p.catalogueName.includes("FUEL TANK"))).toBe(true);

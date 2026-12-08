@@ -1,7 +1,7 @@
 // What the diagram viewer needs for one figure, computed on the server.
-import type { BikeContext, FitState } from "../fitment";
+import type { BikeContext, FitState, SplitAttr } from "../fitment";
 import { bestOffer } from "../offers";
-import { partByNumber, partFitment, type Figure } from ".";
+import { partByNumber, positionFitment, type Figure } from ".";
 
 export type ViewRow = {
   id: string;
@@ -9,25 +9,30 @@ export type ViewRow = {
   name: string;
   partNo: string | null;
   qty: number;
+  remarks: string | null;
   slug: string | null;
   state: FitState | null;
+  splitAttr: SplitAttr | null;
   price: number | null;
   sellerId: string | null;
   members: string[];
 };
 
-export function figureRows(figure: Figure, bike: BikeContext | null): ViewRow[] {
+export function figureRows(configId: string, figure: Figure, bike: BikeContext | null): ViewRow[] {
   return figure.items.map((item, i) => {
     const part = item.partNo ? partByNumber(item.partNo) : undefined;
     const offer = part && bestOffer(part);
+    const fit = part && positionFitment(part, configId, figure.id, item.key, bike);
     return {
       id: `${item.key}-${i}`,
       key: item.key,
       name: part?.name ?? item.desc,
       partNo: item.partNo,
       qty: item.qty ?? 1,
+      remarks: item.remarks,
       slug: part?.slug ?? null,
-      state: part ? partFitment(part, bike).state : null,
+      state: fit?.state ?? null,
+      splitAttr: fit?.splitAttr ?? null,
       price: offer?.price ?? null,
       sellerId: offer?.sellerId ?? null,
       members: figure.assemblies[item.key] ?? [],

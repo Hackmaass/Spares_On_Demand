@@ -33,9 +33,20 @@ describe("fitment", () => {
     expect(fitment(ranged, bike(["a"], { vinSerial: 99 })).state).toBe("NO");
     expect(fitment(ranged, bike(["a"]))).toMatchObject({ state: "CHECK", splitAttr: "frame_no" });
   });
+  it("never says FITS for one of several versions", () => {
+    const seat: FitRow[] = [{ configId: "a", version: true }];
+    expect(fitment(seat, bike(["a"]))).toMatchObject({ state: "CHECK", splitAttr: "version" });
+    expect(fitment(seat, bike(["a"], { colourId: "red" })).state).toBe("CHECK"); // a paint choice says nothing about seats
+    expect(fitment(seat, bike(["b"])).state).toBe("NO");
+    expect(fitment([...seat, { configId: "a" }], bike(["a"])).state).toBe("FITS"); // also listed for every version
+    const paintedSeat: FitRow[] = [{ configId: "a", colourId: "red", version: true }];
+    expect(fitment(paintedSeat, bike(["a"]))).toMatchObject({ splitAttr: "colour" });
+    expect(fitment(paintedSeat, bike(["a"], { colourId: "red" }))).toMatchObject({ state: "CHECK", splitAttr: "version" });
+    expect(fitment(paintedSeat, bike(["a"], { colourId: "blue" })).state).toBe("NO");
+  });
   it("never turns NO into FITS by adding a candidate", () => {
     const all = ["a", "b", "c"];
-    const rowSets: FitRow[][] = [[], plain, painted, ranged, [{ configId: "b" }, { configId: "c", colourId: "red" }]];
+    const rowSets: FitRow[][] = [[], plain, painted, ranged, [{ configId: "b" }, { configId: "c", colourId: "red" }], [{ configId: "b", version: true }]];
     const contexts: Partial<BikeContext>[] = [{}, { colourId: "red" }, { vinSerial: 150 }, { colourId: "x", vinSerial: 1 }];
     for (const rows of rowSets)
       for (const more of contexts)

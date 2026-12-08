@@ -1,4 +1,4 @@
-// docs/dev/05 §3, in memory. shortcut: linear scan over ~850 parts; use Postgres FTS with the database.
+// docs/dev/05 §3, in memory. shortcut: linear scan over a few thousand parts; use Postgres FTS with the database.
 import { categoryById, notes, parts, partByNumber, type Note, type Part } from "../catalog";
 
 export const normalisePartNo = (s: string) => s.toUpperCase().replace(/[\s\-/._]/g, "");
@@ -19,7 +19,7 @@ const SYNONYMS: Record<string, string[]> = {
 };
 
 const haystacks = new Map(
-  parts.map((p) => [p, `${p.catalogueName} ${p.name} ${categoryById(p.categoryId)!.name}`.toUpperCase()]),
+  parts.map((p) => [p, `${p.catalogueName} ${p.name} ${p.categoryIds.map((c) => categoryById(c)!.name).join(" ")}`.toUpperCase()]),
 );
 
 function matchesWord(p: Part, word: string): number {
@@ -33,7 +33,8 @@ function matchesWord(p: Part, word: string): number {
   return 0;
 }
 
-const MODEL_WORDS = /\b(royal\s*enfield|continental|conti|gt\s*650|gt|650|bs\s*6|bsvi)\b/gi;
+// the saved bike already says which model: model words in a query must not exclude every part
+const MODEL_WORDS = /\b(royal|enfield|bullet|es|classic|continental|conti|gt|interceptor|int|himalayan|meteor|fireball|stellar|supernova|350|500|650|bs\s*(3|4|6|iii|iv|vi))\b/gi;
 
 /** `note`: the query is a number the book only mentions in a footnote about a listed part. */
 export type SearchResult = { parts: Part[]; exact?: Part; note?: Note };

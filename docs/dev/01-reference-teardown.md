@@ -10,7 +10,7 @@ Researched 2026-12-07/08 in a browser. Functional teardown of Boodmo: [../01-boo
 |---|---|---|
 | Header | Logo left, search in the centre (on inner pages), Sign in, cart with count, hamburger | ✅ Layout. Users expect search in the header on every page |
 | Home hero | Large light-blue field, **one big search box** with rotating placeholder examples (`"Maruti Alto Oil Filter"`) + **voice-search mic** + search button. Under it: **"ADD CAR TO MY GARAGE"** | ✅ Search-first hero + "Add bike to My Garage". Voice search is a good fit for riders who don't know spellings |
-| Vehicle picker | Number plate box ("IND ____") **or** 4 chained dropdowns | ✅ Idea, ❌ dropdowns: we use photo tiles + only the questions that matter |
+| Vehicle picker | Number plate box ("IND ____") **or** 4 chained dropdowns | ✅ Chained dropdowns: **Model → Variant → Tank paint** (paint only where the book names paints). Number plate later (needs a lookup provider) |
 | Offers carousel | Brand promo banners ("Free delivery 7–13 Dec") | ⚠️ Later. Needs real offers; no fake promos |
 | Category grid | Icon tiles: Maintenance, Filters, Lighting… "Load more" | ✅ |
 | Product card | Image, OEM badge, name, price + struck MRP + % off, brand, **masked part no. `165...070`**, dispatch time, fulfilment badge | ✅ Adds a **fitment chip** for the active bike |
@@ -52,7 +52,22 @@ A Boodmo user should find each thing where they expect it:
 | Sellers | "Offers provided by N sellers" table | Same |
 | Returns | "10 Days Assured Return" | Shown the same way (policy TBD with distributors) |
 
-## 4. Don'ts
+## 4. Strict structure parity (user decision, 2026-12-09)
+
+Follow Boodmo's layout and catalogue buying steps strictly, in **light mode**, with **our own colours and name**, and a more careful, premium finish. No animation. Mobile structure as observed on boodmo.com on 2026-12-09:
+
+| Screen | Order we follow |
+|---|---|
+| Header | Menu (drawer), logo, search, cart. Search row open on home and search; an icon on inner pages. Saved bike always visible |
+| Home | Select-your-bike card → search by category (View all) → shop by bike → how the shop works |
+| Listing | Breadcrumb, result count, cards (picture, name, price, MRP, % off, masked part no.), **Sort \| Filters** bar at the bottom (sidebar on desktop) |
+| Product | Part number \| category grid → fitment → **Check compatibility** → Deliver to → delivery and GST box → **Offers from N sellers** with Add to cart \| Buy now → specification → where it sits → compatible bikes |
+| Bike page | Spec grid → variant and paint → **Spare parts catalogue** with a filter box and category tiles |
+| Catalogue | Section list with a filter box → drawing with numbered hotspots and the parts table |
+
+**Left out on purpose:** seller ratings, "boodmo's Choice", app banners, an assured-return line (return window not agreed), stock counts, price history, promo carousel, and the floating support tab (no support channel yet). Add each only when the real thing exists.
+
+## 5. Don'ts
 
 - Don't copy Boodmo's or Sparify's colours, logo shapes or trade dress. Same **patterns**, our own **identity**
 - Don't copy RE's trade dress (logo, wordmark, the "Made Like a Gun" style). We are independent (PRODUCT.md)

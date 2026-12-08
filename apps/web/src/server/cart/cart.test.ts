@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { partByNumber } from "../catalog";
-import { GT650 } from "../bike";
 import { checkAddress, demoOrder, parseOrder } from "../checkout";
 import { DELIVERY_FEE, FREE_DELIVERY_ABOVE, offersFor, rankOffers } from "../offers";
 import { addLine, MAX_QTY, parseCart, priceCart, setQty } from ".";
 
+const GT = "continental-gt-650-bs6";
 const filter = partByNumber("575139/F")!;
 const seller = offersFor(filter)[0].sellerId;
 
@@ -37,14 +37,14 @@ describe("cart", () => {
     expect(setQty(cart, filter.partNo, seller, 0)).toEqual([]);
   });
   it("totals in paise with delivery per seller, free above the threshold", () => {
-    const one = priceCart([{ p: filter.partNo, s: seller, q: 1 }], { candidates: [GT650.id] });
+    const one = priceCart([{ p: filter.partNo, s: seller, q: 1 }], { candidates: [GT] });
     const price = offersFor(filter)[0].price;
     expect(one.subtotal).toBe(price);
     expect(one.delivery).toBe(price >= FREE_DELIVERY_ABOVE ? 0 : DELIVERY_FEE);
     expect(one.total).toBe(one.subtotal + one.delivery);
     expect(one.shipments[0].lines[0].fitment.state).toBe("FITS");
     const tank = partByNumber("148719")!;
-    const big = priceCart([{ p: tank.partNo, s: offersFor(tank)[0].sellerId, q: 1 }], { candidates: [GT650.id], colourId: "ice-queen" });
+    const big = priceCart([{ p: tank.partNo, s: offersFor(tank)[0].sellerId, q: 1 }], { candidates: [GT], colourId: "ice-queen" });
     expect(big.delivery).toBe(0);
     expect(big.shipments[0].lines[0].fitment.state).toBe("NO");
   });

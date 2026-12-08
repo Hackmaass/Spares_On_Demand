@@ -1,19 +1,43 @@
-// Rider's view of the bike (docs/03 §3B) over the book's figures.
+// Rider's view of the bike (docs/03 §3B) over the books' section titles. First rule that matches wins.
+// A section no rule matches fails a test: there is no "Other" bucket to hide a mistake in.
 export const CATEGORIES = [
-  { id: "brakes", name: "Brakes", figures: ["abs"] },
-  { id: "engine", name: "Engine", figures: ["engine", "cylinder-head", "crankcase-cylinder-barrel", "crankshaft", "engine-covers", "lubrication-system-sump", "cooling", "cooling-system"] },
-  { id: "clutch-gearbox", name: "Clutch & gearbox", figures: ["clutch", "transmission", "gear-selector"] },
-  { id: "fuel-air", name: "Fuel & air", figures: ["induction", "throttle-body-adaptor", "evap", "emission-control"] },
-  { id: "tank", name: "Fuel tank & paint", figures: ["fuel-tank-black-magic", "fuel-tank-dr-mayhem", "fuel-tank-ice-queen", "fuel-tank-mister-clean", "fuel-tank-ventura-blue"] },
-  { id: "exhaust", name: "Exhaust", figures: ["exhaust"] },
-  { id: "electrical", name: "Electricals & lights", figures: ["electrical", "lighting", "lockset"] },
-  { id: "wheels", name: "Wheels, tyres & chain", figures: ["front-wheel", "rear-wheel"] },
-  { id: "suspension", name: "Suspension", figures: ["front-suspension", "rear-suspension"] },
-  { id: "controls", name: "Handlebar & foot controls", figures: ["handlebars", "foot-controls"] },
-  { id: "body", name: "Frame, body & seat", figures: ["frame", "front-bodywork", "side-bodywork", "rear-bodywork", "seats", "stands", "vehicle-identification", "info-and-emergency-equipment"] },
-  { id: "accessories", name: "Accessories", figures: ["accessories"] },
+  { id: "engine", name: "Engine" },
+  { id: "clutch-gearbox", name: "Clutch & gearbox" },
+  { id: "brakes", name: "Brakes" },
+  { id: "electrical", name: "Electricals & lights" },
+  { id: "fuel-air", name: "Fuel & air" },
+  { id: "tank", name: "Fuel tank" },
+  { id: "exhaust", name: "Exhaust" },
+  { id: "wheels", name: "Wheels, tyres & chain" },
+  { id: "suspension", name: "Suspension & steering" },
+  { id: "controls", name: "Handlebar, cables & footrests" },
+  { id: "body", name: "Frame, body & seat" },
+  { id: "accessories", name: "Accessories, tools & kits" },
 ] as const;
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"];
-export const categoryOfFigure = (figureId: string) =>
-  CATEGORIES.find((c) => (c.figures as readonly string[]).includes(figureId))!;
+
+const RULES: [RegExp, CategoryId][] = [
+  [/accessor|essentials|tool kit|^kits$|service kit/, "accessories"],
+  [/cam ?chain|cam drive|chain tensioner|decompressor/, "engine"],
+  [/starter (clutch|drive)|e ?- ?start/, "electrical"],
+  [/brak|caliper|master cyl|\babs\b|anti.?lock|\bm\/c\b/, "brakes"],
+  [/fuel tank/, "tank"],
+  [/exhaust|silencer/, "exhaust"],
+  [/steering|suspension|fork|shock|swing ?arm|link assembly|bottom tube|main spring/, "suspension"],
+  [/ignition|\btci\b|magneto|alternator/, "electrical"],
+  [/air filter|carburet|throttle|induction|evap|emission|fuel injection|resonator|pulse air|efi comp/, "fuel-air"],
+  [/wheel|tyre|spoke|\bhub\b|rear chain|sprocket/, "wheels"],
+  [/clutch|transmission|gear|kick|star index/, "clutch-gearbox"],
+  [/engine|crank|cylinder|piston|valve|balancer|lubric|\boil\b|cooling|drain plug|damper pad|^covers?\b/, "engine"],
+  [/electric|lamp|light|trafficator|speedo|ammeter|instrument|indicator|harness|wiring|switch|horn|battery|common key|lock|sensor/, "electrical"],
+  [/handle ?bar|control|foot|cables?\b/, "controls"],
+  [/frame|mudguard|seat|stand|panel|bodywork|saree|tool box|utility box|vehicle identification|info|bracket|windscreen/, "body"],
+  // last, so it only catches engine service kits nothing above names ("Screws Kit - Cover LH")
+  [/gasket|cover (lh|rh)\b/, "engine"],
+];
+
+export function categoryOfSection(title: string): CategoryId | undefined {
+  const t = title.toLowerCase();
+  return RULES.find(([re]) => re.test(t))?.[1];
+}

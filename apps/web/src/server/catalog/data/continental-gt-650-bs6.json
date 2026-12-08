@@ -1,11 +1,11 @@
 {
- "model": "Continental GT 650",
- "emission": "BS6",
  "sourceRef": "Continental GT 650 BSVI",
  "figures": [
   {
    "id": "abs",
    "title": "ABS",
+   "raw": "2D ABS_P2_BSVI",
+   "variant": null,
    "page": 3,
    "items": [
     {
@@ -926,6 +926,8 @@
   {
    "id": "accessories",
    "title": "Accessories",
+   "raw": "ACCESSORIES_P2E_BSVI",
+   "variant": "ACCESSORIES_P2E_BSVI V1",
    "page": 7,
    "items": [
     {
@@ -1299,6 +1301,8 @@
   {
    "id": "clutch",
    "title": "Clutch",
+   "raw": "Clutch_P2_BSVI",
+   "variant": "Clutch_P2_BSVI",
    "page": 10,
    "items": [
     {
@@ -1597,6 +1601,8 @@
   {
    "id": "cooling",
    "title": "Cooling",
+   "raw": "Cooling_P2_BSVI",
+   "variant": "Cooling_P2_BSVI",
    "page": 12,
    "items": [
     {
@@ -1674,6 +1680,8 @@
   {
    "id": "cooling-system",
    "title": "Cooling System",
+   "raw": "Cooling System_P2_BSVI",
+   "variant": "Cooling System_P2_BSVI",
    "page": 14,
    "items": [
     {
@@ -1892,6 +1900,8 @@
   {
    "id": "crankcase-cylinder-barrel",
    "title": "Crankcase & Cylinder Barrel",
+   "raw": "Crankcase & Cylinder Barrel_P2_BSVI",
+   "variant": "Crankcase & Cylinder Barrel_P2_BSVI",
    "page": 16,
    "items": [
     {
@@ -2655,6 +2665,8 @@
   {
    "id": "crankshaft",
    "title": "Crankshaft",
+   "raw": "Crankshaft_P2_BSVI",
+   "variant": "Crankshaft_P2_BSVI",
    "page": 20,
    "items": [
     {
@@ -2980,6 +2992,8 @@
   {
    "id": "cylinder-head",
    "title": "Cylinder Head",
+   "raw": "Cylinder Head_P2_BSVI",
+   "variant": "Cylinder Head_P2_BSVI",
    "page": 23,
    "items": [
     {
@@ -3570,6 +3584,8 @@
   {
    "id": "electrical",
    "title": "Electrical",
+   "raw": "Electrical_P2_BSVI",
+   "variant": "Electrical_P2_BSVI",
    "page": 26,
    "items": [
     {
@@ -4277,6 +4293,8 @@
   {
    "id": "emission-control",
    "title": "Emission Control",
+   "raw": "Emission Control_P2_BSVI",
+   "variant": "Emission Control_P2_BSVI",
    "page": 30,
    "items": [
     {
@@ -4381,6 +4399,8 @@
   {
    "id": "engine",
    "title": "Engine",
+   "raw": "Engine_P2_BSVI",
+   "variant": "Engine_P2_BSVI V1",
    "page": 32,
    "items": [
     {
@@ -4422,6 +4442,8 @@
   {
    "id": "engine-covers",
    "title": "Engine Covers",
+   "raw": "Engine Covers_P2_BSVI",
+   "variant": "Engine Covers_P2_BSVI",
    "page": 34,
    "items": [
     {
@@ -4990,7 +5012,9 @@
   },
   {
    "id": "evap",
-   "title": "Evap",
+   "title": "EVAP",
+   "raw": "Evap_P2_BSVI",
+   "variant": "Evap_P2_BSVI",
    "page": 37,
    "items": [
     {
@@ -5169,6 +5193,8 @@
   {
    "id": "exhaust",
    "title": "Exhaust",
+   "raw": "Exhaust_P2_BSVI",
+   "variant": "Exhaust_P2_BSVI",
    "page": 39,
    "items": [
     {
@@ -5614,6 +5640,8 @@
   {
    "id": "foot-controls",
    "title": "Foot Controls",
+   "raw": "Foot Controls_P2E_BSVI",
+   "variant": "Foot Controls_P2E_BSVI",
    "page": 41,
    "items": [
     {
@@ -6024,6 +6052,8 @@
   {
    "id": "frame",
    "title": "Frame",
+   "raw": "Frame_P2_BSVI",
+   "variant": "Frame_P2_BSVI",
    "page": 44,
    "items": [
     {
@@ -6564,6 +6594,8 @@
   {
    "id": "front-bodywork",
    "title": "Front Bodywork",
+   "raw": "Front Bodywork_P2_BSVI",
+   "variant": "Front Bodywork_P2_BSVI",
    "page": 47,
    "items": [
     {
@@ -6723,6 +6755,8 @@
   {
    "id": "front-suspension",
    "title": "Front Suspension",
+   "raw": "Front Suspension_P2E_BSVI",
+   "variant": "Front Suspension_P2E_BSVI",
    "page": 49,
    "items": [
     {
@@ -7355,6 +7389,8 @@
   {
    "id": "front-wheel",
    "title": "Front Wheel",
+   "raw": "Front Wheel_P2_BSVI",
+   "variant": "Front Wheel_P2_BSVI",
    "page": 52,
    "items": [
     {
@@ -7670,6 +7706,8 @@
   {
    "id": "fuel-tank-black-magic",
    "title": "Fuel Tank Black Magic",
+   "raw": "Fuel Tank Black Magic_P2E_BSVI",
+   "variant": "Fuel Tank Black Magic_P2E_BSVI",
    "page": 55,
    "items": [
     {
@@ -7996,6 +8034,8 @@
   {
    "id": "fuel-tank-dr-mayhem",
    "title": "Fuel Tank DR Mayhem",
+   "raw": "Fuel Tank DR Mayhem_P2E_BSVI",
+   "variant": "Fuel Tank DR Mayhem_P2E_BSVI",
    "page": 57,
    "items": [
     {
@@ -8322,6 +8362,8 @@
   {
    "id": "fuel-tank-ice-queen",
    "title": "Fuel Tank Ice Queen",
+   "raw": "Fuel Tank Ice Queen_P2E_BSVI",
+   "variant": "Fuel Tank Ice Queen_P2E_BSVI",
    "page": 59,
    "items": [
     {
@@ -8648,6 +8690,8 @@
   {
    "id": "fuel-tank-mister-clean",
    "title": "Fuel Tank Mister Clean",
+   "raw": "Fuel Tank Mister Clean_P2E_BSVI",
+   "variant": "Fuel Tank Mister Clean_P2E_BSVI",
    "page": 61,
    "items": [
     {
@@ -8974,6 +9018,8 @@
   {
    "id": "fuel-tank-ventura-blue",
    "title": "Fuel Tank Ventura Blue",
+   "raw": "Fuel Tank Ventura Blue_P2E_BSVI",
+   "variant": "Fuel Tank Ventura Blue_P2E_BSVI",
    "page": 63,
    "items": [
     {
@@ -9312,6 +9358,8 @@
   {
    "id": "gear-selector",
    "title": "Gear Selector",
+   "raw": "Gear Selector_P2_BSVI",
+   "variant": "Gear Selector_P2_BSVI",
    "page": 65,
    "items": [
     {
@@ -9610,6 +9658,8 @@
   {
    "id": "handlebars",
    "title": "Handlebars",
+   "raw": "Handlebars_P2E_BSVI",
+   "variant": "Handlebars_P2E_BSVI V1",
    "page": 67,
    "items": [
     {
@@ -10152,6 +10202,8 @@
   {
    "id": "induction",
    "title": "Induction",
+   "raw": "Induction_P2_BSVI",
+   "variant": "3D Induction_P2_BSVI",
    "page": 70,
    "items": [
     {
@@ -10329,6 +10381,8 @@
   {
    "id": "info-and-emergency-equipment",
    "title": "Info and Emergency Equipment",
+   "raw": "Info and Emergency Equipment_P2_BSVI",
+   "variant": "3D Info and Emergency Equipment_P2_BSVI",
    "page": 72,
    "items": [
     {
@@ -10387,6 +10441,8 @@
   {
    "id": "lighting",
    "title": "Lighting",
+   "raw": "Lighting 02_P2_BSVI",
+   "variant": "Lighting 02_P2_BSVI",
    "page": 74,
    "items": [
     {
@@ -11045,6 +11101,8 @@
   {
    "id": "lockset",
    "title": "Lockset",
+   "raw": "Lockset_P2_BSVI",
+   "variant": "Lockset_P2_BSVI",
    "page": 77,
    "items": [
     {
@@ -11118,6 +11176,8 @@
   {
    "id": "lubrication-system-sump",
    "title": "Lubrication System & Sump",
+   "raw": "Lubrication System & Sump_P2_BSVI",
+   "variant": "Lubrication System & Sump_P2_BSVI",
    "page": 79,
    "items": [
     {
@@ -11335,6 +11395,8 @@
   {
    "id": "rear-bodywork",
    "title": "Rear Bodywork",
+   "raw": "Rear Bodywork_P2_BSVI",
+   "variant": "Rear Bodywork_P2_BSVI",
    "page": 81,
    "items": [
     {
@@ -11598,6 +11660,8 @@
   {
    "id": "rear-suspension",
    "title": "Rear Suspension",
+   "raw": "Rear Suspension_P2_BSVI",
+   "variant": "Rear Suspension_P2_BSVI",
    "page": 83,
    "items": [
     {
@@ -11990,6 +12054,8 @@
   {
    "id": "rear-wheel",
    "title": "Rear Wheel",
+   "raw": "Rear Wheel_P2_BSVI",
+   "variant": "Rear Wheel_P2_BSVI",
    "page": 86,
    "items": [
     {
@@ -12484,6 +12550,8 @@
   {
    "id": "seats",
    "title": "Seats",
+   "raw": "Seats 04_P2_BSVI",
+   "variant": "Seats 04_P2_BSVI",
    "page": 89,
    "items": [
     {
@@ -12939,6 +13007,8 @@
   {
    "id": "side-bodywork",
    "title": "Side Bodywork",
+   "raw": "Side Bodywork_P2E_BSVI",
+   "variant": "Side Bodywork_P2E_BSVI",
    "page": 92,
    "items": [
     {
@@ -13134,6 +13204,8 @@
   {
    "id": "stands",
    "title": "Stands",
+   "raw": "Stands_P2E_BSVI",
+   "variant": "Stands_P2E_BSVI",
    "page": 97,
    "items": [
     {
@@ -13223,6 +13295,8 @@
   {
    "id": "throttle-body-adaptor",
    "title": "Throttle Body & Adaptor",
+   "raw": "Throttle Body & Adaptor_P2_BSVI",
+   "variant": "Throttle Body & Adaptor_P2_BSVI",
    "page": 99,
    "items": [
     {
@@ -13625,6 +13699,8 @@
   {
    "id": "transmission",
    "title": "Transmission",
+   "raw": "Transmission_P2_BSVI",
+   "variant": "Transmission_P2_BSVI",
    "page": 101,
    "items": [
     {
@@ -14262,6 +14338,8 @@
   {
    "id": "vehicle-identification",
    "title": "Vehicle Identification",
+   "raw": "Vehicle Identification 07_P2_BSVI",
+   "variant": "Vehicle Identification 07_P2_BSVI",
    "page": 104,
    "items": [
     {
@@ -14452,6 +14530,11 @@
    "to": "148087/E"
   },
   {
+   "from": "148216/F",
+   "kind": "alternate",
+   "to": "148216/G"
+  },
+  {
    "from": "148226/F",
    "kind": "alternate",
    "to": "148226/C"
@@ -14492,6 +14575,16 @@
    "to": "148426/H"
   },
   {
+   "from": "148437/F",
+   "kind": "alternate",
+   "to": "148437/C"
+  },
+  {
+   "from": "148448/A",
+   "kind": "supersededBy",
+   "to": "148448/B"
+  },
+  {
    "from": "148472/E",
    "kind": "supersededBy",
    "to": "148472/D"
@@ -14512,6 +14605,11 @@
    "to": "521088/C"
   },
   {
+   "from": "560506/B",
+   "kind": "supersededBy",
+   "to": "585481/B"
+  },
+  {
    "from": "570300/C",
    "kind": "alternate",
    "to": "570300/D"
@@ -14520,6 +14618,11 @@
    "from": "570431/C",
    "kind": "supersededBy",
    "to": "570431/B"
+  },
+  {
+   "from": "574619/A",
+   "kind": "alternate",
+   "to": "574619/B"
   },
   {
    "from": "575022/D",
@@ -14692,6 +14795,11 @@
    "to": "RAB00036/B"
   },
   {
+   "from": "585481/B",
+   "kind": "alternate",
+   "to": "585481/A"
+  },
+  {
    "from": "585633/B",
    "kind": "supersededBy",
    "to": "845023"
@@ -14765,6 +14873,11 @@
    "from": "594233/B",
    "kind": "alternate",
    "to": "594233/C"
+  },
+  {
+   "from": "594537/A",
+   "kind": "alternate",
+   "to": "594537/B"
   },
   {
    "from": "594551",

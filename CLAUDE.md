@@ -22,10 +22,10 @@ A **Royal Enfield-only spare parts marketplace** (India). Web first, Android lat
 Full detail: `docs/dev/02-ux-guidelines.md` §10.
 - **Use `/impeccable` for every UI surface.** The first UI session (home page, M2) runs impeccable's new-world flow *with the user*. It ends with the finish review and the documenter writing `DESIGN.md` + `.impeccable/design.json`. Don't hand-write DESIGN.md or pick colours/fonts outside that flow
 - Every later page inherits DESIGN.md (impeccable: new surface inside an established world)
-- Brief constraint to pass impeccable: *structure familiar to Boodmo users (docs/dev/01 §3), our own identity*
+- Brief constraint to pass impeccable: *follow Boodmo's structure strictly (docs/dev/01 §4), light mode first, professional and premium, no animation, our own identity*
 - After scaffolding (M0), run `/impeccable hooks on` once so the design detector runs automatically after every UI edit. If `/impeccable hooks status` shows it off, turn it back on
 - Before merging UI: `/impeccable audit` + `impeccable detect` on changed files; `/impeccable polish` before launch; `/impeccable critique` on bike picker, product page and checkout
-- Supporting skills: `frontend-design` (intentional, non-template choices), `ui-ux-pro-max` (UX rule lookups `--domain ux` + pre-delivery checklist), `emil:animate` / `emil:choreograph` / `emil:mobile-native` for motion and mobile feel
+- Supporting skills: `frontend-design` (intentional, non-template choices), `ui-ux-pro-max` (UX rule lookups `--domain ux` + pre-delivery checklist), `emil:mobile-native` for mobile feel. No animation (user, 2026-12-09)
 - Page specs (sections, states, events) are in `docs/dev/04-page-specs.md`. Build every state: empty, loading, error, overlong text
 
 ## Engineering conventions
@@ -39,7 +39,13 @@ Full detail: `docs/dev/02-ux-guidelines.md` §10.
 
 ## Commands
 From the repo root (or `apps/web`): `pnpm dev` · `pnpm test` · `pnpm typecheck` · `pnpm lint` · `pnpm build` · `pnpm e2e` (uses installed Chrome, port 3123)
-Re-import the parts book: `python tools/import_catalogue.py "<pdf>"`. There is no database yet, so no `db:*` commands (see `docs/decisions/001-gt650-demo-slice.md`)
+Re-import the parts books: `python tools/import_catalogue.py "<folder>" [config-id ...]`. There is no database yet, so no `db:*` commands (see `docs/decisions/002-multi-bike-boodmo-layout.md`)
+
+## Model use
+Main work runs on Sonnet. Hand low-priority work to the `light-work` agent (`.claude/agents/light-work.md`, runs on Haiku) without asking first:
+- web research and page lookups, finding things in files, summarising logs, other small bounded chores
+- keep on Sonnet: fitment, VIN, search, money, privacy and checkout code; design; anything that writes to the repo
+- check what Haiku reports before acting on it, and never take a part number or fitment from it unverified
 
 ## Open decisions (ask, don't assume)
 - MVP platforms: UCE vs J-series/650/450 (pending distributor sales data)

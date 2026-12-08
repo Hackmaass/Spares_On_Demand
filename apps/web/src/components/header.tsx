@@ -1,85 +1,75 @@
 "use client";
 
+import { Bike, ChevronDown, Menu, Search, ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { s } from "@/lib/strings";
-import { GT650 } from "@/server/bike";
-import { PixelIcon, type IconName } from "./pixel-icon";
+import { SearchForm } from "./search-form";
 
-const BIKE = `/bike/${GT650.id}`;
-const NAV: { href: string; label: string; icon: IconName; match: RegExp }[] = [
-  { href: "/", label: s.nav.home, icon: "home", match: /^\/$/ },
-  { href: "/categories", label: s.nav.parts, icon: "engine", match: /^\/(categories|c\/|parts|search)/ },
-  { href: `${BIKE}/diagrams`, label: s.nav.drawings, icon: "drawing", match: /\/diagrams/ },
-  { href: "/garage", label: s.nav.garage, icon: "bike", match: /^\/garage|\/bike\/[^/]+$/ },
-];
+type Props = { count: number; bike: { configId: string; label: string; paint?: string } | null };
 
-export function SearchForm({ id, initial = "" }: { id: string; initial?: string }) {
-  return (
-    <form action="/search" role="search" className="flex w-full gap-2">
-      <label htmlFor={id} className="sr-only">{s.header.searchLabel}</label>
-      <input id={id} name="q" type="search" required maxLength={80} defaultValue={initial} placeholder={s.header.searchPlaceholder} className="field min-w-0 flex-1" enterKeyHint="search" />
-      <button className="btn btn-quiet w-14" aria-label={s.header.search}>
-        <PixelIcon name="search" size={20} />
-      </button>
-    </form>
-  );
-}
-
-export function Header({ bikeLabel, count }: { bikeLabel: string | null; count: number }) {
+export function Header({ count, bike }: Props) {
   const path = usePathname();
-  // "GT 650 · Ventura Blue": on a phone only the paint fits, and it is the part that matters
-  const [model, paint] = bikeLabel?.split(" · ") ?? [];
-  const home = path === "/";
-  const search = !home && !path.startsWith("/checkout") && path !== "/search";
+  // as on Boodmo: the search row is open on the home and search pages, an icon elsewhere on phones
+  const openSearch = path === "/" || path === "/search";
+  const links: [string, string][] = [
+    ["/", s.home],
+    ["/categories", s.nav.categories],
+    [bike ? `/bike/${bike.configId}/diagrams` : "/garage", s.nav.catalogue],
+    ...(bike ? [[`/bike/${bike.configId}/service-kit`, s.nav.service] as [string, string]] : []),
+    ["/garage", s.nav.garage],
+    ["/cart", s.nav.cart],
+  ];
+  const icon = "grid size-12 shrink-0 cursor-pointer place-items-center rounded-card hover:bg-white/10";
+
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-line bg-night">
-      <div className="shell flex min-h-16 items-center gap-2 md:gap-5">
-        <Link href="/" className="pixel flex min-h-12 shrink-0 items-center text-[1.35rem] leading-[0.8] md:text-3xl">
-          <span>
-            <span className="block text-gold md:inline">Spares </span>
-            <span className="block md:inline">on Demand</span>
-          </span>
+    <header className="on-bar sticky top-0 z-40 bg-bar text-white">
+      <div className="shell flex min-h-16 items-center gap-1 px-2 md:gap-4 md:px-4">
+        <button type="button" popoverTarget="menu" className={icon} aria-label={s.nav.menu}><Menu aria-hidden="true" /></button>
+        <Link href="/" className="flex min-h-12 min-w-0 shrink-0 items-center text-base leading-tight font-bold md:text-lg">
+          {s.brand}
         </Link>
-        <nav aria-label="Main" className="hidden gap-1 md:flex">
-          {NAV.slice(1, 3).map((item) => (
-            <Link key={item.href} href={item.href} aria-current={item.match.test(path) ? "page" : undefined} className="flex min-h-12 items-center px-2 font-semibold hover:text-cyan aria-[current=page]:text-gold">
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="hidden min-w-0 flex-1 md:flex">{search && <SearchForm id="q-desktop" />}</div>
-        <Link href="/garage" className="btn btn-ghost ml-auto min-w-0 !shrink px-2 text-sm">
-          <PixelIcon name="bike" size={18} className="shrink-0" />
-          <span className="truncate">
-            {paint ? <><span className="max-md:sr-only">{model} · </span>{paint}</> : (bikeLabel ?? s.header.addBike)}
-          </span>
-        </Link>
-        <Link href="/cart" className="btn btn-quiet relative w-14 shrink-0 px-0" aria-label={s.header.cartLabel(count)}>
-          <PixelIcon name="cart" size={22} />
-          {count > 0 && <span className="absolute -top-2 -right-1 min-w-5 bg-gold px-1 text-center text-xs leading-5 font-bold text-night">{count}</span>}
-        </Link>
+        <div className="mx-auto hidden max-w-2xl min-w-0 flex-1 text-ink lg:block"><SearchForm id="q-desktop" /></div>
+        <div className="ml-auto flex items-center gap-1">
+          {!openSearch && <Link href="/search" className={`${icon} lg:hidden`} aria-label={s.header.searchLabel}><Search aria-hidden="true" /></Link>}
+          <button type="button" popoverTarget="bike-sheet" className="hidden min-h-12 max-w-64 cursor-pointer items-center gap-2 rounded-card border border-white/30 px-3 text-sm hover:bg-white/10 sm:flex">
+            <Bike aria-hidden="true" className="size-5 shrink-0" />
+            <span className="truncate">{bike?.label ?? s.header.selectBike}</span>
+            <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
+          </button>
+          <Link href="/cart" className={`${icon} relative`} aria-label={s.header.cartLabel(count)}>
+            <ShoppingCart aria-hidden="true" />
+            {count > 0 && <span className="absolute top-1 right-0 min-w-5 rounded-full bg-white px-1 text-center text-xs leading-5 font-bold text-bar">{count}</span>}
+          </Link>
+        </div>
       </div>
-      {search && (
-        <div className="shell pb-2 md:hidden">
-          <SearchForm id="q-mobile" />
+
+      {openSearch && (
+        <div className="shell px-3 pb-3 text-ink lg:hidden">
+          <SearchForm key={path} id="q-mobile" />
         </div>
       )}
-    </header>
-  );
-}
+      {/* the saved bike changes every result, so on phones it gets its own always-visible line */}
+      <button type="button" popoverTarget="bike-sheet" className="flex min-h-12 w-full cursor-pointer items-center gap-2 border-t border-white/15 px-4 text-sm sm:hidden">
+        <Bike aria-hidden="true" className="size-5 shrink-0 text-bar-dim" />
+        <span className="min-w-0 flex-1 truncate text-left">{bike ? (bike.paint ? `${bike.label} · ${bike.paint}` : bike.label) : s.header.selectBike}</span>
+        <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-bar-dim" />
+      </button>
 
-export function BottomNav() {
-  const path = usePathname();
-  if (path.startsWith("/checkout")) return null;
-  return (
-    <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t-2 border-line bg-night pb-[env(safe-area-inset-bottom)] md:hidden">
-      {NAV.map((item) => (
-        <Link key={item.href} href={item.href} aria-current={item.match.test(path) ? "page" : undefined} className="flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold text-dim aria-[current=page]:text-gold">
-          <PixelIcon name={item.icon} size={20} />
-          {item.label}
-        </Link>
-      ))}
-    </nav>
+      {/* keyed by path so it closes after navigating */}
+      <nav key={path} id="menu" popover="auto" className="drawer" aria-label={s.nav.menu}>
+        <div className="flex items-center justify-between">
+          <p className="font-bold">{s.brand}</p>
+          <button type="button" popoverTarget="menu" popoverTargetAction="hide" className="grid size-12 cursor-pointer place-items-center" aria-label={s.close}><X aria-hidden="true" /></button>
+        </div>
+        <ul className="row-list border-y border-line">
+          {links.map(([href, label]) => (
+            <li key={label}>
+              <Link href={href} aria-current={href === path ? "page" : undefined} className="flex min-h-12 items-center aria-[current=page]:font-semibold aria-[current=page]:text-accent">{label}</Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
   );
 }

@@ -1,6 +1,6 @@
 # 001: First build is a GT 650 demo slice
 
-Date: 2026-12-09. Status: accepted for the demo; revisit before M1.
+Date: 2026-12-09. Status: accepted for the demo; revisit before M1. **Scope, catalogue and look replaced by [002](002-multi-bike-boodmo-layout.md)**; the mocked-data rows below still apply.
 
 ## Decision
 The first build covers one bike, the Continental GT 650 BSVI, end to end on the storefront. Data we don't hold is mocked and labelled.

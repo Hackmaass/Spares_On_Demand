@@ -1,75 +1,65 @@
+import { CircleCheck, Hash, ListChecks } from "lucide-react";
 import Link from "next/link";
-import { PartList } from "@/components/part-row";
-import { PixelIcon } from "@/components/pixel-icon";
-import { Hero } from "@/features/home/hero";
+import { CategoryGrid } from "@/components/category-grid";
+import { BikePicker } from "@/features/bike/picker";
 import { savedBike } from "@/lib/session";
 import { s } from "@/lib/strings";
-import { bikeContext, GT650 } from "@/server/bike";
-import { CATEGORIES, figureById, partByNumber, partsInCategory, SERVICE_BASKET } from "@/server/catalog";
+import { MODELS, pickerModels } from "@/server/bike";
+import { CATEGORIES } from "@/server/catalog";
+
+const FACT_ICONS = [CircleCheck, Hash, ListChecks];
 
 export default async function Home() {
-  const bike = await savedBike();
-  const figure = figureById("clutch")!;
-  const bikeBase = `/bike/${GT650.id}`;
+  const saved = await savedBike();
   return (
-    <>
-      <Hero colourId={bike?.colourId} />
+    <div className="shell pt-4 md:pt-6">
+      <section className="card grid gap-4 p-4 md:p-6 lg:grid-cols-[1fr_24rem] lg:items-center lg:gap-10">
+        <div>
+          <h1 className="h1">{s.homePage.title}</h1>
+          <p className="mt-2 text-dim">{s.picker.body}</p>
+        </div>
+        <BikePicker models={pickerModels()} idPrefix="home" initial={saved ?? undefined} />
+      </section>
 
-      <section className="shell pt-12">
-        <h2 className="h2 mb-5">{s.home.categories}</h2>
-        <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
-          {CATEGORIES.map((c) => (
-            <li key={c.id}>
-              <Link href={`/c/${c.id}`} className="frame flex min-h-20 items-center gap-3 px-1.5">
-                <PixelIcon name={c.id} size={36} className="shrink-0 text-cyan" />
-                <span className="min-w-0">
-                  <span className="block leading-tight font-semibold">{c.name}</span>
-                  <span className="text-sm text-dim">{s.home.partsCount(partsInCategory(c.id).length)}</span>
-                </span>
+      <section className="pt-8">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="h2">{s.homePage.categories}</h2>
+          <Link href="/categories" className="link inline-flex min-h-12 items-center text-sm font-semibold">{s.homePage.viewAll}</Link>
+        </div>
+        <CategoryGrid items={CATEGORIES.map((c) => ({ id: c.id, name: c.name, href: `/c/${c.id}` }))} />
+      </section>
+
+      <section className="pt-8">
+        <h2 className="h2 mb-3">{s.homePage.models}</h2>
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 lg:gap-3">
+          {MODELS.map((m) => (
+            <li key={m.id}>
+              <Link href={`/bike/${m.configs[0].id}`} className="card flex min-h-20 flex-col justify-center p-3">
+                <span className="font-semibold">{m.name}</span>
+                <span className="text-sm text-dim">{s.homePage.variants(m.configs.length)}</span>
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      {/* the mechanism itself: real rows from one figure of the book */}
-      <section className="shell grid gap-8 pt-16 lg:grid-cols-[2fr_3fr]">
-        <div>
-          <h2 className="h2">{s.home.proofTitle}</h2>
-          <p className="mt-3 max-w-prose text-dim">{s.home.proofBody}</p>
-          <Link href={`${bikeBase}/diagrams/${figure.id}`} className="btn btn-ghost mt-5 whitespace-normal">
-            <PixelIcon name="drawing" size={18} />
-            {s.home.proofOpen(figure.title.toLowerCase())}
-          </Link>
-        </div>
-        <ol className="frame row-list px-2">
-          {figure.items.slice(0, 5).map((item) => (
-            <li key={item.key}>
-              <Link href={`${bikeBase}/diagrams/${figure.id}?h=${item.key}`} className="flex min-h-14 items-center gap-3 py-2 hover:text-cyan">
-                <span className="pixel grid size-9 shrink-0 place-items-center bg-gold text-2xl text-night">{item.key}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold">{(item.partNo && partByNumber(item.partNo)?.name) || item.desc}</span>
-                  <span className="partno text-sm text-dim">{item.partNo}</span>
-                </span>
-                <span className="shrink-0 text-sm text-dim">× {item.qty}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
+      <section className="pt-8">
+        <h2 className="h2 mb-3">{s.homePage.why}</h2>
+        <ul className="card row-list px-4 md:grid md:grid-cols-3 md:gap-6 md:py-2 md:[&>li]:border-0">
+          {s.homePage.facts.map(([title, body], i) => {
+            const Icon = FACT_ICONS[i];
+            return (
+              <li key={title} className="flex gap-3 py-4">
+                <Icon aria-hidden="true" className="size-6 shrink-0 text-accent" strokeWidth={1.5} />
+                <div>
+                  <h3 className="font-semibold">{title}</h3>
+                  <p className="text-sm text-dim">{body}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </section>
-
-      <section className="shell pt-16">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="h2">{s.home.basketTitle}</h2>
-            <p className="mt-2 text-dim">{s.home.basketBody}</p>
-          </div>
-          <Link href={`${bikeBase}/service-kit`} className="btn btn-ghost">{s.home.basketOpen}</Link>
-        </div>
-        <div className="mt-3">
-          <PartList parts={SERVICE_BASKET.slice(0, 4)} bike={bikeContext(bike)} />
-        </div>
-      </section>
-    </>
+    </div>
   );
 }

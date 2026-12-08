@@ -1,47 +1,52 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Crumbs } from "@/components/crumbs";
 import { NoDrawing } from "@/features/diagram/thumb";
 import { Viewer } from "@/features/diagram/viewer";
 import { savedBike } from "@/lib/session";
 import { s } from "@/lib/strings";
-import { bikeContext, GT650 } from "@/server/bike";
-import { figureById, sourceRef } from "@/server/catalog";
+import { bikeContext, bikeLabel, configById, describeBike } from "@/server/bike";
+import { figureById, sectionLabel, sourceRef } from "@/server/catalog";
 import { drawingUrl } from "@/server/catalog/drawings";
 import { assembliesContaining, figureRows } from "@/server/catalog/figure-view";
 
 type Props = { params: Promise<{ configId: string; figureId: string }>; searchParams: Promise<{ h?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const figure = figureById((await params).figureId);
-  return { title: figure ? `${s.list.figure(figure.title)}, ${GT650.model}` : s.notFound.title };
+  const { configId, figureId } = await params;
+  const config = configById(configId);
+  return { title: config && figureById(configId, figureId) ? `${sectionLabel(configId, figureId)}, ${bikeLabel(config)}` : s.notFound.title };
 }
 
 export default async function FigurePage({ params, searchParams }: Props) {
   const { configId, figureId } = await params;
-  const figure = figureById(figureId);
-  if (configId !== GT650.id || !figure) notFound();
+  const config = configById(configId);
+  const figure = figureById(configId, figureId);
+  if (!config || !figure) notFound();
   const { h } = await searchParams;
-  const rows = figureRows(figure, bikeContext(await savedBike()));
-  const drawing = figure.drawings[0];
-  const url = drawing && drawingUrl(drawing.file);
-  const containing = Object.fromEntries((drawing?.callouts ?? []).map((c) => [c.key, assembliesContaining(figure, c.key)]));
+  const saved = await savedBike();
+  const bike = describeBike(saved);
+  const title = sectionLabel(configId, figureId);
+  const drawings = figure.drawings.flatMap((d) => {
+    const url = drawingUrl(configId, d.file);
+    return url ? [{ url, width: d.width, height: d.height, callouts: d.callouts }] : [];
+  });
+  const containing = Object.fromEntries(drawings.flatMap((d) => d.callouts).map((c) => [c.key, assembliesContaining(figure, c.key)]));
   return (
-    <div className="shell pt-2">
-      <nav aria-label="Breadcrumb" className="text-sm text-dim">
-        <Link href={`/bike/${GT650.id}/diagrams`} className="link inline-flex min-h-12 items-center">{s.diagrams.title}</Link> / {figure.title}
-      </nav>
-      <h1 className="h1 mb-4">{figure.title}</h1>
-      {!url && <div className="mb-4"><NoDrawing /></div>}
+    <div className="shell">
+      <Crumbs items={[{ label: bikeLabel(config), href: `/bike/${configId}` }, { label: s.diagrams.title, href: `/bike/${configId}/diagrams` }, { label: title }]} />
+      <h1 className="h1 mb-3">{title}</h1>
+      {bike && bike.configId !== configId && <p className="mb-3 rounded-card bg-check-tint p-3 text-check">{s.diagrams.otherBike(bike.label)}</p>}
+      {!drawings.length && <div className="mb-3"><NoDrawing /></div>}
       <Viewer
-        key={figure.id}
-        title={figure.title}
-        rows={rows}
+        key={`${configId}/${figure.id}`}
+        title={title}
+        rows={figureRows(configId, figure, bikeContext(saved))}
         containing={containing}
         initial={typeof h === "string" ? h.slice(0, 4) : undefined}
-        drawing={url ? { url, width: drawing.width, height: drawing.height, callouts: drawing.callouts } : null}
+        drawings={drawings}
       />
-      <p className="mt-3 text-sm text-dim">{s.part.source(sourceRef)}</p>
+      <p className="mt-3 text-sm text-dim">{s.part.source(sourceRef(configId))}</p>
     </div>
   );
 }

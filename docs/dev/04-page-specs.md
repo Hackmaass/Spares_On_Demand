@@ -2,6 +2,7 @@
 
 Each page lists: **Job** (what the visitor gets done) · **Sections** (top to bottom, mobile order) · **Data** (API, see [07](07-api.md)) · **States** · **Logic** · **Events** (analytics, see [09 §4](09-quality-testing.md)).
 UX rules and components: [02](02-ux-guidelines.md). Business rules: [05](05-business-logic.md).
+**Layout order is set by [01 §4](01-reference-teardown.md)** (Boodmo parity, 2026-12-09). The lists below say what each page must eventually hold; where their order or controls differ, 01 §4 wins.
 Before building any page: run the design workflow in [02 §10](02-ux-guidelines.md#10-design-workflow-how-the-look-gets-made-binding-for-build-sessions).
 
 ---
@@ -9,13 +10,11 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 ## 1. Home
 **Job:** start a search or identify the bike in under 10 seconds.
 **Sections**
-1. Hero: headline (what we are: RE parts that fit, in plain words), **big search** (rotating examples: "Classic 350 clutch plate", "575139/F", "Himalayan 450 air filter"; voice mic), **"Add your bike"** primary button → bike picker sheet. With a garage bike active, the hero becomes: "Parts for your Classic 350 · 2023" + its service kit due + quick categories
-2. Shop by bike: model photo tiles grouped by platform (J-350, 650 Twin, 450, UCE…)
-3. Shop by category: icon tiles (service parts first)
-4. Service kits: "Service kit for your bike" (with bike) or popular kits per model (without)
-5. Why us, three real facts only: fitment check by chassis no., genuine parts from RE distributors, returns policy
-6. Popular parts (by real sales; hidden until data exists)
-7. Help strip: "Don't know the part's name? Use the diagram" → diagrams for the active bike
+1. **Select your bike** card: Model → Variant → Tank paint → *Search parts* (opens the bike page). Search sits in the header above
+2. Search by category: icon tiles, *View all*
+3. Shop by bike: one tile per model, with its variant count
+4. How the shop works: three true statements
+5. Later, when real data exists: service-kit prompt for the saved bike, popular parts, open-order strip
 **Data:** `GET /home` (models, categories, kits, popular), `GET /me/garage`
 **States:** no bike / bike active / returning user with an open order (show the order strip at the top)
 **Events:** `search_submitted`, `bike_picker_opened`, `home_tile_clicked`
@@ -70,7 +69,8 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 12. **All sellers' offers** table (when > 1 seller)
 13. Reviews (phase 2), Q&A (phase 2)
 14. Trust row: return policy, GST invoice, genuine-proof note for "Genuine RE"
-**Sticky bottom bar (mobile):** price + Add to cart, shown once the buy box scrolls away.
+**Sticky bottom bar (mobile):** price, fit chip and Add to cart.
+**Uncertain or wrong fit:** when the state is Check or Doesn't fit, the buyer must tick a sentence ("I have checked this is the version on my bike" / "I am buying this for a different bike") before Add to cart or Buy now works. Listings and drawing rows never add such a part directly; they open this page.
 **Logic:** fitment computed server-side per request (bike from cookie/garage) and **not cached across users**. Out of stock everywhere → "Notify me" + alternatives up top. Superseded part page → banner + redirect option to the current revision.
 **Data:** `GET /parts/:slug?bike=`, `GET /parts/:id/offers?pincode=`, `GET /parts/:id/related`
 **Events:** `part_viewed {fitment_state}`, `fitment_check_answered`, `add_to_cart {source:'pdp'}`, `alternative_clicked`

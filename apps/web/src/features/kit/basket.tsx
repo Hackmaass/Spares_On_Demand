@@ -12,25 +12,25 @@ import type { FitState } from "@/server/fitment";
 export type KitLine = { item: string; name: string; partNo: string; slug: string; qty: number; price: number; state: FitState };
 
 export function Basket({ lines }: { lines: KitLine[] }) {
-  const [off, setOff] = useState<string[]>([]);
+  // a line that does not fit the saved bike starts unticked
+  const [off, setOff] = useState<string[]>(() => lines.filter((l) => l.state === "NO" || l.state === "CHECK").map((l) => l.item));
   const [state, action, pending] = useActionState(addToCart, { status: "idle", at: 0 } as AddState);
   const on = lines.filter((l) => !off.includes(l.item));
   const total = on.reduce((n, l) => n + l.price * l.qty, 0);
   return (
     <form action={action}>
-      {/* each line is one layer of the build: tick off what you don't need */}
-      <ul className="row-list border-y-2 border-line">
+      <ul className="card row-list">
         {lines.map((l) => (
-          <li key={l.item} className="flex items-center gap-3 py-3">
+          <li key={l.item} className="flex items-center gap-2 p-3">
             <label className="grid size-12 shrink-0 cursor-pointer place-items-center">
-              <input type="checkbox" name="item" value={l.item} className="size-6 accent-gold" checked={!off.includes(l.item)}
+              <input type="checkbox" name="item" value={l.item} className="size-5" checked={!off.includes(l.item)}
                 onChange={(e) => setOff((o) => (e.target.checked ? o.filter((x) => x !== l.item) : [...o, l.item]))} />
               <span className="sr-only">{s.kit.include(l.name)}</span>
             </label>
             <input type="hidden" name={`qty:${l.item}`} value={l.qty} />
             <div className="min-w-0 flex-1">
-              <Link href={`/parts/${l.slug}`} className="inline-flex min-h-12 items-center font-semibold break-words hover:text-cyan">{l.name}</Link>
-              <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-dim">
+              <Link href={`/parts/${l.slug}`} className="inline-flex min-h-12 items-center font-semibold break-words hover:text-accent">{l.name}</Link>
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-dim">
                 <span className="partno">{l.partNo}</span>
                 <span>× {l.qty}</span>
                 <FitChip state={l.state} />
@@ -44,9 +44,9 @@ export function Basket({ lines }: { lines: KitLine[] }) {
         ))}
       </ul>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xl">{s.kit.total} <strong className="text-3xl">{formatINR(total)}</strong></p>
-        <button className="btn btn-gold min-w-48" disabled={pending || !on.length}>
-          {pending ? s.buy.adding : on.length ? s.kit.add(on.length) : s.kit.none}
+        <p>{s.kit.total} <strong className="text-2xl">{formatINR(total)}</strong></p>
+        <button className="btn btn-primary min-w-48" disabled={pending || !on.length}>
+          {pending ? s.buy.adding : on.length ? s.kit.add(on.length) : s.kit.empty}
         </button>
       </div>
       <AddResult state={state} />
