@@ -1,69 +1,84 @@
-import Image from "next/image";
+import Link from "next/link";
+import { PartList } from "@/components/part-row";
+import { PixelIcon } from "@/components/pixel-icon";
+import { Hero } from "@/features/home/hero";
+import { savedBike } from "@/lib/session";
+import { s } from "@/lib/strings";
+import { bikeContext, GT650 } from "@/server/bike";
+import { CATEGORIES, figureById, partByNumber, partsInCategory, SERVICE_BASKET } from "@/server/catalog";
 
-export default function Home() {
+export default async function Home() {
+  const bike = await savedBike();
+  const figure = figureById("clutch")!;
+  const bikeBase = `/bike/${GT650.id}`;
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <Hero colourId={bike?.colourId} />
+
+      <section className="shell pt-12">
+        <h2 className="h2 mb-5">{s.home.categories}</h2>
+        <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
+          {CATEGORIES.map((c) => (
+            <li key={c.id}>
+              <Link href={`/c/${c.id}`} className="frame flex min-h-20 items-center gap-3 px-1.5">
+                <PixelIcon name={c.id} size={36} className="shrink-0 text-cyan" />
+                <span className="min-w-0">
+                  <span className="block leading-tight font-semibold">{c.name}</span>
+                  <span className="text-sm text-dim">{s.home.partsCount(partsInCategory(c.id).length)}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* the mechanism itself: real rows from one figure of the book */}
+      <section className="shell grid gap-8 pt-16 lg:grid-cols-[2fr_3fr]">
+        <div>
+          <h2 className="h2">{s.home.proofTitle}</h2>
+          <p className="mt-3 max-w-prose text-dim">{s.home.proofBody}</p>
+          <Link href={`${bikeBase}/diagrams/${figure.id}`} className="btn btn-ghost mt-5 whitespace-normal">
+            <PixelIcon name="drawing" size={18} />
+            {s.home.proofOpen(figure.title.toLowerCase())}
+          </Link>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <ol className="frame row-list px-2">
+          {figure.items.slice(0, 5).map((item) => (
+            <li key={item.key}>
+              <Link href={`${bikeBase}/diagrams/${figure.id}?h=${item.key}`} className="flex min-h-14 items-center gap-3 py-2 hover:text-cyan">
+                <span className="pixel grid size-9 shrink-0 place-items-center bg-gold text-2xl text-night">{item.key}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{(item.partNo && partByNumber(item.partNo)?.name) || item.desc}</span>
+                  <span className="partno text-sm text-dim">{item.partNo}</span>
+                </span>
+                <span className="shrink-0 text-sm text-dim">× {item.qty}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="shell pt-16">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="h2">{s.home.basketTitle}</h2>
+            <p className="mt-2 text-dim">{s.home.basketBody}</p>
+          </div>
+          <Link href={`${bikeBase}/service-kit`} className="btn btn-ghost">{s.home.basketOpen}</Link>
         </div>
-      </main>
-    </div>
+        <div className="mt-3">
+          <PartList parts={SERVICE_BASKET.slice(0, 4)} bike={bikeContext(bike)} />
+        </div>
+      </section>
+
+      <section className="shell grid gap-8 pt-16 md:grid-cols-3">
+        {s.home.facts.map(([title, body]) => (
+          <div key={title}>
+            <h2 className="pixel text-2xl text-gold">{title}</h2>
+            <p className="mt-2 max-w-prose text-dim">{body}</p>
+          </div>
+        ))}
+      </section>
+    </>
   );
 }

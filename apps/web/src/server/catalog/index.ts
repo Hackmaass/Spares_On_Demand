@@ -95,8 +95,10 @@ const supersessions: Supersession[] = notes
   .filter((n) => n.kind === "supersededBy")
   .map((n) => ({ oldId: n.from, newId: n.to, backwardCompatible: false }));
 
+// A paint-specific part never gets a blanket "fits GT 650" label: with no bike saved, every stocked
+// config is a candidate (docs/dev/05 §1), so the answer is "check your paint".
 export const partFitment = (part: Part, bike: BikeContext | null) =>
-  fitment(rowsFor(part.partNo, fitRows, supersessions), bike);
+  fitment(rowsFor(part.partNo, fitRows, supersessions), bike ?? (part.colours ? { candidates: [GT650.id] } : null));
 
 export const fitsColoursLabel = (part: Part) => part.colours?.map(colourName).join(", ");
 

@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "apps/web/src/server/catalog/data/gt650.json"
 DRAWINGS = ROOT / "apps/web/private/diagrams"
 
-HEADER_Y = 100  # page title band; everything above it is not content
+HEADER_Y = 108  # page title band and its rule; everything above is not content
 SKIP_FIGURES = {"special-tools"}  # dealer material, not sold (docs/07 §1)
 # "_ND VERSION" and "AP2LA002" are how the book prints them: keep verbatim, never "clean up"
 PART_NO = re.compile(r"^([A-Z]{1,3}\d{5,8}|\d{6,8}|[A-Z]{2}\d[A-Z]{2}\d{3})(/[A-Z0-9]\d?)?(_ND VERSION)?$")

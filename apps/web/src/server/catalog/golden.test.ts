@@ -25,6 +25,13 @@ describe("fitment golden set", () => {
   });
 });
 
+describe("with no bike saved", () => {
+  it("asks for the paint on a paint-specific part instead of saying it fits", () => {
+    expect(partFitment(partByNumber("148720")!, null)).toMatchObject({ state: "CHECK", splitAttr: "colour" });
+    expect(partFitment(partByNumber("575139/F")!, null).state).toBe("NOBIKE");
+  });
+});
+
 describe("imported catalogue", () => {
   it("holds what the book holds", () => {
     expect(figures).toHaveLength(40);

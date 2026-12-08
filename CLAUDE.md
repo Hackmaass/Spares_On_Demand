@@ -37,8 +37,9 @@ Full detail: `docs/dev/02-ux-guidelines.md` §10.
 - Strings via i18n keys (Hindi later)
 - Behaviour changes update `docs/dev/*` in the same change; decisions go in `docs/decisions/NNN-title.md`
 
-## Commands (fill in once scaffolded in M0)
-`pnpm dev` · `pnpm test` · `pnpm e2e` · `pnpm db:generate` · `pnpm db:migrate` · `pnpm db:seed` (refuses in production)
+## Commands
+From the repo root (or `apps/web`): `pnpm dev` · `pnpm test` · `pnpm typecheck` · `pnpm lint` · `pnpm build` · `pnpm e2e` (uses installed Chrome, port 3123)
+Re-import the parts book: `python tools/import_catalogue.py "<pdf>"`. There is no database yet, so no `db:*` commands (see `docs/decisions/001-gt650-demo-slice.md`)
 
 ## Open decisions (ask, don't assume)
 - MVP platforms: UCE vs J-series/650/450 (pending distributor sales data)

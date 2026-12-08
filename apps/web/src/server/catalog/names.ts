@@ -11,9 +11,12 @@ export function displayName(desc: string): string {
     .split(/\s+/)
     .filter(Boolean)
     .map((word) => {
-      const bare = word.replace(/[^A-Za-z0-9/-]/g, "").toUpperCase();
-      if (KEEP.has(bare) || /\d/.test(word)) return word;
-      return word.toLowerCase();
+      if (KEEP.has(word.replace(/[^A-Za-z0-9/-]/g, "").toUpperCase())) return word;
+      // sizes and codes (M6X1, 12V) stay as printed; "PLUG-M10" lowers only "PLUG"
+      return word
+        .split("-")
+        .map((piece) => (/\d/.test(piece) || KEEP.has(piece.replace(/[^A-Za-z0-9/]/g, "").toUpperCase()) ? piece : piece.toLowerCase()))
+        .join("-");
     });
   const joined = words.join(" ");
   return joined.charAt(0).toUpperCase() + joined.slice(1);

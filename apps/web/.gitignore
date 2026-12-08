@@ -42,3 +42,7 @@ next-env.d.ts
 
 # RE catalogue drawings: copyright not cleared, local demo only (docs/07)
 /private/
+
+# playwright
+/test-results/
+/playwright-report/
