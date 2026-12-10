@@ -100,6 +100,11 @@ Rules:
 ## 9. Motion
 None beyond the browser's own: no entrance animations, scroll effects or animated art (user, 2026-12-09). Sheets, drawer and toasts appear at once.
 
+## Touch behaviour (2026-12-10)
+- Every tap shows an instant pressed state; hover styles apply to mouse only
+- An open sheet or menu holds the page still behind it; a phone held sideways gets a header that scrolls away
+- Test on a real phone with `pnpm dev` and the computer's Wi-Fi address
+
 ## 10. Design workflow: how the look gets made (binding for build sessions)
 
 1. `PRODUCT.md` (done) holds product truth for every design skill

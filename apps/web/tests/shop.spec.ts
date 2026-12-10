@@ -131,6 +131,21 @@ test("find a part on a drawing and add it", async ({ page, context, isMobile }) 
   await sound(page);
 });
 
+test("on a phone, an open sheet holds the page and checkout jumps to the first error", async ({ page, context, isMobile }) => {
+  test.skip(!isMobile, "phone only");
+  await saveBike(context, GT);
+  await page.goto("/c/brakes");
+  await page.getByRole("button", { name: "Sort" }).click();
+  await expect(page.locator("html")).toHaveCSS("overflow", "hidden");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("html")).not.toHaveCSS("overflow", "hidden");
+  await page.locator("main").getByRole("button", { name: /^Add to cart/ }).first().click();
+  await expect(added(page)).toBeVisible();
+  await page.goto("/checkout");
+  await page.getByRole("button", { name: /Place/ }).click();
+  await expect(page.getByLabel("Full name")).toBeFocused();
+});
+
 test("a link to a key shows that part on arrival", async ({ page }) => {
   await page.goto(`${BIKE}/diagrams/clutch?h=14`);
   await expect(page.getByText("575587/A").filter({ visible: true }).first()).toBeInViewport();

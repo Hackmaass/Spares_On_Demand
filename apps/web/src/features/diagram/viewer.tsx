@@ -115,7 +115,7 @@ export function Viewer({ title, rows, drawings, containing, inCart, initial }: {
                   {...preview(c.key)}
                   aria-label={s.diagrams.hotspot(c.key)} aria-pressed={lit(c.key)} tabIndex={(selected ? same(c.key, selected) : i === 0) ? 0 : -1}
                   // 40px: neighbouring keys sit closer than 48px; each row below has a full-size button for the same key
-                  className={`absolute size-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-2 aria-pressed:border-accent aria-pressed:bg-accent/20 sm:size-8 ${covers(hovered, c.key) ? "border-accent bg-accent/20" : "border-transparent"}`}
+                  className={`absolute size-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-2 aria-pressed:border-accent aria-pressed:bg-accent/20 pointer-fine:size-8 ${covers(hovered, c.key) ? "border-accent bg-accent/20" : "border-transparent"}`}
                   style={{ left: `${c.x * 100}%`, top: `${c.y * 100}%` }} />
               ))}
             </div>

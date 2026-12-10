@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { placeOrder, type CheckoutState } from "@/app/actions";
 import { s } from "@/lib/strings";
 import type { AddressField, PaymentMethod } from "@/server/checkout";
@@ -17,8 +17,11 @@ const FIELDS: { name: Exclude<AddressField, "payment">; autoComplete: string; in
 export function CheckoutForm({ methods }: { methods: readonly PaymentMethod[] }) {
   const [state, action, pending] = useActionState(placeOrder, { errors: {}, values: {} } as CheckoutState);
   const failed = Object.keys(state.errors).length > 0;
+  // the submit button is far below the fields: take the buyer to the first wrong one
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => { form.current?.querySelector<HTMLElement>('input[aria-invalid="true"]')?.focus(); }, [state]);
   return (
-    <form action={action} noValidate className="space-y-4">
+    <form ref={form} action={action} noValidate className="space-y-4">
       <p role="alert" className="font-semibold text-no">{failed ? s.checkout.fix : ""}</p>
       <fieldset className="card grid grid-cols-2 gap-3 p-4">
         <legend className="sr-only">{s.checkout.address}</legend>
