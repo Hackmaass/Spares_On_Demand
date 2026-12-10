@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { partByNumber } from "../catalog";
 import { checkAddress, demoOrder, parseOrder } from "../checkout";
 import { DELIVERY_FEE, FREE_DELIVERY_ABOVE, offersFor, rankOffers } from "../offers";
-import { addLine, MAX_QTY, parseCart, priceCart, setQty } from ".";
+import { addLine, MAX_QTY, parseCart, priceCart, qtyByPart, setQty } from ".";
 
 const GT = "continental-gt-650-bs6";
 const filter = partByNumber("575139/F")!;
@@ -35,6 +35,10 @@ describe("cart", () => {
     expect(cart).toEqual([{ p: filter.partNo, s: seller, q: MAX_QTY }]);
     expect(addLine(cart, filter.partNo, "nobody", 1)).toEqual(cart);
     expect(setQty(cart, filter.partNo, seller, 0)).toEqual([]);
+  });
+  it("counts one part across sellers", () => {
+    expect(qtyByPart([{ p: filter.partNo, s: "t1", q: 2 }, { p: filter.partNo, s: "t2", q: 3 }])).toEqual({ [filter.partNo]: 5 });
+    expect(qtyByPart([])).toEqual({});
   });
   it("totals in paise with delivery per seller, free above the threshold", () => {
     const one = priceCart([{ p: filter.partNo, s: seller, q: 1 }], { candidates: [GT] });

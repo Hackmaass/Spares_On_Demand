@@ -100,7 +100,7 @@ test("a part with versions never reads as a plain fit", async ({ page, context }
   await sound(page);
 });
 
-test("find a part on a drawing and add it", async ({ page, context }) => {
+test("find a part on a drawing and add it", async ({ page, context, isMobile }) => {
   await saveBike(context, GT);
   await page.goto(`${BIKE}/diagrams`);
   await sound(page);
@@ -109,9 +109,26 @@ test("find a part on a drawing and add it", async ({ page, context }) => {
   await page.getByRole("button", { name: "Key 14" }).first().click();
   await expect(page).toHaveURL(/h=14/);
   await expect(page.locator('[data-row="14"]')).toContainText("575587/A");
+  // a mouse over another row marks its number on the drawing, and the choice stays put
+  if (!isMobile) {
+    const spot = page.getByRole("button", { name: "Key 13" }).first();
+    await expect(spot).not.toHaveClass(/(^|\s)bg-accent\/20(\s|$)/);
+    await page.locator('[data-row="13"]').hover();
+    await expect(spot).toHaveClass(/(^|\s)bg-accent\/20(\s|$)/);
+    await expect(spot).toHaveAttribute("aria-pressed", "false");
+    await expect(page).toHaveURL(/h=14/);
+  }
   await sound(page);
   await page.locator('[data-row="14"]').getByRole("button", { name: /Add to cart/ }).click();
   await expect(added(page)).toBeVisible();
+  // the row says so without a reload
+  await expect(page.locator('[data-row="14"]').getByRole("link", { name: /^\d+ in cart$/ })).toBeVisible();
+  // and the part's own page leads back to the whole section, with this part chosen
+  await page.locator('[data-row="14"]').getByRole("link").first().click();
+  await page.getByRole("link", { name: "See all parts in Clutch" }).click();
+  await expect(page).toHaveURL(/diagrams\/clutch\?h=14/);
+  await expect(page.locator('[data-row="14"]').getByRole("button", { name: "Key 14" })).toHaveAttribute("aria-pressed", "true");
+  await sound(page);
 });
 
 test("a link to a key shows that part on arrival", async ({ page }) => {

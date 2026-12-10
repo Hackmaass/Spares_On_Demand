@@ -46,7 +46,8 @@ A Boodmo user should find each thing where they expect it:
 | "Will it fit?" | "Check Compatibility" button | **Automatic fitment banner** (no click needed when a bike is active) + the same compatibility table |
 | Part number | Shown on the page, masked on cards | Same (masked on cards, full on the product page) |
 | Cheaper equivalent | "Replacements from ₹96" | **"Alternatives from ₹X"**, same position |
-| Diagram | "View OEM Catalog" (other site) | **"View in diagram"**, the same link position, built in |
+| Diagram | "View OEM Catalog" (other site), under the part number grid | **"See all parts in <section>"**, the same position, built in: same tab, no car to choose, this part already selected |
+| Section table | One row selected; hover marks the drawing; no cart state | Same selection and hover. **Our addition:** a row shows "N in cart". Adding stays on the page (Boodmo jumps to the cart) |
 | Service parts | "Open Service Kit" | **"Service kit"** on the bike page |
 | Delivery | Pincode "Deliver to" | Same |
 | Sellers | "Offers provided by N sellers" table | Same |

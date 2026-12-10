@@ -38,6 +38,10 @@ export function setQty(cart: CartLine[], partNo: string, sellerId: string, qty: 
   return cart.flatMap((l) => (l.p === partNo && l.s === sellerId ? (q < 1 ? [] : [{ ...l, q }]) : [l]));
 }
 
+/** How many of each part number are in the cart, whoever sells them. */
+export const qtyByPart = (cart: CartLine[]) =>
+  cart.reduce<Record<string, number>>((count, l) => ({ ...count, [l.p]: (count[l.p] ?? 0) + l.q }), {});
+
 export type PricedLine = { part: Part; offer: Offer; qty: number; total: number; fitment: Fitment };
 export type Shipment = { sellerName: string; sellerId: string; lines: PricedLine[]; subtotal: number; delivery: number };
 export type PricedCart = { shipments: Shipment[]; count: number; subtotal: number; delivery: number; total: number; saved: number };

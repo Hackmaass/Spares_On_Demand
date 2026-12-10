@@ -28,10 +28,16 @@ function Action({ row }: { row: ViewRow }) {
   );
 }
 
-export function Viewer({ title, rows, drawings, containing, initial }: {
-  title: string; rows: ViewRow[]; drawings: Drawing[]; containing: Record<string, string[]>; initial?: string;
+function InCart({ count }: { count?: number }) {
+  if (!count) return null;
+  return <Link href="/cart" className="link inline-flex min-h-12 items-center">{s.diagrams.inCart(count)}</Link>;
+}
+
+export function Viewer({ title, rows, drawings, containing, inCart, initial }: {
+  title: string; rows: ViewRow[]; drawings: Drawing[]; containing: Record<string, string[]>; inCart: Record<string, number>; initial?: string;
 }) {
   const [selected, setSelected] = useState<string | undefined>(initial);
+  const [hovered, setHovered] = useState<string>();
   // a section may span several drawings: open the one that carries the linked key
   const [page, setPage] = useState(() => Math.max(0, drawings.findIndex((d) => d.callouts.some((c) => initial && same(c.key, initial)))));
   const drawing = drawings[page];
@@ -55,8 +61,15 @@ export function Viewer({ title, rows, drawings, containing, initial }: {
   const zoomBy = (d: number) => setZoom((z) => Math.min(4, Math.max(1, (z ?? (onPhone() ? PHONE_ZOOM : 1)) + d)));
   const chosen = rows.find((r) => selected && same(r.key, selected));
   const versions = selected ? rows.filter((r) => same(r.key, selected) && r.partNo).length : 0;
-  const members = rows.find((r) => r.key === selected)?.members ?? [];
-  const lit = (key: string) => !!selected && (same(key, selected) || members.some((m) => same(m, key)));
+  // an assembly key also marks the keys it is made of
+  const covers = (from: string | undefined, key: string) =>
+    !!from && (same(key, from) || (rows.find((r) => r.key === from)?.members.some((m) => same(m, key)) ?? false));
+  const lit = (key: string) => covers(selected, key);
+  // mouse only: a tap would leave the preview stuck on a phone
+  const preview = (key: string) => ({
+    onPointerEnter: (e: React.PointerEvent) => { if (e.pointerType === "mouse") setHovered(key); },
+    onPointerLeave: () => setHovered(undefined),
+  });
   const orphan = selected && !rows.some((r) => same(r.key, selected));
 
   const select = (key: string, scroll: boolean) => {
@@ -99,9 +112,10 @@ export function Viewer({ title, rows, drawings, containing, initial }: {
               <img src={drawing.url} alt={s.diagrams.alt(title)} width={drawing.width} height={drawing.height} className="h-auto w-full" />
               {drawing.callouts.map((c, i) => (
                 <button key={i} type="button" ref={(el) => { spots.current[i] = el; }} onClick={() => select(c.key, true)} onKeyDown={(e) => arrows(e, i)}
+                  {...preview(c.key)}
                   aria-label={s.diagrams.hotspot(c.key)} aria-pressed={lit(c.key)} tabIndex={(selected ? same(c.key, selected) : i === 0) ? 0 : -1}
                   // 40px: neighbouring keys sit closer than 48px; each row below has a full-size button for the same key
-                  className="absolute size-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-2 border-transparent hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent/20 sm:size-8"
+                  className={`absolute size-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-2 aria-pressed:border-accent aria-pressed:bg-accent/20 sm:size-8 ${covers(hovered, c.key) ? "border-accent bg-accent/20" : "border-transparent"}`}
                   style={{ left: `${c.x * 100}%`, top: `${c.y * 100}%` }} />
               ))}
             </div>
@@ -128,6 +142,7 @@ export function Viewer({ title, rows, drawings, containing, initial }: {
                 <span className="partno mr-2 text-sm text-dim">{chosen.partNo}</span>
                 <span className="font-semibold">{formatINR(chosen.price)}</span>
               </p>
+              <InCart count={chosen.partNo ? inCart[chosen.partNo] : 0} />
               <Action key={chosen.id} row={chosen} />
             </div>
           )}
@@ -136,7 +151,7 @@ export function Viewer({ title, rows, drawings, containing, initial }: {
 
       <ol ref={list} className="card row-list min-w-0 self-start">
         {rows.map((r) => (
-          <li key={r.id} data-row={r.key} className={`flex flex-wrap items-center gap-x-3 gap-y-2 p-3 ${lit(r.key) ? "bg-accent-tint" : ""}`}>
+          <li key={r.id} data-row={r.key} {...preview(r.key)} className={`flex flex-wrap items-center gap-x-3 gap-y-2 p-3 ${lit(r.key) ? "bg-accent-tint" : covers(hovered, r.key) ? "bg-ground" : ""}`}>
             <button type="button" onClick={() => select(r.key, false)} aria-label={s.diagrams.hotspot(r.key)} aria-pressed={lit(r.key)}
               className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full border border-edge bg-surface font-semibold aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white">
               {r.key}
@@ -152,6 +167,7 @@ export function Viewer({ title, rows, drawings, containing, initial }: {
                 <span>{s.diagrams.columns.qty} {r.qty}</span>
                 {r.members.length > 0 && <span>{s.diagrams.assembly(r.members.length)}</span>}
                 {(r.state === "NO" || r.state === "CHECK") && <FitChip state={r.state} splitAttr={r.splitAttr} />}
+                <InCart count={r.partNo ? inCart[r.partNo] : 0} />
               </p>
               {r.remarks && <p className="mt-1 text-sm text-dim">{r.remarks}</p>}
             </div>

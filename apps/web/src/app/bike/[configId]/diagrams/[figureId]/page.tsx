@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import { Crumbs } from "@/components/crumbs";
 import { NoDrawing } from "@/features/diagram/thumb";
 import { Viewer } from "@/features/diagram/viewer";
-import { savedBike } from "@/lib/session";
+import { cartLines, savedBike } from "@/lib/session";
 import { s } from "@/lib/strings";
 import { bikeContext, bikeLabel, configById, describeBike } from "@/server/bike";
+import { qtyByPart } from "@/server/cart";
 import { figureById, sectionLabel, sourceRef } from "@/server/catalog";
 import { drawingUrl } from "@/server/catalog/drawings";
 import { assembliesContaining, figureRows } from "@/server/catalog/figure-view";
@@ -43,6 +44,7 @@ export default async function FigurePage({ params, searchParams }: Props) {
         title={title}
         rows={figureRows(configId, figure, bikeContext(saved))}
         containing={containing}
+        inCart={qtyByPart(await cartLines())}
         initial={typeof h === "string" ? h.slice(0, 4) : undefined}
         drawings={drawings}
       />

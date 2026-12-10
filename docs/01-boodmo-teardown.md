@@ -90,6 +90,19 @@ Maker → Model/Generation (800 2ND GEN 2005-2014)
 
 This is how a mechanic thinks: "the thing next to the thing", found visually, without knowing its name. The text catalogue serves people who know the part's name; the diagram serves people who don't.
 
+### Observed 2026-12-10: from a product page to the section table
+
+Seen on one car part, with Boodmo signed in and oriparts signed out.
+
+- **Entry:** "View OEM Catalog" sits under the Part Number | Origin | Class grid and opens oriparts. When the part fits several cars, oriparts first asks you to choose one.
+- **Arrival:** it opens the figure that holds the part, with that part's row filled and its number marked on the drawing.
+- **Header above the drawing:** breadcrumb (maker → model → modification → group → figure), figure and car name, then region, production years, engine and chassis type.
+- **Table:** Fig No | Part No (masked) with a reveal icon and **Buy** | Description | Qty.
+- **Selecting:** clicking a row or a number on the drawing selects it (one at a time) and updates the URL. Hovering a row marks its number without changing the selection.
+- **Part numbers:** the reveal icon asks you to sign in to oriparts.
+- **Buy:** opens that part's Boodmo product page in a new tab.
+- **After "Add to cart":** the page jumps to the cart. Neither the table nor the product page changes; only the header cart count does. The signed-in oriparts view was not checked.
+
 Figure names include variant markers in brackets: `(MT)`, `(MPFI)`, `(2V)`, `MUFFLER, BS3 W/ MANIVERTOR`. So **variant conditions live on the figure, not only on the vehicle.**
 
 ## 8. Business model, as stated on the site

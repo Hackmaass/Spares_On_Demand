@@ -90,7 +90,12 @@ export default async function PartPage({ params }: Props) {
                 <dd className="font-semibold break-words">{category.name}</dd>
               </div>
             </dl>
-            <div className="mt-2"><CopyButton value={part.partNo} /></div>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <CopyButton value={part.partNo} />
+              <Link href={`/bike/${shownConfig}/diagrams/${places[0].figureId}?h=${places[0].key}`} className="link inline-flex min-h-12 items-center text-sm break-words">
+                {s.part.section(sectionLabel(shownConfig, places[0].figureId))}
+              </Link>
+            </div>
 
             {/* fitment before the price */}
             <div data-fit={fit.state} className={`fit-${fit.state} mt-3 space-y-2 rounded-card p-3`}>

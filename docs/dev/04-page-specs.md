@@ -58,7 +58,7 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 1. Breadcrumb (category path)
 2. **Fitment banner** for the active bike (Fits / Doesn't fit + "See parts that fit" / Check + inline answer chips / no bike + "Add your bike")
 3. Gallery (swipe, zoom, alt text), origin badge
-4. Title (rider name + catalogue name), brand, **part number** (full, copy button), revision note ("Replaces 575139/D, /E")
+4. Title (rider name + catalogue name), brand, **part number** (full, copy button), **"See all parts in <section>"** (opens the viewer with this part selected; the saved bike's book when it lists the part, else the first that does), revision note ("Replaces 575139/D, /E")
 5. **Buy box:** price, MRP, % off, "Incl. of all taxes", stock, **dispatch + delivery date for the pincode**, seller name, Add to cart (primary) + Buy now, quantity, EMI line when applicable
 6. Pincode field (inline, remembered)
 7. **"You'll also need"** (from the same diagram figure / kit BOM: gaskets, washers, clips) with checkboxes → "Add all"
@@ -82,6 +82,8 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 - **Viewer:** desktop = diagram left (zoom/pan), table right; mobile = diagram on top (pinch-zoom), table below as a bottom sheet that expands
 - Table columns: No. · Part (name + part no.) · Qty · Fitment · Price · Add
 - Tap hotspot ↔ highlight row (two-way); `?h=` in the URL; arrow keys move between hotspots
+- Mouse over a row or hotspot previews the pair without changing the selection or the URL; nothing sticks on touch
+- A row whose part is in the cart shows "N in cart" (all sellers added up), linking to the cart; Add stays available. The phone buy bar shows it too
 - Rows without a part (not serviced separately) are shown greyed: "Sold only as part of #3"
 - Figures and rows that don't apply to this config are hidden; rows conditional on an unanswered attribute show "Check"
 - "Add selected" for several rows at once

@@ -122,6 +122,7 @@ export const s = {
     where: "Where it sits",
     key: (k: string) => `Key ${k}`,
     viewDrawing: drawn("View in drawing", "View in table"),
+    section: (name: string) => `See all parts in ${name}`,
     alsoNeeded: "Usually renewed with it",
     compatibility: "Compatible bikes",
     bike: "Bike",
@@ -192,6 +193,7 @@ export const s = {
     hotspot: (k: string) => `Key ${k}`,
     alt: (title: string) => `Exploded drawing: ${title}`,
     thumbAlt: (title: string, k: string) => `${title} drawing, key ${k} marked`,
+    inCart: (count: number) => `${count} in cart`,
     otherBike: (label: string) => `You are looking at a different bike from the one in My Garage (${label}).`,
   },
   kit: {
