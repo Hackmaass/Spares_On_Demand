@@ -13,7 +13,7 @@ The first build covers one bike, the Continental GT 650 BSVI, end to end on the 
 | Golden set | Provisional, read off the book | A mechanic's 50 checked pairs |
 | Bike, cart, last order | Cookies on the visitor's browser | Accounts (M3) |
 | Checkout | Validates the address, stores none of it, takes no money | Razorpay + orders (M3) |
-| Drawings | Served only by the dev server from `apps/web/private/`, kept out of git and deploys. Deployed builds show tables | Legal answer on redrawing vs licensing |
+| Drawings | **Replaced by [003](003-publish-drawings.md):** committed in `apps/web/private/diagrams/` and shown in deploys | Legal answer on redrawing vs licensing |
 | Service basket | Common wear parts, not the official service schedule | We hold the schedule |
 
 ## Not built

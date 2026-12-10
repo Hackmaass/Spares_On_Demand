@@ -40,8 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# RE catalogue drawings: copyright not cleared, local demo only (docs/07)
-/private/
+# only the drawings are part of the app (docs/decisions/003); anything else here stays local
+/private/*
+!/private/diagrams/
 
 # playwright
 /test-results/

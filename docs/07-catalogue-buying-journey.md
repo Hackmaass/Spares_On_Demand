@@ -109,4 +109,4 @@ Unchanged from doc 03 §4 and §6, plus:
 6. `supersession.backward_compatible` stays unset until a source confirms it; the importer must not default it to true.
 7. Offers may carry a pack size; book MOQ is stored for sellers only.
 
-Diagram source is still an open decision (redraw or licence). Nothing from the PDF is copied into the store until that is settled; this doc only uses its structure.
+Diagram source is still an open decision (redraw or licence). The demo ships the book's drawings in the meantime ([decision 003](decisions/003-publish-drawings.md)); the question is still open for launch.

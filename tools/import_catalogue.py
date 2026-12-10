@@ -4,7 +4,7 @@ usage: python tools/import_catalogue.py "<folder holding the PDFs>" [config-id .
 needs: pip install pymupdf
 
 Writes apps/web/src/server/catalog/data/<config-id>.json (part numbers, names, quantities)
-and apps/web/private/diagrams/<config-id>/*.png (RE drawings: local only, git-ignored, never deployed).
+and apps/web/private/diagrams/<config-id>/*.png (RE drawings: committed and deployed, see docs/decisions/003).
 Stops with a list of problems instead of guessing: a wrong part number is a wrong order.
 """
 

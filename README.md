@@ -7,7 +7,9 @@ pnpm -C apps/web install
 pnpm dev          # http://localhost:3000
 ```
 
-Parts drawings are not in the repo. To see them locally, run the importer once against the folder of parts books (about 20 minutes, needs `pymupdf`):
+Parts drawings are in `apps/web/private/diagrams/` ([decision 003](docs/decisions/003-publish-drawings.md)). To rebuild them and the catalogue from the parts books (about 20 minutes, needs `pymupdf`):
 `python tools/import_catalogue.py "<folder>"`.
+
+**Deploy (Vercel):** import this repo and set **Root Directory** to `apps/web`.
 
 Planning docs: [docs/README.md](docs/README.md). Build specs: [docs/dev/README.md](docs/dev/README.md).
