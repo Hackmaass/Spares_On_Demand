@@ -64,12 +64,12 @@ export function AddToCart({ partNo, sellerId, qty = 1, name, withQty = false, bu
         </label>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        {withQty && <div className="max-sm:basis-full"><Stepper count={count} onChange={setCount} /></div>}
-        <button className={`btn ${compact ? "btn-outline px-3" : "btn-primary"} ${buyNow ? "flex-1" : ""}`} disabled={pending} aria-label={`${s.buy.add}: ${name}`}>
+        {withQty && <div className={buyNow ? "basis-full" : "max-sm:basis-full"}><Stepper count={count} onChange={setCount} /></div>}
+        <button className={`btn btn-primary whitespace-nowrap ${compact ? "px-3" : ""} ${buyNow ? "flex-1" : ""}`} disabled={pending} aria-label={`${s.buy.add}: ${name}`}>
           {pending ? s.buy.adding : s.buy.add}
         </button>
         {buyNow && (
-          <button className="btn btn-outline flex-1" name="buy" value="1" disabled={pending} aria-label={`${s.buy.buyNow}: ${name}`}>
+          <button className="btn btn-outline flex-1 whitespace-nowrap" name="buy" value="1" disabled={pending} aria-label={`${s.buy.buyNow}: ${name}`}>
             {s.buy.buyNow}
           </button>
         )}

@@ -1,4 +1,4 @@
-import { ArrowUpDown, SlidersHorizontal } from "lucide-react";
+import { ArrowUpDown, Motorbike, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { s } from "@/lib/strings";
 import { CATEGORIES, type CategoryId, type Part } from "@/server/catalog";
@@ -66,6 +66,13 @@ export function Listing({ parts, bike, query, path, categoryFilter = false, cate
       </aside>
 
       <div className="min-w-0">
+        {!bike && (
+          <button type="button" popoverTarget="bike-sheet" className="card mb-3 flex min-h-12 w-full cursor-pointer items-center gap-3 px-3 py-2 text-left text-sm">
+            <Motorbike aria-hidden="true" className="size-5 shrink-0" />
+            <span className="min-w-0 flex-1 font-semibold">{s.fit.nobike}</span>
+            <span className="shrink-0 font-semibold underline underline-offset-4">{s.header.selectBike}</span>
+          </button>
+        )}
         <p className="mb-3 text-sm text-dim">
           {s.list.count(r.total)}
           {r.hidden > 0 && <>{". "}{s.list.hidden(r.hidden)}{". "}<Link href={href({ all: "1" })} className="link">{s.list.allBikes}</Link></>}

@@ -106,7 +106,7 @@ export default async function PartPage({ params }: Props) {
               {bikePaints && <p className="text-sm">{s.fit.onlyFor(bikePaints.map((p) => p.name).join(", "))}</p>}
               {remarks.map((r) => <p key={r} className="text-sm">{s.fit.bookRemark}: {r}</p>)}
               {bike && bikePaints && fit.state !== "FITS" && (
-                <div className="text-ink"><PaintForm id="part-paint" configId={bike.configId} paints={paintsFor(bike.configId)} selected={bike.colourId} /></div>
+                <div className={fit.state === "NO" ? "text-white" : "text-ink"}><PaintForm id="part-paint" configId={bike.configId} paints={paintsFor(bike.configId)} selected={bike.colourId} /></div>
               )}
               {versions.length > 0 && <a href="#versions" className="link inline-flex min-h-12 items-center text-sm">{fit.state === "NO" ? s.fit.seeRight : s.fit.compare}</a>}
             </div>

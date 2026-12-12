@@ -6,7 +6,7 @@ Date: 2026-12-09. Status: accepted. Replaces the scope, catalogue and look of [0
 The user rejected the arcade demo ("a toy market"): follow Boodmo's UI/UX and catalogue buying steps strictly, light mode first, professional and premium, no animation, and use all the supplied catalogues.
 
 ## Look and layout
-Structure from [dev/01 §4](../dev/01-reference-teardown.md), our own colours (graphite header, one petrol-teal accent), IBM Plex Sans, no motion. Ratings, return promises and other things we cannot back are left out.
+Structure from [dev/01 §4](../dev/01-reference-teardown.md), our own colours (graphite header, one petrol-teal accent), IBM Plex Sans, no motion. *The colours and type were replaced on 2026-12-13: see [004](004-redline-red-white-black.md).* Ratings, return promises and other things we cannot back are left out.
 
 ## Catalogue
 `python tools/import_catalogue.py "<folder>"` writes one JSON per book into `apps/web/src/server/catalog/data/`. One part number is one product across books; each book adds fit rows for its bike. A "variant" is one book.

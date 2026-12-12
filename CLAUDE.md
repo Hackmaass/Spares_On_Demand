@@ -4,7 +4,7 @@ A **Royal Enfield-only spare parts marketplace** (India). Web first, Android lat
 
 ## Read first
 - `PRODUCT.md`: product truth (users, positioning, constraints, stack). Every design skill reads it
-- `DESIGN.md`: visual system, recorded from the built storefront (2026-12-09); see "Design workflow" below
+- `DESIGN.md`: visual system, recorded from the built storefront (2026-12-13, Redline: red, white and black); see "Design workflow" below
 - `docs/README.md` (planning) and `docs/dev/README.md` (build specs: pages, logic, schema, API, architecture, build plan)
 - Current milestone: `docs/dev/10-build-plan.md`
 

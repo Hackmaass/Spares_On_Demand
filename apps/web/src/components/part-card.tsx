@@ -27,7 +27,8 @@ export function PartCard({ part, bike, categoryId }: { part: Part; bike: BikeCon
           <span className="line-clamp-2">{part.name}</span>
         </Link>
         <p className="text-sm text-dim">{s.part.masked} <span className="partno">{maskPartNo(part.partNo)}</span></p>
-        <FitChip state={fit.state} splitAttr={fit.splitAttr} />
+        {/* with no bike chosen the list says so once, above the grid, instead of on every card */}
+        {fit.state !== "NOBIKE" && <FitChip state={fit.state} splitAttr={fit.splitAttr} />}
         <p className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
           <span className="text-lg font-bold">{formatINR(offer.price)}</span>
           {offer.mrp > offer.price && (

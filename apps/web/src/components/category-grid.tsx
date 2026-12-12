@@ -10,7 +10,7 @@ export function CategoryGrid({ items }: { items: { id: CategoryId; name: string;
         <li key={c.id} data-name={c.name.toLowerCase()} className="min-w-0">
           <Link href={c.href} className="card flex h-full min-h-28 flex-col items-center justify-start gap-2 p-2 text-center">
             <CategoryIcon id={c.id} className="mt-1 size-8 text-accent" />
-            <span className="text-sm leading-tight font-medium">{c.name}</span>
+            <span className="text-sm leading-tight font-semibold">{c.name}</span>
             {c.note && <span className="text-xs text-dim">{c.note}</span>}
           </Link>
         </li>

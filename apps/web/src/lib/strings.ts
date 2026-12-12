@@ -23,6 +23,8 @@ export const s = {
   },
   header: {
     selectBike: "Select bike",
+    yourBike: "Your bike",
+    change: "Change",
     cartLabel: (count: number) => `Cart, ${n(count, "item")}`,
     searchPlaceholder: "Part name or part number",
     searchLabel: "Search parts",
@@ -35,6 +37,7 @@ export const s = {
   picker: {
     title: "Select your bike",
     body: "Pick the model and variant to see which parts fit.",
+    bodySaved: "Change your bike below, or search for a part.",
     model: "Model",
     chooseModel: "Choose model",
     variant: "Variant",
@@ -49,6 +52,7 @@ export const s = {
     categories: "Search by category",
     viewAll: "View all",
     models: "Shop by bike",
+    forBike: (bike: string) => `Service parts for your ${bike}`,
     variants: (count: number) => n(count, "variant"),
     parts: (count: number) => n(count, "part"),
     why: "How this shop works",
@@ -251,6 +255,9 @@ export const s = {
   error: { title: "Something went wrong", body: "The page failed to load. Your cart is safe.", retry: "Try again" },
   loading: "Loading",
   footer: {
+    web: "www.sparesondemand.com",
+    phone: "+91 80078 15854", // from the logo plate; owner to confirm before launch
+    phoneHref: "tel:+918007815854",
     independent: "Spares on Demand is an independent parts shop. “Royal Enfield” and model names are used only to say what a part fits. We are not affiliated with or endorsed by Royal Enfield.",
     demo: "Demo build. Prices, sellers, delivery fees and dispatch times are placeholders.",
   },

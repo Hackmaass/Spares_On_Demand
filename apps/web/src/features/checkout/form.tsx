@@ -22,7 +22,7 @@ export function CheckoutForm({ methods }: { methods: readonly PaymentMethod[] })
   useEffect(() => { form.current?.querySelector<HTMLElement>('input[aria-invalid="true"]')?.focus(); }, [state]);
   return (
     <form ref={form} action={action} noValidate className="space-y-4">
-      <p role="alert" className="font-semibold text-no">{failed ? s.checkout.fix : ""}</p>
+      <p role="alert" className="font-semibold text-accent-strong">{failed ? s.checkout.fix : ""}</p>
       <fieldset className="card grid grid-cols-2 gap-3 p-4">
         <legend className="sr-only">{s.checkout.address}</legend>
         <p aria-hidden="true" className="h2 col-span-2">{s.checkout.address}</p>
@@ -31,7 +31,7 @@ export function CheckoutForm({ methods }: { methods: readonly PaymentMethod[] })
             <label htmlFor={f.name} className="mb-1 block text-sm font-semibold">{s.checkout[f.name]}</label>
             <input id={f.name} name={f.name} autoComplete={f.autoComplete} inputMode={f.inputMode} maxLength={f.maxLength}
               defaultValue={state.values[f.name]} aria-invalid={!!state.errors[f.name]} aria-describedby={state.errors[f.name] ? `${f.name}-error` : undefined} className="field" />
-            {state.errors[f.name] && <p id={`${f.name}-error`} className="mt-1 text-sm text-no">{state.errors[f.name]}</p>}
+            {state.errors[f.name] && <p id={`${f.name}-error`} className="mt-1 text-sm text-accent-strong">{state.errors[f.name]}</p>}
           </div>
         ))}
       </fieldset>
@@ -44,7 +44,7 @@ export function CheckoutForm({ methods }: { methods: readonly PaymentMethod[] })
             {s.checkout.methods[m]}
           </label>
         ))}
-        {state.errors.payment && <p id="payment-error" className="text-sm text-no">{state.errors.payment}</p>}
+        {state.errors.payment && <p id="payment-error" className="text-sm text-accent-strong">{state.errors.payment}</p>}
       </fieldset>
       <button className="btn btn-primary w-full sm:w-auto sm:min-w-64" disabled={pending}>{pending ? s.checkout.placing : s.checkout.place}</button>
     </form>

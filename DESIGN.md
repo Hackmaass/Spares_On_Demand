@@ -1,73 +1,79 @@
 ---
 name: Spares on Demand
-description: A parts counter a mechanic trusts. Light, plain, and set with care.
+description: Redline. A parts counter in signal red, white and black, set in a wide leaning wordmark voice.
 colors:
-  ground: "#f4f5f7"
+  accent: "#e10000"
+  accent-strong: "#b80000"
+  accent-tint: "#fdeceb"
+  ink: "#0b0b0b"
+  bar: "#0b0b0b"
+  bar-dim: "#bdbdbd"
+  ground: "#f4f4f4"
   surface: "#ffffff"
-  line: "#dfe3e8"
-  edge: "#8a939e"
-  ink: "#15191e"
-  dim: "#525b66"
-  bar: "#1d232a"
-  bar-dim: "#c3cad2"
-  accent: "#0a6c74"
-  accent-strong: "#084f55"
-  accent-tint: "#e5f1f2"
+  line: "#dedede"
+  edge: "#767676"
+  dim: "#575757"
   fit: "#17692f"
   fit-tint: "#e7f4eb"
-  "no": "#a8201a"
-  no-tint: "#fdeceb"
+  "no": "#0b0b0b"
   check: "#7a4a00"
   check-tint: "#fff3d9"
 typography:
+  display:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "clamp(2rem, 4.6vw, 3.75rem)"
+    fontWeight: 800
+    lineHeight: 1.04
+    letterSpacing: "-0.03em"
+    fontVariation: "wdth 118; italic"
   headline:
-    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
-    fontSize: "clamp(1.375rem, 3vw, 1.75rem)"
-    fontWeight: 700
-    lineHeight: 1.25
-    letterSpacing: "-0.01em"
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "clamp(1.5rem, 3.2vw, 2.25rem)"
+    fontWeight: 800
+    lineHeight: 1.12
+    letterSpacing: "-0.02em"
+    fontVariation: "wdth 112; italic"
   title:
-    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
-    fontSize: "clamp(1.125rem, 2vw, 1.25rem)"
-    fontWeight: 600
-    lineHeight: 1.3
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "clamp(1.125rem, 2vw, 1.375rem)"
+    fontWeight: 800
+    lineHeight: 1.25
+    fontVariation: "wdth 108"
   body:
-    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
     fontFeature: "tnum"
   body-small:
-    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
   label:
-    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
-    fontSize: "0.875rem"
-    fontWeight: 600
-    letterSpacing: "0.04em"
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 700
+    letterSpacing: "0.08em"
+    fontVariation: "wdth 112"
   part-number:
-    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontWeight: 500
     letterSpacing: "0.03em"
     fontFeature: "tnum"
   fit-chip:
-    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "0.8125rem"
-    fontWeight: 600
+    fontWeight: 700
     lineHeight: 1.4
 rounded:
-  chip: "4px"
-  card: "8px"
-  sheet: "12px"
-  full: "9999px"
+  card: "2px"
 spacing:
   xs: "4px"
   sm: "8px"
   md: "12px"
   lg: "16px"
   xl: "24px"
-  2xl: "32px"
+  2xl: "40px"
   target: "48px"
 components:
   button-primary:
@@ -75,24 +81,25 @@ components:
     textColor: "{colors.surface}"
     typography: "{typography.label}"
     rounded: "{rounded.card}"
-    padding: "8px 16px"
+    padding: "8px 18px"
     height: "48px"
   button-primary-hover:
     backgroundColor: "{colors.accent-strong}"
   button-outline:
     backgroundColor: "{colors.surface}"
-    textColor: "{colors.accent}"
+    textColor: "{colors.ink}"
     typography: "{typography.label}"
     rounded: "{rounded.card}"
-    padding: "8px 16px"
+    padding: "8px 18px"
     height: "48px"
   button-outline-hover:
-    backgroundColor: "{colors.accent-tint}"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.surface}"
   button-quiet:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
     rounded: "{rounded.card}"
-    padding: "8px 16px"
+    padding: "8px 18px"
     height: "48px"
   button-quiet-hover:
     backgroundColor: "{colors.ground}"
@@ -107,180 +114,202 @@ components:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
     rounded: "{rounded.card}"
-    padding: "16px"
-  header-bar:
+    padding: "12px"
+  hero:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.surface}"
+  bike-strip:
     backgroundColor: "{colors.bar}"
     textColor: "{colors.surface}"
-    height: "64px"
+    height: "48px"
+  band:
+    backgroundColor: "{colors.bar}"
+    textColor: "{colors.surface}"
   fit-chip-fits:
     backgroundColor: "{colors.fit-tint}"
     textColor: "{colors.fit}"
     typography: "{typography.fit-chip}"
-    rounded: "{rounded.chip}"
+    rounded: "{rounded.card}"
     padding: "2px 8px"
   fit-chip-no:
-    backgroundColor: "{colors.no-tint}"
-    textColor: "{colors.no}"
-    rounded: "{rounded.chip}"
+    backgroundColor: "{colors.no}"
+    textColor: "{colors.surface}"
+    typography: "{typography.fit-chip}"
+    rounded: "{rounded.card}"
+    padding: "2px 8px"
   fit-chip-check:
     backgroundColor: "{colors.check-tint}"
     textColor: "{colors.check}"
-    rounded: "{rounded.chip}"
+    typography: "{typography.fit-chip}"
+    rounded: "{rounded.card}"
+    padding: "2px 8px"
   fit-chip-nobike:
     backgroundColor: "{colors.ground}"
     textColor: "{colors.dim}"
-    rounded: "{rounded.chip}"
+    typography: "{typography.fit-chip}"
+    rounded: "{rounded.card}"
+    padding: "2px 8px"
 ---
 
 # Design System: Spares on Demand
 
 ## Overview
 
-**Creative North Star: "The Parts Counter"**
+**Creative North Star: "Redline"**
 
-A parts counter a mechanic trusts. The layout and catalogue steps follow Boodmo's marketplace; the identity is our own and is set with more care. White cards sit on very light grey under a graphite header, one petrol teal marks what can be pressed, and the three status colours are kept for the question that matters: does it fit this bike?
+A parts counter drawn from the owner's logo: signal red, white and black, with the wordmark's wide, heavy, forward lean carried into every heading. The layout and catalogue steps follow Boodmo's marketplace; the identity is our own. White cards sit on neutral grey under a white header, one red marks what can be pressed, and black carries structure and weight. The build is light mode only.
 
-Density is that of a working catalogue: compact text, hairline dividers, long scannable lists, and controls large enough for a phone held in a workshop. Nothing moves and nothing is decorative. The build is light mode only.
+The signature gesture is the tail: a red hero slab whose lower edge sweeps away like a bike's tail, repeated once at the top of the black "How this shop works" band, so the page ends on weight. Every section title is led by a small red slanted marker, the tail of the logo's lean. Nothing moves; edges are square (2px) and density is that of a working catalogue.
 
-Confirmed rejections: animation, themed art and arcade styling ("a toy market"); decoration that is not information; Boodmo's colours, logo, wording or badges; any Royal Enfield trade dress. "Royal Enfield" appears only as plain text naming what a part fits.
+Confirmed rejections: animation, themed art, arcade styling; decoration that is not information; Boodmo's colours, logo, wording or badges; any Royal Enfield trade dress ("Royal Enfield" appears only as plain text naming what a part fits).
 
 **Key Characteristics:**
-- Light only, white on very light grey, graphite header
-- One accent, petrol teal, for actions, links and selection
-- Fitment states carry words, an icon and a colour together
-- One typeface (IBM Plex Sans) with tabular figures throughout
-- Hairline borders, 8px corners, one soft resting shadow
-- One line-icon set (Lucide)
-- No transitions or animation
+- Light only; white on neutral grey, white header, black "your bike" strip
+- One red for every action, link and selection; logo red stays in the logo files
+- Fitment: green fits, amber check, ink-black "Doesn't fit"; red is never fitment
+- One typeface (Archivo variable): wide heavy italic headings, upright normal-width text, tabular figures
+- 2px corners, hairline borders, one faint resting shadow
+- Red hero slab and black band with the slanted tail cut
+- One line-icon set (Lucide); no transitions or animation
 
 ## Colors
 
-A cool neutral field with one working accent and three reserved status colours.
+Red, white and black from the logo, with three reserved fitment colours.
 
 ### Primary
-- **Petrol Teal** (`accent`): primary and outline buttons, links, focus outline, category icons, selected hotspots, native checkbox and radio tint, caret, text selection.
-- **Deep Petrol** (`accent-strong`): hover for primary buttons and links; text of the selected sort or filter option and the "your bike" marker.
-- **Petrol Wash** (`accent-tint`): outline-button hover; background of the selected option, the saved bike's compatibility row and the highlighted drawing row.
+- **Signal Red** (`accent`, #e10000): primary buttons, hero slab, section markers, category icons, cart count, text selection, caret, native control tint, current menu item, footer banner. 5.0:1 with white text.
+- **Deep Red** (`accent-strong`, #b80000): primary-button hover, text links (7:1, also on pale rows), invalid field borders and error messages.
+- **Red Wash** (`accent-tint`, #fdeceb): pale highlight rows and selected states.
 
 ### Fitment (reserved)
 - **Fits Green** (`fit` on `fit-tint`): the part fits the saved bike.
-- **No-Fit Red** (`no` on `no-tint`): the part does not fit, and the cart warning for it.
-- **Check Amber** (`check` on `check-tint`): fit depends on paint or version; also fitment warnings such as parts-book supersession notes and viewing another bike's drawing.
+- **Ink-Black No-Fit** (`no`, ink black with white text): the part does not fit; chip or panel with a cross icon and words.
+- **Check Amber** (`check` on `check-tint`): fit depends on paint or version; also fitment warnings.
 
 ### Neutral
-- **Counter Grey** (`ground`): page background, picture placeholders, disabled fields, discount pill, no-bike chip.
-- **White** (`surface`): cards, fields, sheets, drawer, footer, demo strip; text on teal and graphite.
-- **Hairline** (`line`): card borders and row dividers.
-- **Control Edge** (`edge`): borders of fields, quiet buttons and drawing keys (3:1 on white); placeholder-picture icons.
-- **Ink** (`ink`): text.
-- **Dim Ink** (`dim`): secondary text, labels in term/value pairs, placeholders.
-- **Graphite** (`bar`): header and the "added to cart" toast.
-- **Graphite Dim** (`bar-dim`): secondary icons on the graphite bar.
+- **Ink** (`ink`, #0b0b0b): text, focus outline, outline-button border.
+- **Wheel Black** (`bar`, #0b0b0b): "your bike" strip, footer, the "how this shop works" band, demo disclosure strip.
+- **Bar Grey** (`bar-dim`, #bdbdbd): secondary text and icons on black.
+- **Counter Grey** (`ground`, #f4f4f4): page background, picture placeholders, disabled fields, discount pill, no-bike chip.
+- **White** (`surface`): header, cards, fields, sheets, drawer, hero card; text on red and black.
+- **Hairline** (`line`, #dedede): card borders and row dividers.
+- **Control Edge** (`edge`, #767676): field and quiet-button borders (4.5:1 on white); placeholder-picture icons.
+- **Dim Ink** (`dim`, #575757): secondary text and placeholders.
 
-On graphite the focus outline switches to a pale cyan (`#7fd6dc`) so it stays visible.
+The logo's own red (#FE0000, 4.03:1 on white) appears only inside `apps/web/public/brand/*.svg`. On black the focus outline switches to white.
 
 ### Named Rules
-**The Fitment-Only Rule.** Green, red and amber mean fitment or a fitment warning, and nothing else. Success, savings, discounts and completed orders use ink or teal.
+**The Red Is Never Fitment Rule.** Red marks brand and action. Fitment is green, amber, or ink black; a part that does not fit is never shown red.
+
+**The Ink-Black No-Fit Rule.** "Doesn't fit" is a black chip or panel with a cross icon and words, so the strongest warning is the heaviest object, not a colour that also means "press here".
+
+**The One Red For UI Rule.** UI red is #e10000 (and #b80000 for text and errors). #FE0000 stays in the logo files and large graphics only.
 
 **The Never-Colour-Alone Rule.** A fitment state is always words plus an icon plus colour.
 
-**The One Accent Rule.** Teal is the only accent. It marks actions, links and selection, and tints the line icons on category tiles, home facts and order success.
-
 ## Typography
 
-**Font:** IBM Plex Sans (with system-ui, sans-serif), weights 400, 500, 600, 700. One family for everything.
+**Font:** Archivo (variable weight and width, normal and italic; with system-ui, sans-serif). One family for everything.
 
-**Character:** plain, technical and legible. Figures are tabular on the whole page so prices and part numbers align.
+**Character:** the wordmark's voice: wide, heavy and leaning forward for headings; upright, normal-width and plain for text. Figures are tabular on the whole page so prices and part numbers align.
 
 ### Hierarchy
-- **Headline** (700, 22 to 28px fluid, 1.25): page title, one per page; balanced wrapping, may break anywhere for long names.
-- **Title** (600, 18 to 20px fluid, 1.3): section and card headings.
+- **Display** (800 italic, stretch 118%, 32 to 60px fluid, 1.04, -0.03em): the home hero line only, on red.
+- **Headline** (800 italic, stretch 112%, 24 to 36px fluid, 1.12, -0.02em): page title, one per page; balanced wrapping, may break anywhere for long names.
+- **Title** (800 upright, stretch 108%, 18 to 22px fluid, 1.25): section titles, each led by a skewed red marker (0.4rem by 1.05em, skewX -14deg). Footer and band headings reuse the 108% stretch.
 - **Body** (400, 16px, 1.5): running text and field input.
-- **Body small** (400, 14px): the workhorse for secondary lines, breadcrumbs, field labels (at 600) and footer.
-- **Label** (600, 14px, 0.04em, uppercase): primary and outline button text. Quiet buttons drop the uppercase and tracking.
-- **Part number** (500, 0.03em, wraps anywhere): every part and order number; 18px at 600 in the product page's identity box.
-- **Prices** (700): 24px on an offer, 18px on a listing card, with struck MRP in dim small text and "% off" in a grey pill.
-- Item names in lists and cards are 600 at body size. 12px is used for tax and demo-price notes.
+- **Body small** (400, 14px): secondary lines, breadcrumbs, field labels, footer.
+- **Label** (700, 13px, stretch 112%, 0.08em, uppercase): primary and outline button text; the "your bike" caption on the black strip. Quiet buttons drop the uppercase, tracking and width (600, 14px).
+- **Part number** (500, 0.03em, wraps anywhere): every part and order number.
+- **Prices** (700): 18px on a listing card, struck MRP in dim small text and "% off" in a grey pill. Tile and bike names use 700 at 106% stretch.
+- Fit chip text is 700 at 13px.
 
 ### Named Rules
 **The Readable Number Rule.** A part number is set with the part-number style, never truncated where it identifies the product. Listing cards alone show a deliberately masked form.
 
 ## Layout
 
-One centred column, `76rem` maximum with 16px side padding. Single-task pages (service kit, order success, error) narrow further.
+One centred column, `76rem` maximum with 16px side padding (`shell`). The header is sticky: a 64px bar (72px from md) with menu, logo, search (from lg; open row below on home and search on smaller widths) and cart; directly under it a black 48px "your bike" strip, always visible at every width.
 
-- Product page: two columns from 64rem (2fr picture and offers, 3fr identity, fitment, delivery and specification).
-- Listings: 15rem sort and filter rail plus a card grid from 64rem; cards go 1, 2 (40rem), 3 (48rem), 4 (80rem) across. On phones a listing card is a horizontal row.
+- Home: the hero is a two-column grid from lg (headline, then a 24rem white bike-picker card); stacked below.
+- Listings: cards go 1, 2 (sm), 3 (md), 4 (xl) across; on phones a listing card is a horizontal row.
 - Category tiles: 3, 4, then 6 across. Bike tiles: 2, 3, then 4.
-- Drawings: stacked; side by side (3fr drawing, sticky; 2fr key list) from 80rem. Phones open the drawing zoomed to three times width.
-- Rhythm: 12px between sibling cards, 16px inside cards and between columns, 32px between page sections. Tile grids tighten to 8px on phones.
+- Footer: logo plate, categories, bikes, independence statement in a four-column grid from md.
+- Rhythm: 8px between tiles (12px from lg), 12px between listing cards, 16px inside the shell, 40px between home sections.
 - Every touch target is at least 48px high.
 
-**Phone behaviour (below 64rem).** The header search is open on home and search, an icon elsewhere. The saved bike has its own always-visible line under the header (below 40rem). A fixed bottom bar holds the page's main action: price, fit chip and add on a product; sort and filters on a list; the chosen part on a drawing. Scroll padding keeps focused content clear of both bars.
-
-### Named Rules
-**The Fit Before Price Rule.** A product view states the fitment answer before it shows a price.
+**Phone behaviour (below 64rem).** A fixed bottom buy bar (3px red top border) holds the page's main action; scroll padding keeps focused content clear of it. Below 30rem of height (a phone held sideways) the header stops sticking.
 
 ## Elevation & Depth
 
-Mostly flat. Depth comes from white against grey and a hairline border. Cards carry one very soft resting shadow; it does not change on hover. Stronger shadows belong only to layers that cover the page.
+Mostly flat. Depth comes from white against grey and a hairline border. Cards carry one faint resting shadow that does not change on hover. Stronger shadows belong only to layers that cover the page.
 
 ### Shadow Vocabulary
-- **Card** (`0 1px 2px rgb(21 25 30 / 0.06), 0 4px 12px rgb(21 25 30 / 0.05)`): cards and the toast.
-- **Bottom sheet** (`0 -8px 32px rgb(21 25 30 / 0.18)`): sort, filter and bike sheets, over a 50% ink backdrop.
-- **Drawer** (`8px 0 32px rgb(21 25 30 / 0.18)`): side menu, same backdrop.
-- **Buy bar** (`0 -4px 16px rgb(21 25 30 / 0.08)`): phone bottom bar, with a hairline top border.
+- **Card** (`0 1px 2px rgb(0 0 0 / 0.06), 0 3px 10px rgb(0 0 0 / 0.04)`): cards.
+- **Hero card** (`0 14px 34px rgb(0 0 0 / 0.22)`): the white picker card on the red hero.
+- **Bottom sheet** (`0 -8px 32px rgb(0 0 0 / 0.22)`, 4px red top edge, 55% black backdrop): sort, filter and bike sheets.
+- **Drawer** (`8px 0 32px rgb(0 0 0 / 0.22)`, 4px red right edge): side menu, same backdrop.
+- **Buy bar** (`0 -4px 16px rgb(0 0 0 / 0.1)`): phone bottom bar.
 
 ### Named Rules
-**The Still Surface Rule.** No transitions, animations or hover lift. State changes are instant changes of colour or border.
+**The Still Surface Rule.** No transitions, animations or hover lift. State changes are instant changes of colour or border; a press drops opacity to 65% for the instant of the tap.
 
 ## Shapes
 
-Gently rounded rectangles. 8px for cards, buttons, fields and tinted notices; 4px for fit chips and the discount pill; 12px on the top corners of a phone sheet; full circles for drawing keys, hotspots and the cart count. Borders are 1px; hotspots use 2px. The search field and its button join into one control with square inner corners. Lists are single cards divided by hairlines, not stacks of separate boxes.
+Square-cornered: 2px radius on cards, buttons, fields, fit chips and placeholder pictures. The exceptions are the cart count (full circle) and the discount pill. Borders are 1px (1.5px on buttons, 2px on invalid fields). Sheets and the drawer carry a 4px red edge; on the bike picker dialog (from sm) the left edge is red.
 
-Icons are Lucide line icons, drawn at 1.5 stroke when large (categories, facts, placeholders).
+The tail is the one non-rectangular shape: the hero's lower edge is clipped (`polygon(0 0, 100% 0, 100% 88%, 64% 100%, 0 100%)` from 48rem, 93% / 62% below) and the black band's top edge is clipped (`polygon(0 2.5rem, 100% 0, 100% 100%, 0 100%)`). Section titles take a skewed red marker as the small echo.
+
+Icons are Lucide line icons.
+
+### Named Rules
+**The Tail Cut Rule.** The slanted edge appears only on the red hero and the black band. No other element is clipped or skewed except the section-title marker.
 
 ## Components
 
 ### Buttons
-- **Shape:** 8px corners, 48px minimum height, 8px by 16px padding.
-- **Primary:** solid teal, white uppercase label. The main action of a view or offer.
-- **Outline:** white with teal border and teal uppercase label; the second action (Buy now, Apply, Check compatibility, add from a listing, pagination).
-- **Quiet:** white with grey edge border, sentence-case ink label; utilities (copy, quantity, zoom, view part).
-- **States:** hover darkens or tints; focus is a 3px teal outline offset 2px; disabled is 55% opacity. Pending buttons change their words.
+- **Shape:** 2px corners, 48px minimum height, 8px by 18px padding, 1.5px border, 13px wide-set uppercase bold label.
+- **Primary:** solid red, white label. The main action of a view or offer. Hover deepens to #b80000.
+- **Outline:** white with ink border and ink label; hover fills ink with white label.
+- **Quiet:** white with grey edge border, sentence-case ink label; hover turns ground grey with an ink border. Utilities (copy, quantity, view part).
+- **States:** focus is a 3px ink outline offset 2px (white on black); disabled is 55% opacity and not-allowed. Pending buttons change their words.
 
 ### Fit chips and fit panel
-The signature component. Chip: 4px corners, tinted background, 14px icon (circle-check, circle-x, circle-alert, circle-help) and short words, in four states: fits, doesn't fit, check, no bike chosen. On the product page the same colours fill an 8px panel with a full sentence naming the bike, plus the question that resolves a "check" (such as a paint select).
+The signature component. Chip: 2px corners, 14px icon (circle-check, circle-x, circle-alert, circle-help) and short words, in four states: fits (green on tint), doesn't fit (white on ink black), check (amber on tint), no bike chosen (grey). The same colours fill a panel on the product page with a full sentence naming the bike.
 
 ### Cards / Containers
-White, 1px hairline, 8px corners, soft shadow, usually 16px padding (12px for listing cards and rows). A linked card turns its border teal on hover. A listing card whose fit is wrong or unconfirmed shows a quiet View part button in place of Add to cart. Identity facts use a two-cell box split by a hairline. Missing photos show a category icon on grey; missing drawings show a labelled placeholder card. Loading is a stack of empty static cards.
+White, 1px hairline, 2px corners, faint shadow, 12px padding. A linked card turns its border ink on hover (mouse only). A listing card whose fit is wrong or unconfirmed shows a quiet View part button in place of Add to cart. Missing photos show a category icon on grey. Category tiles show a red line icon above the name.
 
 ### Inputs / Fields
-White, 1px control-edge border, 8px corners, 48px high, 16px text, label above in 14px semibold. Disabled fields turn grey. Selects are native; dependent selects stay disabled until the previous one is chosen. Checkboxes and radios are native, tinted teal. The build currently marks invalid checkout fields with a red border and red message; this falls outside the Fitment-Only Rule and is not yet settled, so do not extend it.
+White, 1px control-edge border, 2px corners, 48px high, 16px text. Placeholder in dim; disabled fields turn grey. Invalid fields take a 2px deep-red border with a worded message. Selects are native; checkbox, radio, caret and accent use red.
 
 ### Navigation
-- **Header:** sticky graphite bar, 64px: menu, text-only brand name, wide joined search, saved-bike button, cart with a white count badge. A thin white demo disclosure strip sits above it.
-- **Drawer and sheets:** native popovers; drawer from the left, sheets from the bottom (centred dialog for the bike picker from 40rem). Current link or option is semibold teal, on petrol wash in sheets.
-- **Breadcrumbs:** small dim text with chevrons; phones drop the current page.
-- **Footer:** white, three columns of dim small links and the independence statement.
+- **Header:** sticky white bar with hairline bottom border; menu button, mark (from 430px) plus wordmark, wide joined search, cart with a red count badge. Above it, a thin black demo disclosure strip.
+- **Your-bike strip:** full-width black button under the header, bike icon, uppercase "your bike" caption (from sm), bike name and paint, an underlined Change.
+- **Drawer and sheets:** native popovers; drawer from the left, sheets from the bottom (centred dialog for the bike picker from sm). The current drawer link is bold red.
+- **Footer:** black; logo on a white plate, link columns in bar grey, then a full-width red banner with the web address and phone in white.
+
+### Hero and black band
+The hero is a red slab with white display type and the white bike-picker card. The "How this shop works" band is black, with the tail cut at its top and three facts divided by 1px translucent white rules.
 
 ### Bike picker
-Labelled selects stacked at 12px, then a full-width primary button. On home it sits in the first card beside the headline (stacked on phones).
-
-### Drawing and key list
-Drawing in a scrollable card with zoom buttons; hotspots are transparent circles that fill with 20% teal when selected. Each key row has a 48px round key button (solid teal when selected), name, part number and quantity, price, and add or view. Selection highlights both sides.
+Labelled selects stacked, then a full-width primary button. On home it sits in the white hero card; the same picker fills the bike sheet.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep green, red and amber for fitment and fitment warnings.
-- **Do** pair every fitment colour with words and an icon.
-- **Do** use teal for actions, links, selection and feature line icons, and ink or grey for text and structure.
+- **Do** use #e10000 for every action, link-like control, marker and selection; use #b80000 for link text, hover and errors.
+- **Do** show "Doesn't fit" as an ink-black chip or panel with a cross icon and words, and pair every fitment colour with words and an icon.
+- **Do** set headings in Archivo wide heavy (h1 italic 800 at 112%, display 118%, h2 upright 800 at 108%) and text upright at normal width.
 - **Do** keep targets at least 48px and put the main phone action in the bottom bar.
+- **Do** place the logo on white, on a white plate, or use the white version on black.
 - **Do** set part numbers in the part-number style with tabular figures.
 
 ### Don't:
-- **Don't** add animation, transitions or themed art.
+- **Don't** use red for any fitment state, or green, amber or black for anything but fitment (black structure surfaces excepted).
+- **Don't** use the logo's #FE0000 in UI text or controls.
+- **Don't** add animation, transitions, hover lift or themed art.
 - **Don't** add a dark theme without a decision to do so; the system is light only.
-- **Don't** use a second accent or a second typeface.
-- **Don't** use Boodmo's colours, logo, wording or badges, or anything resembling Royal Enfield's branding.
+- **Don't** slant, clip or skew anything beyond the hero, the black band and the title marker.
+- **Don't** use a second accent or a second typeface, or round corners beyond 2px.
+- **Don't** depart from Boodmo's catalogue structure, and don't use Boodmo's colours, logo, wording or badges, or anything resembling Royal Enfield's branding.

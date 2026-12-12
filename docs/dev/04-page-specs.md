@@ -10,11 +10,12 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 ## 1. Home
 **Job:** start a search or identify the bike in under 10 seconds.
 **Sections**
-1. **Select your bike** card: Model → Variant → Tank paint → *Search parts* (opens the bike page). Search sits in the header above
+1. **Red hero** (swept lower edge): headline plus the **Select your bike** card: Model → Variant → Tank paint → *Search parts* (opens the bike page). Search sits in the header above. With a bike saved the subline changes to "Change your bike below, or search for a part"
+1a. With a saved bike that has a service basket (today the 650 twins): *Service parts for your bike*, four part cards with fitment chips. No "popular" claim: there is no sales data
 2. Search by category: icon tiles, *View all*
 3. Shop by bike: one tile per model, with its variant count
-4. How the shop works: three true statements
-5. Later, when real data exists: service-kit prompt for the saved bike, popular parts, open-order strip
+4. How the shop works: three true statements, in a black band with a slanted top edge
+5. Later, when real data exists: popular parts, open-order strip
 **Data:** `GET /home` (models, categories, kits, popular), `GET /me/garage`
 **States:** no bike / bike active / returning user with an open order (show the order strip at the top)
 **Events:** `search_submitted`, `bike_picker_opened`, `home_tile_clicked`
@@ -26,6 +27,7 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 - Part-number-shaped query with exactly one hit → redirect to the product page (keep `?q=` for back)
 - Superseded number → product page of the current revision with a banner "575139/D is replaced by 575139/F"
 - With a bike: default filter "Fits my bike"; a toggle shows all with fitment chips
+- Without a bike: no fit chip on each card; one line above the list ("Select your bike to check if this fits", opens the bike sheet) says it once. A card's Add to cart is the red primary button; *View part* (when fit is wrong or unconfirmed) is the quiet one
 - Zero results: did-you-mean, synonym suggestion, category guess, "Ask us on WhatsApp", and log the query to `/admin/search`
 **Data:** `GET /search?q&bike&filters&sort&page`
 **Events:** `search_results_viewed {q, count, zero}`, `search_result_clicked {rank}`
@@ -113,6 +115,7 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 ## 10. Cart
 **Job:** check everything fits and is affordable, then go.
 **Sections:** lines grouped **by seller** (separate shipments) → each line: image, name, part no., **fitment line note for the active bike**, qty stepper, price, remove/save for later → "You'll also need" suggestions → price summary (items, delivery per seller group, discount, total, "You save ₹X") → Checkout button (sticky on mobile)
+**Empty cart:** says so, one *Find a part* action, then the category tiles, so the page is never a dead end.
 **Logic:** re-validates price, stock and fitment on open and before checkout; changes are shown as line messages ("Price changed from ₹420 to ₹450"). Lines marked ❌ or ⚠ get a warning, not a block.
 **Events:** `cart_viewed`, `cart_line_changed`, `checkout_started`
 

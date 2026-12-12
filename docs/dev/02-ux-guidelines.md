@@ -23,8 +23,9 @@ These are the **UX rules** for every surface. They are durable product decisions
 ## 3. Global layout
 
 ### Header (all customer pages)
-- **Mobile:** menu button · logo · search icon (inner pages) · cart. Home and search pages show the full search row. A line under the header always shows the saved bike, or "Select bike"
-- **Desktop:** menu button · logo · search (wide, centred) · saved bike · cart
+- **Mobile:** menu button · logo · search icon (inner pages) · cart. Home and search pages show the full search row. The logo is the wordmark alone below 380px; from 380px the red bike mark joins it
+- **Desktop:** menu button · logo (bike mark plus wordmark) · search (wide, centred) · cart
+- **Your bike strip:** at every width a black line under the white header always shows the saved bike with *Change*, or "Select bike". Same component on phone and desktop
 - **Saved bike** opens the picker sheet (Model → Variant → Tank paint). It changes every result, so it is always visible
 - **Menu** is a drawer: Home, Categories, Parts catalogue, Service kit, My Garage, Cart
 - Demo or policy bar: one line, true statements only

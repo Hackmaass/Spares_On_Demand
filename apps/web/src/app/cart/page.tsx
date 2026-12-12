@@ -1,7 +1,8 @@
-import { Minus, Plus } from "lucide-react";
+import { CircleX, Minus, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { updateLine } from "@/app/actions";
+import { CategoryGrid } from "@/components/category-grid";
 import { Crumbs } from "@/components/crumbs";
 import { FitChip } from "@/components/fit";
 import { OrderSummary } from "@/components/summary";
@@ -10,6 +11,7 @@ import { cartLines, savedBike } from "@/lib/session";
 import { s } from "@/lib/strings";
 import { bikeContext } from "@/server/bike";
 import { MAX_QTY, priceCart } from "@/server/cart";
+import { CATEGORIES } from "@/server/catalog";
 
 export const metadata: Metadata = { title: s.cart.title };
 
@@ -23,6 +25,10 @@ export default async function Cart() {
         <h1 className="h1">{s.cart.title}</h1>
         <p className="mt-2 text-dim">{s.cart.empty}</p>
         <Link href="/categories" className="btn btn-primary mt-4">{s.cart.emptyAction}</Link>
+        <section className="pt-10">
+          <h2 className="h2 mb-3">{s.homePage.categories}</h2>
+          <CategoryGrid items={CATEGORIES.map((c) => ({ id: c.id, name: c.name, href: `/c/${c.id}` }))} />
+        </section>
       </div>
     );
   return (
@@ -62,7 +68,7 @@ export default async function Cart() {
                         </div>
                         <p className="shrink-0 py-3 text-right font-bold">{formatINR(total)}</p>
                       </div>
-                      {fitment.state === "NO" && <p className="mt-2 text-sm text-no">{s.cart.warnNo}</p>}
+                      {fitment.state === "NO" && <p className="fit fit-NO mt-2"><CircleX aria-hidden="true" className="size-3.5 shrink-0" />{s.cart.warnNo}</p>}
                       {fitment.state === "CHECK" && <p className="mt-2 text-sm text-check">{s.cart.warnCheck}</p>}
                       <div className="mt-2 flex items-center gap-1">
                         {step(qty - 1, s.buy.less, Minus, qty <= 1)}

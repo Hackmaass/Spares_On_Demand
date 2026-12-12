@@ -1,65 +1,77 @@
-import { CircleCheck, Hash, ListChecks } from "lucide-react";
 import Link from "next/link";
 import { CategoryGrid } from "@/components/category-grid";
+import { PartGrid } from "@/components/part-card";
 import { BikePicker } from "@/features/bike/picker";
 import { savedBike } from "@/lib/session";
 import { s } from "@/lib/strings";
-import { MODELS, pickerModels } from "@/server/bike";
-import { CATEGORIES } from "@/server/catalog";
-
-const FACT_ICONS = [CircleCheck, Hash, ListChecks];
+import { bikeContext, describeBike, MODELS, pickerModels } from "@/server/bike";
+import { CATEGORIES, serviceBasket } from "@/server/catalog";
 
 export default async function Home() {
   const saved = await savedBike();
+  const bike = describeBike(saved);
+  const kit = bike ? serviceBasket(bike.configId).slice(0, 4) : [];
   return (
-    <div className="shell pt-4 md:pt-6">
-      <section className="card grid gap-4 p-4 md:p-6 lg:grid-cols-[1fr_24rem] lg:items-center lg:gap-10">
-        <div>
-          <h1 className="h1">{s.homePage.title}</h1>
-          <p className="mt-2 text-dim">{s.picker.body}</p>
+    <>
+      <section className="hero">
+        <div className="shell grid gap-6 lg:grid-cols-[1fr_24rem] lg:items-center lg:gap-14">
+          <div>
+            <h1 className="display">{s.homePage.title}</h1>
+            <p className="mt-4 max-w-md text-lg">{bike ? s.picker.bodySaved : s.picker.body}</p>
+          </div>
+          <div className="hero-card p-4 md:p-5">
+            <BikePicker models={pickerModels()} idPrefix="home" initial={saved ?? undefined} />
+          </div>
         </div>
-        <BikePicker models={pickerModels()} idPrefix="home" initial={saved ?? undefined} />
       </section>
 
-      <section className="pt-8">
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 className="h2">{s.homePage.categories}</h2>
-          <Link href="/categories" className="link inline-flex min-h-12 items-center text-sm font-semibold">{s.homePage.viewAll}</Link>
-        </div>
-        <CategoryGrid items={CATEGORIES.map((c) => ({ id: c.id, name: c.name, href: `/c/${c.id}` }))} />
-      </section>
+      <div className="shell">
+        {bike && kit.length > 0 && (
+          <section className="pt-6 md:pt-2">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="h2">{s.homePage.forBike(bike.label)}</h2>
+              <Link href={`/bike/${bike.configId}/service-kit`} className="link inline-flex min-h-12 shrink-0 items-center text-sm font-semibold whitespace-nowrap">{s.homePage.viewAll}</Link>
+            </div>
+            <PartGrid parts={kit} bike={bikeContext(saved)} />
+          </section>
+        )}
+        <section className={bike && kit.length > 0 ? "pt-10" : "pt-6 md:pt-2"}>
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="h2">{s.homePage.categories}</h2>
+            <Link href="/categories" className="link inline-flex min-h-12 shrink-0 items-center text-sm font-semibold whitespace-nowrap">{s.homePage.viewAll}</Link>
+          </div>
+          <CategoryGrid items={CATEGORIES.map((c) => ({ id: c.id, name: c.name, href: `/c/${c.id}` }))} />
+        </section>
 
-      <section className="pt-8">
-        <h2 className="h2 mb-3">{s.homePage.models}</h2>
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 lg:gap-3">
-          {MODELS.map((m) => (
-            <li key={m.id}>
-              <Link href={`/bike/${m.configs[0].id}`} className="card flex min-h-20 flex-col justify-center p-3">
-                <span className="font-semibold">{m.name}</span>
-                <span className="text-sm text-dim">{s.homePage.variants(m.configs.length)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="pt-8">
-        <h2 className="h2 mb-3">{s.homePage.why}</h2>
-        <ul className="card row-list px-4 md:grid md:grid-cols-3 md:gap-6 md:py-2 md:[&>li]:border-0">
-          {s.homePage.facts.map(([title, body], i) => {
-            const Icon = FACT_ICONS[i];
-            return (
-              <li key={title} className="flex gap-3 py-4">
-                <Icon aria-hidden="true" className="size-6 shrink-0 text-accent" strokeWidth={1.5} />
-                <div>
-                  <h3 className="font-semibold">{title}</h3>
-                  <p className="text-sm text-dim">{body}</p>
-                </div>
+        <section className="pt-10">
+          <h2 className="h2 mb-3">{s.homePage.models}</h2>
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 lg:gap-3">
+            {MODELS.map((m) => (
+              <li key={m.id}>
+                <Link href={`/bike/${m.configs[0].id}`} className="card flex h-full min-h-24 flex-col justify-center p-3">
+                  <span className="font-bold [font-stretch:106%]">{m.name}</span>
+                  <span className="text-sm text-dim">{s.homePage.variants(m.configs.length)}</span>
+                </Link>
               </li>
-            );
-          })}
-        </ul>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      {/* how the shop works: a black band, the logo's wheel colour, so the page ends on weight */}
+      <section className="slant-top mt-8 -mb-12 bg-bar text-white">
+        <div className="shell pt-16 pb-10">
+          <h2 className="h2 mb-6">{s.homePage.why}</h2>
+          <ul className="grid gap-px bg-white/20 md:grid-cols-3">
+            {s.homePage.facts.map(([title, body]) => (
+              <li key={title} className="bg-bar py-5 md:px-6 md:first:pl-0 md:last:pr-0">
+                <h3 className="text-lg font-extrabold [font-stretch:108%]">{title}</h3>
+                <p className="mt-1 text-bar-dim">{body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
-    </div>
+    </>
   );
 }
