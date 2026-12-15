@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fillCart, FILTER_PART, newEmail, signIn } from "./helpers";
+import { fillCart, FILTER_PART, newEmail, sendRequest, signIn } from "./helpers";
 
 const fill = async (page: Page, over: Record<string, string> = {}) => {
   const v = { "Full name": "Test Rider", "Mobile number": "9876543210", Pincode: "411001", City: "Pune", "House number and street": "1 Test Street", State: "Maharashtra", ...over };
@@ -72,4 +72,39 @@ test("a sixth open request is refused with a plain message", async ({ page, cont
   await send(page).click();
   await expect(page.getByRole("alert").filter({ hasText: "5 open requests" })).toBeVisible();
   await expect(page).toHaveURL(/\/checkout$/);
+});
+
+test("My orders: list, detail, reorder, cancel, and another account sees nothing", async ({ page, context, browser }) => {
+  await signIn(page, newEmail("mine"));
+  const id = await sendRequest(page, context, 2);
+
+  await page.goto("/account/orders");
+  await expect(page.getByRole("heading", { name: "My orders" })).toBeVisible();
+  await page.getByRole("link", { name: /TEST-SOD-/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/account/orders/${id}$`));
+  await expect(page.getByText("2 × Filter comp, engine oil")).toBeVisible();
+  await expect(page.getByText("Waiting for our reply")).toBeVisible();
+
+  // someone else's account gets the ordinary 404
+  const other = await browser.newPage({ baseURL: "http://localhost:3123" });
+  await signIn(other, newEmail("other"));
+  await other.goto(`/account/orders/${id}`);
+  await expect(other.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await other.goto("/account/orders");
+  await expect(other.getByText(/TEST-SOD-/)).toHaveCount(0);
+  await other.close();
+
+  await page.getByRole("button", { name: "Reorder" }).click();
+  await expect(page).toHaveURL(/\/cart$/);
+  await expect(page.getByText("575139/F").first()).toBeVisible();
+
+  await page.goto(`/account/orders/${id}`);
+  await page.getByRole("button", { name: "Cancel request" }).click();
+  await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cancel request" })).toHaveCount(0);
+});
+
+test("My orders asks a signed-out visitor to sign in", async ({ page }) => {
+  await page.goto("/account/orders");
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
 });

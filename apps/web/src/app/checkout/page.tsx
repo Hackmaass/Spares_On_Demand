@@ -32,7 +32,7 @@ export default async function Checkout() {
             <section className="card p-4">
               <h2 className="h2">{s.checkout.signInTitle}</h2>
               <p className="mt-1 mb-3 text-dim">{s.checkout.signInBody}</p>
-              <form action={signInWithGoogle}><button className="btn btn-primary w-full sm:w-auto sm:min-w-64">{s.checkout.google}</button></form>
+              <form action={signInWithGoogle}><input type="hidden" name="next" value="/checkout" /><button className="btn btn-primary w-full sm:w-auto sm:min-w-64">{s.checkout.google}</button></form>
             </section>
           )}
         </div>

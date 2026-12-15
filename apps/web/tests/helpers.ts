@@ -16,3 +16,14 @@ export const newEmail = (who = "rider") => `${who}-${Date.now()}-${Math.random()
 /** Puts parts straight into the cart cookie. `lines` are [partNo, qty]. */
 export const fillCart = (context: BrowserContext, lines: [string, number][]) =>
   context.addCookies([{ name: "sod_cart", value: JSON.stringify(lines.map(([p, q]) => ({ p, s: "t1", q }))), url: "http://localhost:3123" }]);
+
+/** Signed in already: puts one part in the cart and sends the request. Returns the order page's id from the success URL. */
+export async function sendRequest(page: Page, context: BrowserContext, qty = 1): Promise<string> {
+  await fillCart(context, [[FILTER_PART, qty]]);
+  await page.goto("/checkout");
+  const v = { "Mobile number": "9876543210", Pincode: "411001", City: "Pune", "House number and street": "1 Test Street", State: "Maharashtra" };
+  for (const [label, value] of Object.entries(v)) if (!(await page.getByLabel(label).inputValue())) await page.getByLabel(label).fill(value);
+  await page.getByRole("button", { name: "Send order request" }).click();
+  await page.waitForURL(/\/checkout\/success\/[0-9a-f-]{36}$/);
+  return page.url().split("/").pop()!;
+}

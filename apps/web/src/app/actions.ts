@@ -11,7 +11,9 @@ import { bikeContext, configById, describeBike, parseSavedBike, serialiseBike } 
 import { addLine, setQty, type CartLine } from "@/server/cart";
 import { customerConfirmation, newOrderAlert, sendEmail } from "@/server/notify";
 import { checkOrderForm, linesFromCart, type OrderFieldErrors } from "@/server/orders";
-import { createOrder } from "@/server/orders/store";
+import { partByNumber } from "@/server/catalog";
+import { bestOffer } from "@/server/offers";
+import { createOrder, moveOrder, orderForCustomer } from "@/server/orders/store";
 
 const options = { httpOnly: true, sameSite: "lax", path: "/", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 30 } as const;
 
@@ -65,8 +67,32 @@ export async function setPincode(form: FormData) {
 
 export type CheckoutState = { errors: OrderFieldErrors; values: Record<string, string>; message?: "too-many-new" | "signin" };
 
-export async function signInWithGoogle() {
-  await signIn("google", { redirectTo: "/checkout" });
+/** `next` is where to land after Google; only a path on this site is accepted. */
+export async function signInWithGoogle(form: FormData) {
+  const next = String(form.get("next") ?? "/");
+  await signIn("google", { redirectTo: next.startsWith("/") && !next.startsWith("//") ? next : "/" });
+}
+
+/** Puts a past order's parts back in the cart (merging with what is there) and opens the cart. */
+export async function reorder(form: FormData) {
+  const user = await currentUser();
+  const order = user && (await orderForCustomer(String(form.get("order") ?? ""), user.email));
+  if (!order) return;
+  let cart = await cartLines();
+  for (const l of order.lines) {
+    const part = partByNumber(l.partNo);
+    const next = part && addLine(cart, l.partNo, bestOffer(part).sellerId, l.qty);
+    if (next) cart = next;
+  }
+  await writeCart(cart);
+  redirect("/cart");
+}
+
+export async function cancelOrder(form: FormData) {
+  const user = await currentUser();
+  const id = String(form.get("order") ?? "");
+  if (user) await moveOrder(id, "cancelled", "customer", user.email);
+  redirect(`/account/orders/${id}`);
 }
 
 export async function placeOrder(_previous: CheckoutState, form: FormData): Promise<CheckoutState> {
