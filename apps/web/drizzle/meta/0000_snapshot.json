@@ -1,5 +1,5 @@
 {
-  "id": "8662c214-c306-41a6-b482-676441285594",
+  "id": "79d53103-fe58-4eb5-bc70-4706f169d8bc",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -10,10 +10,9 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
+          "type": "serial",
           "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "notNull": true
         },
         "order_id": {
           "name": "order_id",

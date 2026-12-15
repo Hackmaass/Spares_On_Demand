@@ -1,4 +1,4 @@
-import { index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, integer, pgTable, serial, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 // phone_enc and address_enc are AES-GCM blobs (src/server/crypto); never store them in the clear.
 export const orders = pgTable(
@@ -25,7 +25,7 @@ export const orders = pgTable(
 export const orderLines = pgTable(
   "order_lines",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
+    id: serial("id").primaryKey(), // lines come back in the order they were saved
     orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
     partNo: text("part_no").notNull(),
     partName: text("part_name").notNull(),

@@ -1,5 +1,5 @@
 CREATE TABLE "order_lines" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" serial PRIMARY KEY NOT NULL,
 	"order_id" uuid NOT NULL,
 	"part_no" text NOT NULL,
 	"part_name" text NOT NULL,
