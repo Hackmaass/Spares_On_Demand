@@ -74,6 +74,8 @@ VINs are personal data: store them only in `garage_bike` (encrypted column), nev
 - **EMI:** shown above the provider's minimum, via Razorpay
 - Payment flow: create order (`payment_pending`) → Razorpay order → client checkout → webhook `payment.captured` (signature verified) → `placed`. The webhook is the source of truth, not the client callback. Reconciliation job every 15 min for stuck `payment_pending`
 
+> **Interim (2026-12-15):** there is no payment or price yet. Checkout is an order *request*: see [decision 005](../decisions/005-order-requests.md). Sections 5-7 below describe the target; what runs today is `src/server/orders` (statuses `new → quoted → confirmed → dispatched → done`, `cancelled`; the client moves an order freely until it is done or cancelled; a customer may only cancel a `new` request; max 5 open `new` requests per account).
+
 ## 6. Cart
 - Cart lives server-side for logged-in users, client-side for guests (merged on login)
 - Lines hold `partId + offerId + qty`. On open and before checkout: re-price, re-check stock, re-compute fitment; report each change on its line
@@ -121,6 +123,8 @@ stateDiagram-v2
 - Payouts via Razorpay Route / bank transfer; manual approval in the MVP
 
 ## 10. Notifications
+> **Interim:** one email to `ORDER_ALERT_EMAILS` per new request and one confirmation to the customer (Resend). The customer's success page also offers "Send on WhatsApp" (a `wa.me` link, no personal data in it).
+
 | Event | Customer | Seller |
 |---|---|---|
 | Order placed | WhatsApp + SMS + email | New order alert (WhatsApp + portal) |
@@ -132,6 +136,8 @@ stateDiagram-v2
 Templates are pre-approved (WhatsApp Business rules). Opt-in and opt-out are respected. No marketing messages in v1.
 
 ## 11. Auth and roles
+> **Interim:** customers and the client sign in with Google (Auth.js, signed cookies). The client is whoever is in `ADMIN_EMAILS`. Phone OTP below replaces this once DLT registration clears.
+
 - Customer: phone + OTP (MSG91), session cookie (httpOnly, SameSite=Lax), 30-day sliding
 - Seller users: phone OTP + seller membership; roles `owner`, `staff`
 - Staff: SSO (Google Workspace) + roles `catalog_editor`, `catalog_approver`, `ops`, `finance`, `admin`; least privilege; every admin action audited

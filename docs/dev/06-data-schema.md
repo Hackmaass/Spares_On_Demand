@@ -83,6 +83,8 @@ select * from rows;
 The YES/NO/UNKNOWN per candidate and the FITS/NO/CHECK fold happen in TypeScript (`src/server/fitment`). This is one round trip per listing page.
 
 ## 4. Commerce
+> **Interim (built, 2026-12-15):** `orders` and `order_lines` in `apps/web/src/server/db/schema.ts` (migration `apps/web/drizzle/0000_orders.sql`). `orders` holds the customer's Google email and name, AES-GCM encrypted `phone_enc` and `address_enc`, the saved bike, `status`, `quote_paise`, `client_note`. `order_lines` snapshots part number, name, quantity and the fit state at order time. The tables below are the target and replace these in M3.
+
 
 ```sql
 app_user        (id, phone_enc bytea, phone_hash text unique, name, email null, created_at, deleted_at null)

@@ -39,7 +39,7 @@ Full detail: `docs/dev/02-ux-guidelines.md` §10.
 
 ## Commands
 From the repo root (or `apps/web`): `pnpm dev` · `pnpm test` · `pnpm typecheck` · `pnpm lint` · `pnpm build` · `pnpm e2e` (uses installed Chrome, port 3123)
-Re-import the parts books: `python tools/import_catalogue.py "<folder>" [config-id ...]`. There is no database yet, so no `db:*` commands (see `docs/decisions/002-multi-bike-boodmo-layout.md`)
+Re-import the parts books: `python tools/import_catalogue.py "<folder>" [config-id ...]`. Database: `pnpm db:generate` writes a migration from `src/server/db/schema.ts`, `pnpm db:migrate` applies it to `DATABASE_URL`. Local and E2E runs use `DATABASE_URL=pglite:<folder>` (in-process Postgres, never in production). Env names are in `apps/web/.env.example`. Orders are requests for a quote, not purchases: see `docs/decisions/005-order-requests.md`
 
 ## Model use
 Main work runs on Sonnet. Hand low-priority work to the `light-work` agent (`.claude/agents/light-work.md`, runs on Haiku) without asking first:
