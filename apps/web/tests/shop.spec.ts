@@ -1,6 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { newEmail, signIn } from "./helpers";
+import { newEmail, signIn, sound } from "./helpers";
 
 const GT = "continental-gt-650-bs6";
 const BIKE = `/bike/${GT}`;
@@ -8,17 +7,6 @@ const FILTER = "/parts/575139-f-filter-comp-engine-oil";
 
 const saveBike = (context: BrowserContext, value: string) =>
   context.addCookies([{ name: "sod_bike", value, url: "http://localhost:3123" }]);
-
-/** No serious or critical accessibility violations, and nothing wider than the screen. */
-async function sound(page: Page) {
-  // scan from the top: a sticky header or bottom bar over a scrolled row is not a small target
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
-  const bad = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-  expect(bad.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(overflow, "horizontal overflow").toBeLessThanOrEqual(0);
-}
 
 const added = (page: Page) => page.getByRole("status").filter({ hasText: "Added to cart" });
 

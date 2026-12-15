@@ -4,7 +4,7 @@ import { cancelOrder, reorder } from "@/app/actions";
 import { Crumbs } from "@/components/crumbs";
 import { FitChip } from "@/components/fit";
 import { SignInCard } from "@/components/sign-in-card";
-import { formatINR } from "@/lib/money";
+import { formatQuote } from "@/lib/money";
 import { s } from "@/lib/strings";
 import { formatIST } from "@/lib/time";
 import { currentUser } from "@/lib/user";
@@ -26,7 +26,7 @@ export default async function MyOrder({ params }: { params: Promise<{ id: string
       <dl className="card row-list mt-3 px-4">
         <div className={row}><dt className="text-dim">{s.success.status}</dt><dd className="text-right font-semibold">{s.account.status[order.status]}</dd></div>
         <div className={row}><dt className="text-dim">{s.account.sent}</dt><dd className="text-right">{formatIST(order.createdAt)}</dd></div>
-        {order.quotePaise !== null && <div className={row}><dt className="text-dim">{s.account.quote}</dt><dd className="text-right text-lg font-bold">{formatINR(order.quotePaise)}</dd></div>}
+        {order.quotePaise !== null && <div className={row}><dt className="text-dim">{s.account.quote}</dt><dd className="text-right text-lg font-bold">{formatQuote(order.quotePaise)}</dd></div>}
         {order.clientNote && <div className={row}><dt className="text-dim">{s.account.quoteNote}</dt><dd className="text-right break-words">{order.clientNote}</dd></div>}
       </dl>
       <section className="card mt-4 p-4" aria-labelledby="parts">

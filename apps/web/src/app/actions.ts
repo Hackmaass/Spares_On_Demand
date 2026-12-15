@@ -6,14 +6,14 @@ import { after } from "next/server";
 import { signIn } from "@/auth";
 import { COOKIE, cartLines, savedBike } from "@/lib/session";
 import { siteOrigin } from "@/lib/site";
-import { currentUser } from "@/lib/user";
+import { currentUser, requireAdmin } from "@/lib/user";
 import { bikeContext, configById, describeBike, parseSavedBike, serialiseBike } from "@/server/bike";
 import { addLine, setQty, type CartLine } from "@/server/cart";
 import { customerConfirmation, newOrderAlert, sendEmail } from "@/server/notify";
-import { checkOrderForm, linesFromCart, type OrderFieldErrors } from "@/server/orders";
+import { checkOrderForm, linesFromCart, ORDER_STATUSES, type OrderFieldErrors } from "@/server/orders";
 import { partByNumber } from "@/server/catalog";
 import { bestOffer } from "@/server/offers";
-import { createOrder, moveOrder, orderForCustomer } from "@/server/orders/store";
+import { createOrder, moveOrder, orderForCustomer, saveQuote } from "@/server/orders/store";
 
 const options = { httpOnly: true, sameSite: "lax", path: "/", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 30 } as const;
 
@@ -124,4 +124,22 @@ export async function placeOrder(_previous: CheckoutState, form: FormData): Prom
   }
   (await cookies()).delete(COOKIE.cart);
   redirect(`/checkout/success/${result.id}`);
+}
+
+// Every admin action checks the admin login itself: a layout check does not protect a direct call to an action.
+export async function setOrderStatus(form: FormData) {
+  await requireAdmin();
+  const id = String(form.get("order") ?? "");
+  const to = ORDER_STATUSES.find((st) => st === form.get("to"));
+  if (to) await moveOrder(id, to, "client");
+  redirect(`/admin/orders/${id}`);
+}
+
+export type QuoteState = { status: "idle" | "saved" | "error" };
+
+export async function saveOrderQuote(_previous: QuoteState, form: FormData): Promise<QuoteState> {
+  await requireAdmin();
+  const raw = String(form.get("quote") ?? "").trim();
+  const saved = await saveQuote(String(form.get("order") ?? ""), raw === "" ? null : Number(raw), String(form.get("message") ?? ""));
+  return { status: saved ? "saved" : "error" };
 }

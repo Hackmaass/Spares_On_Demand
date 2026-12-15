@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fillCart, FILTER_PART, newEmail, sendRequest, signIn } from "./helpers";
+import { fillCart, FILTER_PART, GT, newEmail, sendRequest, signIn, sound } from "./helpers";
 
 const fill = async (page: Page, over: Record<string, string> = {}) => {
   const v = { "Full name": "Test Rider", "Mobile number": "9876543210", Pincode: "411001", City: "Pune", "House number and street": "1 Test Street", State: "Maharashtra", ...over };
@@ -11,6 +11,7 @@ test("signed out, checkout asks for Google and keeps the cart", async ({ page, c
   await fillCart(context, [[FILTER_PART, 2]]);
   await page.goto("/checkout");
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  await sound(page);
   await expect(page.getByLabel("Mobile number")).toHaveCount(0);
   await expect(page.getByText("575139/F")).toBeVisible();
   await page.goto("/cart");
@@ -33,6 +34,7 @@ test("send a request: errors first, then the order, then WhatsApp with no person
   await send(page).click();
   await expect(page.getByText("Enter a 10-digit mobile number")).toBeVisible();
   await expect(page.getByLabel("Mobile number")).toBeFocused();
+  await sound(page);
 
   await fill(page, { "Mobile number": "+91 98765 43210" });
   await page.getByLabel("Note").fill("Need it before Sunday");
@@ -41,6 +43,7 @@ test("send a request: errors first, then the order, then WhatsApp with no person
   expect(page.url()).not.toContain("9876543210");
   await expect(page.getByRole("heading", { name: "Request sent" })).toBeVisible();
   await expect(page.getByText(/TEST-SOD-[2-9A-HJKMNP-Z]{6}/)).toBeVisible();
+  await sound(page);
 
   const wa = page.getByRole("link", { name: "Send on WhatsApp" });
   const href = (await wa.getAttribute("href"))!;
@@ -84,6 +87,7 @@ test("My orders: list, detail, reorder, cancel, and another account sees nothing
   await expect(page).toHaveURL(new RegExp(`/account/orders/${id}$`));
   await expect(page.getByText("2 × Filter comp, engine oil")).toBeVisible();
   await expect(page.getByText("Waiting for our reply")).toBeVisible();
+  await sound(page);
 
   // someone else's account gets the ordinary 404
   const other = await browser.newPage({ baseURL: "http://localhost:3123" });
@@ -107,4 +111,83 @@ test("My orders: list, detail, reorder, cancel, and another account sees nothing
 test("My orders asks a signed-out visitor to sign in", async ({ page }) => {
   await page.goto("/account/orders");
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+});
+
+const CLIENT = "client@e2e.test";
+const BASE = { baseURL: "http://localhost:3123" };
+
+test("the client's inbox: contact buttons, fit warning, status and quote reach the customer", async ({ page, context, browser }) => {
+  // a customer whose saved bike is a GT 650 in Ice Queen asks for a tank that is listed for another paint
+  await signIn(page, newEmail("cust"));
+  await context.addCookies([{ name: "sod_bike", value: `${GT}.ice-queen`, url: "http://localhost:3123" }]);
+  const id = await sendRequest(page, context, [["148719", 1]]);
+
+  const admin = await (await browser.newContext(BASE)).newPage(); // axe needs a page from newContext
+  await signIn(admin, CLIENT);
+  await admin.goto("/admin/orders");
+  await expect(admin.getByRole("heading", { name: "Orders" })).toBeVisible();
+  await expect(admin.getByRole("link", { name: /TEST-SOD-/ }).first()).toBeVisible();
+  await sound(admin);
+  await admin.goto(`/admin/orders/${id}`);
+
+  await expect(admin.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:9876543210");
+  expect(await admin.getByRole("link", { name: "WhatsApp customer" }).getAttribute("href")).toMatch(/^https:\/\/wa\.me\/919876543210\?text=/);
+  await expect(admin.getByText("1 Test Street", { exact: false })).toBeVisible();
+  await expect(admin.getByText("Doesn't fit", { exact: false }).first()).toBeVisible();
+  await sound(admin);
+
+  await admin.getByRole("button", { name: "Quote sent" }).click();
+  await expect(admin.getByText("Quote sent", { exact: true }).first()).toBeVisible();
+  await admin.getByLabel("Quote in rupees").fill("1250.50");
+  await admin.getByLabel("Message to the customer").fill("In stock, ships Monday");
+  await admin.getByRole("button", { name: "Save quote" }).click();
+  await expect(admin.getByText("Saved")).toBeVisible();
+  await admin.getByLabel("Quote in rupees").fill("0");
+  await admin.getByRole("button", { name: "Save quote" }).click();
+  await expect(admin.locator("#main").getByRole("alert")).toContainText("amount");
+
+  await page.goto(`/account/orders/${id}`);
+  await expect(page.getByText("Quote sent", { exact: true })).toBeVisible();
+  await expect(page.getByText("₹1,250.50")).toBeVisible();
+  await expect(page.getByText("In stock, ships Monday")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cancel request" })).toHaveCount(0);
+
+  // a customer cannot open the inbox, and nor can a signed-out visitor
+  await page.goto("/admin/orders");
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await page.goto(`/admin/orders/${id}`);
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  const visitor = await browser.newPage(BASE);
+  await visitor.goto("/admin/orders");
+  await expect(visitor.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await visitor.close();
+  await admin.close();
+});
+
+test("the inbox filters by status and shows new orders first", async ({ page, context, browser }) => {
+  await signIn(page, newEmail("flt"));
+  const first = await sendRequest(page, context, 1);
+  const second = await sendRequest(page, context, 2);
+  const admin = await (await browser.newContext(BASE)).newPage(); // axe needs a page from newContext
+  await signIn(admin, CLIENT);
+  await admin.goto(`/admin/orders/${first}`);
+  await admin.getByRole("button", { name: "Done" }).click();
+  await admin.goto("/admin/orders");
+  await expect(admin.getByRole("heading", { name: "Orders" })).toBeVisible();
+  const hrefs = await admin.locator("main a[href^='/admin/orders/']").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+  expect(hrefs.indexOf(`/admin/orders/${second}`)).toBeLessThan(hrefs.indexOf(`/admin/orders/${first}`));
+  await admin.goto("/admin/orders?status=done");
+  await expect(admin.locator(`a[href="/admin/orders/${first}"]`)).toBeVisible();
+  await expect(admin.locator(`a[href="/admin/orders/${second}"]`)).toHaveCount(0);
+  await admin.close();
+});
+
+test("the inbox can be added to a phone's home screen", async ({ page }) => {
+  const res = await page.request.get("/admin/manifest.webmanifest");
+  expect(res.ok()).toBe(true);
+  const manifest = await res.json();
+  expect(manifest).toMatchObject({ start_url: "/admin/orders", scope: "/admin/", display: "standalone" });
+  const icon = await page.request.get(manifest.icons[0].src);
+  expect(icon.ok()).toBe(true);
+  expect(icon.headers()["content-type"]).toContain("image/png");
 });
