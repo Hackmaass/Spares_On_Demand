@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { s } from "@/lib/strings";
+import { requireAdmin } from "@/lib/user";
 import { formatIST } from "@/lib/time";
 import { ORDER_STATUSES } from "@/server/orders";
 import { listOrders } from "@/server/orders/store";
 
 export default async function AdminOrders({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  // not only the layout: Next skips a layout the client claims to have already loaded
+  await requireAdmin();
   const { status } = await searchParams;
   const filter = ORDER_STATUSES.find((st) => st === status);
   // waiting orders first, then newest (the list is already newest first and sort is stable)

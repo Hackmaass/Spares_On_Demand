@@ -191,3 +191,35 @@ test("the inbox can be added to a phone's home screen", async ({ page }) => {
   expect(icon.ok()).toBe(true);
   expect(icon.headers()["content-type"]).toContain("image/png");
 });
+
+// Next skips a layout the client says it already has, so a check that lives only in the layout can be bypassed
+// by a hand-made request. Each admin page must check for itself.
+test("the inbox cannot be read with a forged client-side navigation request", async ({ page, context, browser }) => {
+  await signIn(page, newEmail("forge"));
+  const id = await sendRequest(page, context, 1);
+  const visitor = await browser.newContext(BASE);
+  // the router state a browser sends when it already shows /admin: the server then renders only the page below it
+  const state = (...segments: (string | [string, string, string, null])[]) =>
+    encodeURIComponent(JSON.stringify(["", { children: segments.reduceRight<unknown>((child, seg) => [seg, { children: child }], ["__PAGE__", {}]) }]));
+  const ask = (path: string, tree: string) => visitor.request.get(path, { headers: { RSC: "1", "Next-Router-State-Tree": tree } });
+  // asking for the detail while "on" the list, and for the list while "on" a detail
+  const onList = state("admin", "orders");
+  const onDetail = state("admin", "orders", ["id", id, "d", null]);
+  const detail = await ask(`/admin/orders/${id}`, onList);
+  const list = await ask("/admin/orders", onDetail);
+  for (const res of [detail, list]) {
+    const body = await res.text();
+    expect(body).not.toContain("9876543210");
+    expect(body).not.toContain("1 Test Street");
+    expect(body).not.toMatch(/TEST-SOD-[2-9A-HJKMNP-Z]{6}/);
+  }
+  // the guard in the test itself: a signed-in client does get data from the same forged request, so the assertions above can fail
+  const client = await browser.newContext(BASE);
+  const cp = await client.newPage();
+  await signIn(cp, CLIENT);
+  const real = await client.request.get(`/admin/orders/${id}`, { headers: { RSC: "1", "Next-Router-State-Tree": onList } });
+  const realBody = await real.text();
+  expect(realBody).toContain("9876543210");
+  await visitor.close();
+  await client.close();
+});

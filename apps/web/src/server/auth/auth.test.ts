@@ -20,13 +20,16 @@ describe("isAdmin", () => {
 });
 
 describe("testLoginAllowed", () => {
-  it("needs E2E_LOGIN=1", () => {
-    expect(testLoginAllowed({})).toBe(false);
-    expect(testLoginAllowed({ E2E_LOGIN: "0" })).toBe(false);
-    expect(testLoginAllowed({ E2E_LOGIN: "1" })).toBe(true);
-    expect(testLoginAllowed({ E2E_LOGIN: "1", VERCEL_ENV: "preview" })).toBe(true);
+  const dev = { E2E_LOGIN: "1", NODE_ENV: "development" };
+  it("needs E2E_LOGIN=1 under next dev", () => {
+    expect(testLoginAllowed({ NODE_ENV: "development" })).toBe(false);
+    expect(testLoginAllowed({ ...dev, E2E_LOGIN: "0" })).toBe(false);
+    expect(testLoginAllowed(dev)).toBe(true);
   });
-  it("is never allowed in production, whatever else is set", () => {
-    expect(testLoginAllowed({ E2E_LOGIN: "1", VERCEL_ENV: "production" })).toBe(false);
+  it("is never allowed on a deployment, preview or live, or in a production build, whatever else is set", () => {
+    expect(testLoginAllowed({ ...dev, VERCEL_ENV: "production" })).toBe(false);
+    expect(testLoginAllowed({ ...dev, VERCEL_ENV: "preview" })).toBe(false);
+    expect(testLoginAllowed({ E2E_LOGIN: "1", NODE_ENV: "production" })).toBe(false);
+    expect(testLoginAllowed({ E2E_LOGIN: "1" })).toBe(false);
   });
 });

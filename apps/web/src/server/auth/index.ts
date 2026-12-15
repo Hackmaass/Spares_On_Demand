@@ -7,6 +7,9 @@ export function isAdmin(email: string | null | undefined, list: string | undefin
   return (list ?? "").split(",").some((e) => e.trim().toLowerCase() === wanted);
 }
 
-/** The email-only login used by E2E tests. It must never exist on the live site. */
+/**
+ * The email-only login used by E2E tests. It must never exist on a deployed site, preview or live: a preview shares the
+ * live database and keys, so a sign-in for any ADMIN_EMAILS address there would be a way into real orders. Only `next dev`.
+ */
 export const testLoginAllowed = (env: Record<string, string | undefined>) =>
-  env.E2E_LOGIN === "1" && env.VERCEL_ENV !== "production";
+  env.E2E_LOGIN === "1" && env.NODE_ENV === "development" && !env.VERCEL_ENV;

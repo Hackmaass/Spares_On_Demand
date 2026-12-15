@@ -34,7 +34,7 @@ describe("createOrder", () => {
     for (let i = 1; i <= 5; i++) expect((await place("limit@x.com", [line("B1", i)])).ok).toBe(true);
     expect(await place("limit@x.com", [line("B1", 6)])).toEqual({ ok: false, reason: "too-many-new" });
   });
-  it("turns a double tap into one order", async () => {
+  it("turns a double tap into one order (sequential here: PGlite has one connection, so the advisory lock is not exercised)", async () => {
     const [a, b] = await Promise.all([place("dbl@x.com", [line("C1", 3)]), place("dbl@x.com", [line("C1", 3)])]);
     expect(a).toMatchObject({ ok: true });
     expect(b).toMatchObject({ ok: true });

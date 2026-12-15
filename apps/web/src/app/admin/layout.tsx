@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  // second line of defence: every admin page and action checks for itself too
   await requireAdmin();
   return children;
 }

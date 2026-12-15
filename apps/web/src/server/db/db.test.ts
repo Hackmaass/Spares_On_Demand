@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { beforeAll, expect, test } from "vitest";
 
 process.env.DATABASE_URL = "pglite:";
@@ -32,4 +32,11 @@ test("deleting an order deletes its lines", async () => {
   await db.insert(orderLines).values({ orderId: o.id, partNo: "P1", partName: "Part", qty: 1, fit: "NOBIKE" });
   await db.delete(orders).where(eq(orders.id, o.id));
   expect(await db.select().from(orderLines).where(eq(orderLines.orderId, o.id))).toHaveLength(0);
+});
+
+test("row level security is on, so Supabase's public API cannot read the order tables", async () => {
+  const db = await getDb();
+  const rows = await db.execute(sql`select relname, relrowsecurity from pg_class where relname in ('orders', 'order_lines') order by relname`);
+  const list = (Array.isArray(rows) ? rows : (rows as unknown as { rows: unknown[] }).rows) as { relname: string; relrowsecurity: boolean }[];
+  expect(list).toEqual([{ relname: "order_lines", relrowsecurity: true }, { relname: "orders", relrowsecurity: true }]);
 });

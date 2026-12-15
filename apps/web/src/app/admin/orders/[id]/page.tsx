@@ -5,11 +5,14 @@ import { CopyButton } from "@/components/copy-button";
 import { FitChip } from "@/components/fit";
 import { QuoteForm } from "@/features/admin/quote-form";
 import { s } from "@/lib/strings";
+import { requireAdmin } from "@/lib/user";
 import { formatIST } from "@/lib/time";
 import { canMove, clientWhatsAppUrl, ORDER_STATUSES } from "@/server/orders";
 import { orderById } from "@/server/orders/store";
 
 export default async function AdminOrder({ params }: { params: Promise<{ id: string }> }) {
+  // not only the layout: Next skips a layout the client claims to have already loaded
+  await requireAdmin();
   const order = await orderById((await params).id);
   if (!order) notFound();
   const address = `${order.address.line1}, ${order.address.city}, ${order.address.state} ${order.address.pincode}`;
