@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { newEmail, signIn } from "./helpers";
 
 const GT = "continental-gt-650-bs6";
 const BIKE = `/bike/${GT}`;
@@ -67,8 +68,9 @@ test("pick a bike, search a part number, buy it", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Your cart" })).toBeVisible();
   await sound(page);
 
+  await signIn(page, newEmail());
   await page.getByRole("link", { name: "Send order request" }).click();
-  await page.getByRole("button", { name: "Place demo order" }).click();
+  await page.getByRole("button", { name: "Send order request" }).click();
   await expect(page.getByText("Enter a 10-digit mobile number")).toBeVisible();
   await sound(page);
 
@@ -78,9 +80,10 @@ test("pick a bike, search a part number, buy it", async ({ page }) => {
   await page.getByLabel("City").fill("Pune");
   await page.getByLabel("House number and street").fill("1 Test Street");
   await page.getByLabel("State").fill("Maharashtra");
-  await page.getByRole("button", { name: "Place demo order" }).click();
-  await expect(page).toHaveURL(/\/checkout\/success\/TEST-SOD-/);
-  await expect(page.getByRole("heading", { name: "Order placed" })).toBeVisible();
+  await page.getByRole("button", { name: "Send order request" }).click();
+  await expect(page).toHaveURL(/\/checkout\/success\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { name: "Request sent" })).toBeVisible();
+  await expect(page.getByText(/TEST-SOD-/)).toBeVisible();
   expect(page.url()).not.toContain("9876543210");
   await sound(page);
   expect(errors).toEqual([]);
@@ -160,9 +163,11 @@ test("on a phone, an open sheet holds the page and checkout jumps to the first e
   await expect(page.locator("html")).not.toHaveCSS("overflow", "hidden");
   await page.locator("main").getByRole("button", { name: /^Add to cart/ }).first().click();
   await expect(added(page)).toBeVisible();
+  await signIn(page, newEmail());
   await page.goto("/checkout");
-  await page.getByRole("button", { name: /Place/ }).click();
-  await expect(page.getByLabel("Full name")).toBeFocused();
+  await page.getByRole("button", { name: "Send order request" }).click();
+  // the name is pre-filled from the account, so the first wrong field is the phone
+  await expect(page.getByLabel("Mobile number")).toBeFocused();
 });
 
 test("a link to a key shows that part on arrival", async ({ page }) => {

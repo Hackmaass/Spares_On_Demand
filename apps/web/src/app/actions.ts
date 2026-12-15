@@ -1,12 +1,17 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { configById, parseSavedBike, serialiseBike } from "@/server/bike";
-import { addLine, priceCart, setQty, type CartLine } from "@/server/cart";
-import { checkAddress, demoOrder, type FieldErrors } from "@/server/checkout";
-import { COOKIE, cartLines } from "@/lib/session";
+import { after } from "next/server";
+import { signIn } from "@/auth";
+import { COOKIE, cartLines, savedBike } from "@/lib/session";
+import { siteOrigin } from "@/lib/site";
+import { currentUser } from "@/lib/user";
+import { bikeContext, configById, describeBike, parseSavedBike, serialiseBike } from "@/server/bike";
+import { addLine, setQty, type CartLine } from "@/server/cart";
+import { customerConfirmation, newOrderAlert, sendEmail } from "@/server/notify";
+import { checkOrderForm, linesFromCart, type OrderFieldErrors } from "@/server/orders";
+import { createOrder } from "@/server/orders/store";
 
 const options = { httpOnly: true, sameSite: "lax", path: "/", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 30 } as const;
 
@@ -58,17 +63,39 @@ export async function setPincode(form: FormData) {
   else jar.delete(COOKIE.pin);
 }
 
-export type CheckoutState = { errors: FieldErrors; values: Record<string, string> };
+export type CheckoutState = { errors: OrderFieldErrors; values: Record<string, string>; message?: "too-many-new" | "signin" };
+
+export async function signInWithGoogle() {
+  await signIn("google", { redirectTo: "/checkout" });
+}
 
 export async function placeOrder(_previous: CheckoutState, form: FormData): Promise<CheckoutState> {
   const values = Object.fromEntries([...form.entries()].filter(([k]) => !k.startsWith("$")).map(([k, v]) => [k, String(v)]));
-  const checked = checkAddress(values);
+  const user = await currentUser();
+  if (!user) return { errors: {}, values, message: "signin" };
+  const checked = checkOrderForm(values);
   if (!checked.ok) return { errors: checked.errors, values };
-  const cart = priceCart(await cartLines(), null);
-  if (!cart.count) redirect("/cart");
-  const order = demoOrder(cart, checked.payment, randomUUID());
-  const jar = await cookies();
-  jar.set(COOKIE.order, JSON.stringify(order), options);
-  jar.delete(COOKIE.cart);
-  redirect(`/checkout/success/${order.id}`);
+
+  const saved = await savedBike();
+  const lines = linesFromCart(await cartLines(), bikeContext(saved));
+  if (!lines.length) redirect("/cart");
+  const result = await createOrder({ email: user.email, form: checked.data, bike: saved, lines });
+  if (!result.ok) {
+    if (result.reason === "empty") redirect("/cart");
+    return { errors: {}, values, message: result.reason };
+  }
+
+  // after the response, so the customer is not kept waiting for email; a failed email never fails the order
+  if (result.created) {
+    const origin = await siteOrigin();
+    const garage = describeBike(saved);
+    const bikeText = garage ? [garage.label, garage.paint].filter(Boolean).join(" · ") : null;
+    after(async () => {
+      const alert = newOrderAlert({ number: result.number, bike: bikeText, lines, link: `${origin}/admin/orders/${result.id}` });
+      await sendEmail({ to: (process.env.ORDER_ALERT_EMAILS ?? "").split(",").map((e) => e.trim()).filter(Boolean), ...alert });
+      await sendEmail({ to: [user.email], ...customerConfirmation({ number: result.number, link: `${origin}/account/orders/${result.id}` }) });
+    });
+  }
+  (await cookies()).delete(COOKIE.cart);
+  redirect(`/checkout/success/${result.id}`);
 }

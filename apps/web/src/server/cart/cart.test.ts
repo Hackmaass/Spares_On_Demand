@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { partByNumber } from "../catalog";
-import { checkAddress, demoOrder, parseOrder } from "../checkout";
 import { DELIVERY_FEE, FREE_DELIVERY_ABOVE, offersFor, rankOffers } from "../offers";
 import { addLine, MAX_QTY, parseCart, priceCart, qtyByPart, setQty } from ".";
 
@@ -51,20 +50,5 @@ describe("cart", () => {
     const big = priceCart([{ p: tank.partNo, s: offersFor(tank)[0].sellerId, q: 1 }], { candidates: [GT], colourId: "ice-queen" });
     expect(big.delivery).toBe(0);
     expect(big.shipments[0].lines[0].fitment.state).toBe("NO");
-  });
-});
-
-describe("demo checkout", () => {
-  const good = { name: "Test Rider", phone: "9876543210", line1: "1 Test Street", city: "Pune", state: "Maharashtra", pincode: "411001", payment: "upi" };
-  it("validates the address and names each bad field", () => {
-    expect(checkAddress(good).ok).toBe(true);
-    const bad = checkAddress({ ...good, phone: "123", pincode: "0000" });
-    expect(!bad.ok && Object.keys(bad.errors).sort()).toEqual(["phone", "pincode"]);
-  });
-  it("keeps no personal data in the order and rejects tampering", () => {
-    const order = demoOrder(priceCart([{ p: filter.partNo, s: seller, q: 2 }], null), "upi", "ab-cd1234ef");
-    expect(parseOrder(JSON.stringify(order))).toEqual(order);
-    expect(JSON.stringify(order)).not.toMatch(/phone|pincode|name/i);
-    expect(parseOrder('{"id":"<script>"}')).toBeNull();
   });
 });
