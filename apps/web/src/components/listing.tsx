@@ -1,5 +1,6 @@
 import { ArrowUpDown, Motorbike, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
+import { SHOW_PRICES } from "@/lib/flags";
 import { s } from "@/lib/strings";
 import { CATEGORIES, type CategoryId, type Part } from "@/server/catalog";
 import { listParts, SORTS } from "@/server/catalog/list";
@@ -15,7 +16,8 @@ export function Listing({ parts, bike, query, path, categoryFilter = false, cate
   const showAll = query.all === "1";
   const category = categoryFilter ? CATEGORIES.find((c) => c.id === query.cat) : undefined;
   const within = category ? parts.filter((p) => p.categoryIds.includes(category.id)) : parts;
-  const r = listParts(within, bike, { showAll, sort: query.sort, page: query.page });
+  // the only sorts besides relevance are by price
+  const r = listParts(within, bike, { showAll, sort: SHOW_PRICES ? query.sort : undefined, page: query.page });
   const href = (change: Partial<ListQuery>) => {
     const next = new URLSearchParams(
       Object.entries({ q: query.q, all: query.all, sort: query.sort, cat: query.cat, ...change }).filter((e): e is [string, string] => !!e[1]),
@@ -59,9 +61,13 @@ export function Listing({ parts, bike, query, path, categoryFilter = false, cate
   return (
     <div className="lg:grid lg:grid-cols-[15rem_1fr] lg:items-start lg:gap-6">
       <aside className="card hidden p-2 lg:block">
-        <p className="px-3 py-2 font-semibold">{s.list.sort}</p>
-        {sorts}
-        {hasFilters && <p className="mt-2 border-t border-line px-3 py-2 font-semibold">{s.list.filters}</p>}
+        {SHOW_PRICES && (
+          <>
+            <p className="px-3 py-2 font-semibold">{s.list.sort}</p>
+            {sorts}
+          </>
+        )}
+        {hasFilters && <p className={`px-3 py-2 font-semibold ${SHOW_PRICES ? "mt-2 border-t border-line" : ""}`}>{s.list.filters}</p>}
         {filters}
       </aside>
 
@@ -88,20 +94,26 @@ export function Listing({ parts, bike, query, path, categoryFilter = false, cate
       </div>
 
       {/* Boodmo's bottom bar on phones */}
-      <div className="buybar flex gap-0 !p-0 lg:hidden">
-        <button type="button" popoverTarget="sort-sheet" className="flex min-h-14 flex-1 cursor-pointer items-center justify-center gap-2 text-sm font-semibold uppercase">
-          <ArrowUpDown aria-hidden="true" className="size-4" />{s.list.sort}
-        </button>
-        {hasFilters && (
-          <button type="button" popoverTarget="filter-sheet" className="flex min-h-14 flex-1 cursor-pointer items-center justify-center gap-2 border-l border-line text-sm font-semibold uppercase">
-            <SlidersHorizontal aria-hidden="true" className="size-4" />{s.list.filters}
-          </button>
-        )}
-      </div>
-      <div key={`sort-${href({})}`} id="sort-sheet" popover="auto" className="sheet">
-        <p className="px-3 pb-2 font-semibold">{s.list.sort}</p>
-        {sorts}
-      </div>
+      {(SHOW_PRICES || hasFilters) && (
+        <div className="buybar flex gap-0 !p-0 lg:hidden">
+          {SHOW_PRICES && (
+            <button type="button" popoverTarget="sort-sheet" className="flex min-h-14 flex-1 cursor-pointer items-center justify-center gap-2 text-sm font-semibold uppercase">
+              <ArrowUpDown aria-hidden="true" className="size-4" />{s.list.sort}
+            </button>
+          )}
+          {hasFilters && (
+            <button type="button" popoverTarget="filter-sheet" className={`flex min-h-14 flex-1 cursor-pointer items-center justify-center gap-2 text-sm font-semibold uppercase ${SHOW_PRICES ? "border-l border-line" : ""}`}>
+              <SlidersHorizontal aria-hidden="true" className="size-4" />{s.list.filters}
+            </button>
+          )}
+        </div>
+      )}
+      {SHOW_PRICES && (
+        <div key={`sort-${href({})}`} id="sort-sheet" popover="auto" className="sheet">
+          <p className="px-3 pb-2 font-semibold">{s.list.sort}</p>
+          {sorts}
+        </div>
+      )}
       {hasFilters && (
         <div key={`filter-${href({})}`} id="filter-sheet" popover="auto" className="sheet">
           <p className="px-3 pb-2 font-semibold">{s.list.filters}</p>

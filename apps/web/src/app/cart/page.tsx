@@ -6,6 +6,7 @@ import { CategoryGrid } from "@/components/category-grid";
 import { Crumbs } from "@/components/crumbs";
 import { FitChip } from "@/components/fit";
 import { OrderSummary } from "@/components/summary";
+import { SHOW_PRICES } from "@/lib/flags";
 import { formatINR } from "@/lib/money";
 import { cartLines, savedBike } from "@/lib/session";
 import { s } from "@/lib/strings";
@@ -18,6 +19,8 @@ export const metadata: Metadata = { title: s.cart.title };
 export default async function Cart() {
   const bike = bikeContext(await savedBike());
   const cart = priceCart(await cartLines(), bike);
+  // without prices there is nothing to split by seller: one list
+  const groups = SHOW_PRICES ? cart.shipments : [{ sellerId: "all", sellerName: "", lines: cart.shipments.flatMap((sh) => sh.lines) }];
   if (!cart.count)
     return (
       <div className="shell">
@@ -38,9 +41,9 @@ export default async function Cart() {
       {!bike && <p className="mb-3"><button type="button" popoverTarget="bike-sheet" className="link min-h-12 cursor-pointer">{s.cart.noBike}</button></p>}
       <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
         <div className="min-w-0 space-y-4">
-          {cart.shipments.map((shipment) => (
+          {groups.map((shipment) => (
             <section key={shipment.sellerId} className="card">
-              <h2 className="border-b border-line px-4 py-3 text-sm font-semibold">{s.cart.shipment(shipment.sellerName)}</h2>
+              {SHOW_PRICES && <h2 className="border-b border-line px-4 py-3 text-sm font-semibold">{s.cart.shipment(shipment.sellerName)}</h2>}
               <ul className="row-list">
                 {shipment.lines.map(({ part, offer, qty, total, fitment }) => {
                   const ids = (
@@ -66,7 +69,7 @@ export default async function Cart() {
                             {bike && <FitChip state={fitment.state} splitAttr={fitment.splitAttr} />}
                           </p>
                         </div>
-                        <p className="shrink-0 py-3 text-right font-bold">{formatINR(total)}</p>
+                        {SHOW_PRICES && <p className="shrink-0 py-3 text-right font-bold">{formatINR(total)}</p>}
                       </div>
                       {fitment.state === "NO" && <p className="fit fit-NO mt-2"><CircleX aria-hidden="true" className="size-3.5 shrink-0" />{s.cart.warnNo}</p>}
                       {fitment.state === "CHECK" && <p className="mt-2 text-sm text-check">{s.cart.warnCheck}</p>}
@@ -90,10 +93,12 @@ export default async function Cart() {
         <div className="h-fit lg:sticky lg:top-20">
           <OrderSummary cart={cart} />
           <div className="buybar mt-3 flex items-center justify-between gap-3">
-            <p className="leading-tight lg:hidden">
-              <span className="block text-sm text-dim">{s.cart.total}</span>
-              <span className="text-lg font-bold">{formatINR(cart.total)}</span>
-            </p>
+            {SHOW_PRICES && (
+              <p className="leading-tight lg:hidden">
+                <span className="block text-sm text-dim">{s.cart.total}</span>
+                <span className="text-lg font-bold">{formatINR(cart.total)}</span>
+              </p>
+            )}
             <Link href="/checkout" className="btn btn-primary min-w-40 lg:w-full">{s.cart.checkout}</Link>
           </div>
         </div>

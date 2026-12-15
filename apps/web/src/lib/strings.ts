@@ -34,6 +34,12 @@ export const s = {
     bar: "Demo: prices, sellers and delivery are made up.",
     price: "Demo price",
   },
+  // shown instead of the demo texts while NEXT_PUBLIC_PRICES is off (lib/flags.ts)
+  request: {
+    bar: "No fixed prices yet. Send an order request and we reply with the price and when it can ship.",
+    summary: "Send your order request. We reply with the price and when it can ship.",
+    footer: "Prices are given when we reply to your order request.",
+  },
   picker: {
     title: "Select your bike",
     body: "Pick the model and variant to see which parts fit.",
@@ -82,7 +88,7 @@ export const s = {
   },
   buy: {
     add: "Add to cart",
-    buyNow: "Buy now",
+    buyNow: "Request now",
     adding: "Adding…",
     added: "Added to cart",
     full: "Cart is full. Check out these items first.",
@@ -108,6 +114,8 @@ export const s = {
     deliveryTo: (pin: string, days: number) => `To ${pin}: leaves the seller within ${n(days, "day")} (demo).`,
     deliveryTerms: (fee: string, free: string) => `Delivery ${fee} per seller, free above ${free} (demo terms)`,
     gst: "Prices include GST",
+    quoteTitle: "Request this part",
+    quoteNote: "No price yet. Add it to your cart and send an order request. We reply with the price and when it can ship.",
   },
   part: {
     number: "Part number",
@@ -217,13 +225,14 @@ export const s = {
     shipment: (seller: string) => `Shipment from ${seller}`,
     remove: "Remove",
     summary: "Price details",
+    requestSummary: "Your request",
     items: "Items",
     delivery: "Delivery",
     free: "Free",
     total: "Total",
     saved: (v: string) => `You save ${v} on MRP`,
-    checkout: "Checkout",
-    warnNo: "This does not fit your saved bike. You can still buy it.",
+    checkout: "Send order request",
+    warnNo: "This does not fit your saved bike. You can still request it.",
     warnCheck: "Check this against your bike before ordering.",
     noBike: "Select your bike to check these parts fit.",
   },

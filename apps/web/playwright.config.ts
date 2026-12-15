@@ -11,5 +11,23 @@ export default defineConfig({
     { name: "phone", use: { ...devices["Pixel 7"], channel: "chrome", viewport: { width: 360, height: 740 } } },
     { name: "desktop", use: { viewport: { width: 1366, height: 800 }, channel: "chrome" } },
   ],
-  webServer: { command: "pnpm dev --port 3123", url: "http://localhost:3123", reuseExistingServer: true, timeout: 120_000 },
+  webServer: {
+    command: "pnpm dev --port 3123",
+    url: "http://localhost:3123",
+    reuseExistingServer: true,
+    timeout: 120_000,
+    // an in-memory database and the test-only login; none of this exists on the live site (see src/server/auth)
+    env: {
+      DATABASE_URL: "pglite:",
+      AUTH_SECRET: "e2e-only-secret",
+      AUTH_TRUST_HOST: "true",
+      AUTH_GOOGLE_ID: "e2e",
+      AUTH_GOOGLE_SECRET: "e2e",
+      E2E_LOGIN: "1",
+      DATA_KEY: "ZTJlLW9ubHkta2V5LTMyLWJ5dGVzLWxvbmctISEhISE=",
+      ADMIN_EMAILS: "client@e2e.test",
+      ORDER_WHATSAPP: "919999900000",
+      NEXT_PUBLIC_PRICES: "",
+    },
+  },
 });

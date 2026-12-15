@@ -21,6 +21,25 @@ async function sound(page: Page) {
 
 const added = (page: Page) => page.getByRole("status").filter({ hasText: "Added to cart" });
 
+test("no price, demo seller or delivery fee shows while we have no real prices", async ({ page, context }) => {
+  await saveBike(context, GT);
+  const body = page.locator("body");
+  const priced = /₹|Demo price|TEST-Seller|MRP|% off|Delivery ₹/;
+  for (const path of [FILTER, "/c/brakes", "/search?q=oil+filter", `${BIKE}/service-kit`, `${BIKE}/diagrams/clutch?h=14`]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(body, path).not.toContainText(priced);
+    await expect(page.getByRole("link", { name: /Price: / })).toHaveCount(0);
+  }
+  await page.goto(FILTER);
+  await page.getByRole("button", { name: /^Add to cart/ }).first().click();
+  await expect(added(page)).toBeVisible();
+  await page.goto("/cart");
+  await expect(body).not.toContainText(priced);
+  await expect(page.getByRole("link", { name: "Send order request" }).first()).toBeVisible();
+  await expect(page.getByText("We reply with the price").first()).toBeVisible();
+});
+
 test("pick a bike, search a part number, buy it", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -48,7 +67,7 @@ test("pick a bike, search a part number, buy it", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Your cart" })).toBeVisible();
   await sound(page);
 
-  await page.getByRole("link", { name: "Checkout" }).click();
+  await page.getByRole("link", { name: "Send order request" }).click();
   await page.getByRole("button", { name: "Place demo order" }).click();
   await expect(page.getByText("Enter a 10-digit mobile number")).toBeVisible();
   await sound(page);
@@ -74,7 +93,7 @@ test("a part for another paint warns, offers the right one and asks before addin
   await expect(page.locator("#versions")).toContainText("Ice queen", { ignoreCase: true });
   await sound(page);
 
-  const add = page.getByRole("button", { name: /^Add to cart: .*TEST-/ }).first();
+  const add = page.getByRole("button", { name: /^Add to cart: / }).first();
   await add.click();
   await expect(added(page)).toHaveCount(0);
   await page.getByLabel("I am buying this for a different bike").first().check();
@@ -135,7 +154,7 @@ test("on a phone, an open sheet holds the page and checkout jumps to the first e
   test.skip(!isMobile, "phone only");
   await saveBike(context, GT);
   await page.goto("/c/brakes");
-  await page.getByRole("button", { name: "Sort" }).click();
+  await page.getByRole("button", { name: "Filters" }).click();
   await expect(page.locator("html")).toHaveCSS("overflow", "hidden");
   await page.keyboard.press("Escape");
   await expect(page.locator("html")).not.toHaveCSS("overflow", "hidden");
@@ -157,30 +176,27 @@ test("the main action of each phone screen is on the first screen", async ({ pag
   if (!isMobile) return;
   await saveBike(context, GT);
   await page.goto("/c/brakes");
-  await page.getByRole("button", { name: "Sort" }).click();
-  await page.getByRole("link", { name: "Price: low to high" }).filter({ visible: true }).click();
-  await expect(page).toHaveURL(/sort=low/);
   await page.goto(FILTER);
   const add = page.locator(".buybar").getByRole("button", { name: /^Add to cart/ });
   await expect(add).toBeInViewport({ ratio: 1 });
   await page.getByRole("button", { name: "One more" }).click();
   await add.click();
   await expect(page.getByRole("link", { name: "Cart, 2 items" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Buy now/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Request now/ })).toBeVisible();
   // an uncertain fit gets no add button in the bar, only the way to the sentence to tick
   await page.goto("/search?q=148720");
   await expect(page.locator(".buybar").getByRole("button")).toHaveCount(0);
   await page.locator(".buybar").getByRole("link", { name: "Check before adding" }).click();
   await expect(page.getByLabel("I have checked this is the version on my bike").first()).toBeInViewport();
   await page.goto("/cart");
-  await expect(page.getByRole("link", { name: "Checkout" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("link", { name: "Send order request" })).toBeInViewport({ ratio: 1 });
 });
 
-test("on desktop the price and buy actions are on the first screen", async ({ page, isMobile }) => {
+test("on desktop the request actions are on the first screen", async ({ page, isMobile }) => {
   test.skip(isMobile, "desktop layout only");
   await page.goto(FILTER);
   await expect(page.getByRole("button", { name: /^Add to cart/ }).first()).toBeInViewport({ ratio: 1 });
-  await expect(page.getByRole("button", { name: /^Buy now/ }).first()).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: /^Request now/ }).first()).toBeInViewport({ ratio: 1 });
   await sound(page);
 });
 

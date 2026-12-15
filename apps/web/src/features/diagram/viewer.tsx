@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AddToCart } from "@/components/add-to-cart";
 import { FitChip } from "@/components/fit";
+import { SHOW_PRICES } from "@/lib/flags";
 import { formatINR } from "@/lib/money";
 import { s } from "@/lib/strings";
 import type { Callout } from "@/server/catalog";
@@ -140,7 +141,7 @@ export function Viewer({ title, rows, drawings, containing, inCart, initial }: {
               <p className="min-w-0 flex-1 leading-tight">
                 <span className="line-clamp-1 font-semibold break-words">{chosen.name}</span>
                 <span className="partno mr-2 text-sm text-dim">{chosen.partNo}</span>
-                <span className="font-semibold">{formatINR(chosen.price)}</span>
+                {SHOW_PRICES && <span className="font-semibold">{formatINR(chosen.price)}</span>}
               </p>
               <InCart count={chosen.partNo ? inCart[chosen.partNo] : 0} />
               <Action key={chosen.id} row={chosen} />
@@ -173,10 +174,12 @@ export function Viewer({ title, rows, drawings, containing, inCart, initial }: {
             </div>
             {r.price !== null && (
               <div className="ml-auto flex items-center gap-3">
-                <span className="text-right">
-                  <span className="block font-bold">{formatINR(r.price)}</span>
-                  <span className="text-xs text-dim">{s.demo.price}</span>
-                </span>
+                {SHOW_PRICES && (
+                  <span className="text-right">
+                    <span className="block font-bold">{formatINR(r.price)}</span>
+                    <span className="text-xs text-dim">{s.demo.price}</span>
+                  </span>
+                )}
                 <Action row={r} />
               </div>
             )}
