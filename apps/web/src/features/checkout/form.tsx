@@ -43,7 +43,7 @@ export function CheckoutForm() {
   return (
     <form ref={form} action={action} noValidate className="space-y-4">
       <p role="alert" className="font-semibold text-accent-strong">
-        {failed ? s.checkout.fix : state.message === "no-whatsapp" ? s.checkout.noWhatsapp : ""}
+        {failed ? s.checkout.fix : ""}
       </p>
       <fieldset className="card grid grid-cols-2 gap-3 p-4">
         <legend className="sr-only">{s.checkout.contact}</legend>

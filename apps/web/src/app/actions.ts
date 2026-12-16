@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { signIn } from "@/auth";
 import { COOKIE, cartLines, deviceId, savedBike } from "@/lib/session";
+import { s } from "@/lib/strings";
 import { requireAdmin } from "@/lib/user";
 import { bikeContext, configById, describeBike, parseSavedBike, serialiseBike } from "@/server/bike";
 import { addLine, setQty, type CartLine } from "@/server/cart";
@@ -62,7 +63,7 @@ export async function setPincode(form: FormData) {
   else jar.delete(COOKIE.pin);
 }
 
-export type CheckoutState = { errors: OrderFieldErrors; values: Record<string, string>; message?: "no-whatsapp" };
+export type CheckoutState = { errors: OrderFieldErrors; values: Record<string, string> };
 
 /** Owner sign-in only (see /staff). `next` is where to land after Google; only a path on this site is accepted. */
 export async function signInWithGoogle(form: FormData) {
@@ -97,8 +98,7 @@ export async function placeOrder(_previous: CheckoutState, form: FormData): Prom
   const values = Object.fromEntries([...form.entries()].filter(([k]) => !k.startsWith("$")).map(([k, v]) => [k, String(v)]));
   const checked = checkOrderForm(values, whatsAppFormSchema);
   if (!checked.ok) return { errors: checked.errors, values };
-  const shop = process.env.ORDER_WHATSAPP;
-  if (!shop) return { errors: {}, values, message: "no-whatsapp" };
+  const shop = process.env.ORDER_WHATSAPP || s.footer.whatsapp;
 
   const saved = await savedBike();
   const lines = linesFromCart(await cartLines(), bikeContext(saved));

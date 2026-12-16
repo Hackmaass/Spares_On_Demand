@@ -15,5 +15,5 @@ The message has bold sections: order number, customer, delivery address, note, b
 ## What is switched off, not deleted
 `createOrder` and the order store, My orders (`/account/orders`), the owner's inbox (`/admin`, `/staff`), reorder and cancel, the order alert email, and `/checkout/success`. Nothing links to them (the My orders menu item is gone) and nothing creates orders, so they stay empty. Their E2E tests are `test.skip` with a pointer here. Switch them back on when there is a database (`DATABASE_URL`, `DATA_KEY`, `pnpm db:migrate`) by pointing `placeOrder` back at `createOrder`.
 
-## Needs from the owner
-`ORDER_WHATSAPP` (digits with country code, e.g. 919876543210) set in Vercel. Without it the button shows "Ordering on WhatsApp is not set up yet".
+## Which number
+The footer number, +91 80078 15854 (`footer.whatsapp` in `src/lib/strings.ts`), chosen by the owner on 2026-12-17. `ORDER_WHATSAPP` overrides it (digits with country code), for example to test with another number. The owner must still confirm it is registered on WhatsApp.

@@ -255,7 +255,6 @@ export const s = {
     privacy: "This opens WhatsApp with your order, name and address ready to send to us. We do not save them on this site.",
     bike: "For your bike",
     myOrders: "My orders",
-    noWhatsapp: "Ordering on WhatsApp is not set up yet. Please try again later.",
     next: "You send this order to us on WhatsApp. We reply there with the price and when it can ship. You pay then, not now.",
   },
   success: {
@@ -310,6 +309,7 @@ export const s = {
     web: "www.sparesondemand.com",
     phone: "+91 80078 15854", // from the logo plate; owner to confirm before launch
     phoneHref: "tel:+918007815854",
+    whatsapp: "918007815854", // the same number, digits only, where orders are sent; ORDER_WHATSAPP overrides it
     independent: "Spares on Demand is an independent parts shop. “Royal Enfield” and model names are used only to say what a part fits. We are not affiliated with or endorsed by Royal Enfield.",
     demo: "Demo build. Prices, sellers, delivery fees and dispatch times are placeholders.",
   },
