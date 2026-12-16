@@ -10,7 +10,8 @@ export const metadata: Metadata = { title: s.account.title };
 
 export default async function MyOrders() {
   const device = await deviceId();
-  const orders = device ? await ordersFor(device) : [];
+  // a database that is down or not set up shows the empty list instead of an error page
+  const orders = device ? await ordersFor(device).catch((e) => (console.error("orders unavailable:", e instanceof Error ? e.message : e), [])) : [];
   return (
     <div className="shell max-w-3xl">
       <Crumbs items={[{ label: s.account.title }]} />

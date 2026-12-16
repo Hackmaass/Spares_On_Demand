@@ -15,7 +15,8 @@ export default async function Checkout() {
   const lines = linesFromCart(await cartLines(), bikeContext(await savedBike()));
   if (!lines.length) redirect("/cart");
   const device = await deviceId();
-  const before = device ? await lastAddress(device) : null;
+  // a database that is down or not set up must not break the form: start empty (sending an order still needs it)
+  const before = device ? await lastAddress(device).catch((e) => (console.error("last address unavailable:", e instanceof Error ? e.message : e), null)) : null;
   const start: Record<string, string> = before ? { name: before.name, phone: before.phone, pincode: before.pincode, city: before.city, line1: before.line1, state: before.state } : {};
   const bike = describeBike(await savedBike());
   return (
