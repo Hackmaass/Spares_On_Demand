@@ -1,17 +1,18 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fillCart, FILTER_PART, GT, sendRequest, signIn, sound } from "./helpers";
 
+// Saved orders (My orders, the client's inbox) are switched off while there is no database: docs/decisions/006. Those tests are skipped, not deleted.
 const fill = async (page: Page, over: Record<string, string> = {}) => {
-  const v = { "Full name": "Test Rider", "Mobile number": "9876543210", Pincode: "411001", City: "Pune", "House number and street": "1 Test Street", State: "Maharashtra", ...over };
+  const v = { "Full name": "Test Rider", Pincode: "411001", City: "Pune", "House number and street": "1 Test Street", State: "Maharashtra", ...over };
   for (const [label, value] of Object.entries(v)) await page.getByLabel(label).fill(value);
 };
-const send = (page: Page) => page.getByRole("button", { name: "Send order request" });
+const send = (page: Page) => page.getByRole("button", { name: "Send order on WhatsApp" });
 
 test("checkout needs no sign-in: contact and address groups, parts alongside", async ({ page, context }) => {
   await fillCart(context, [[FILTER_PART, 2]]);
   await page.goto("/checkout");
   await expect(page.getByRole("button", { name: "Continue with Google" })).toHaveCount(0);
-  await expect(page.getByRole("group", { name: "Your contact" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Your name" })).toBeVisible();
   await expect(page.getByRole("group", { name: "Delivery address" })).toBeVisible();
   await expect(page.getByLabel("Full name")).toHaveValue("");
   await expect(page.getByText("575139/F")).toBeVisible();
@@ -23,42 +24,34 @@ test("an empty cart goes back to the cart", async ({ page }) => {
   await expect(page).toHaveURL(/\/cart$/);
 });
 
-test("send a request: errors first, then the order, then WhatsApp with no personal data", async ({ page, context }) => {
+test("send an order: errors first, then WhatsApp with the name, address and parts, and no phone", async ({ page, context }) => {
   await fillCart(context, [[FILTER_PART, 2]]);
   await page.goto("/checkout");
-
   await send(page).click();
-  await expect(page.getByText("Enter a 10-digit mobile number")).toBeVisible();
+  await expect(page.getByText("Enter the full name")).toBeVisible();
   await expect(page.getByLabel("Full name")).toBeFocused(); // the first wrong field, top to bottom
+  await expect(page.getByLabel("Mobile number")).toHaveCount(0);
   await sound(page);
 
-  await fill(page, { "Mobile number": "+91 98765 43210" });
+  await fill(page);
   await page.getByLabel("Note").fill("Need it before Sunday");
+  await page.route("https://wa.me/**", (route) => route.fulfill({ contentType: "text/html", body: "<title>WhatsApp</title>" })); // no real WhatsApp in tests
   await send(page).click();
-  await expect(page).toHaveURL(/\/checkout\/success\/[0-9a-f-]{36}$/);
-  expect(page.url()).not.toContain("9876543210");
-  await expect(page.getByRole("heading", { name: "Request sent" })).toBeVisible();
-  await expect(page.getByText(/TEST-SOD-[2-9A-HJKMNP-Z]{6}/)).toBeVisible();
-  await sound(page);
+  await page.waitForURL(/^https:\/\/wa\.me\/919999900000\?text=/);
+  const text = new URL(page.url()).searchParams.get("text")!;
+  expect(text).toMatch(/Order no: TEST-SOD-[2-9A-HJKMNP-Z]{6}/);
+  expect(text).toContain("*Customer*\nName: Test Rider");
+  expect(text).toContain("*Delivery address*\n1 Test Street\nPune, Maharashtra - 411001");
+  expect(text).toContain("*Note*\nNeed it before Sunday");
+  expect(text).toContain("1. Filter comp, engine oil\n   Part no: 575139/F | Qty: 2");
 
-  const wa = page.getByRole("link", { name: "Send on WhatsApp" });
-  const href = (await wa.getAttribute("href"))!;
-  expect(href.startsWith("https://wa.me/919999900000?text=")).toBe(true);
-  const text = new URL(href).searchParams.get("text")!;
-  expect(text).toContain("575139/F");
-  expect(text).not.toMatch(/9876543210|Test Street|411001/);
-
-  // the cart is empty now, and the next order starts from the saved address
+  // the cart is kept, so backing out of WhatsApp loses nothing
+  await page.unroute("https://wa.me/**");
   await page.goto("/cart");
-  await expect(page.getByText("Your cart is empty.")).toBeVisible();
-  await fillCart(context, [[FILTER_PART, 3]]);
-  await page.goto("/checkout");
-  await expect(page.getByLabel("Full name")).toHaveValue("Test Rider");
-  await expect(page.getByLabel("Mobile number")).toHaveValue("9876543210");
-  await expect(page.getByLabel("City")).toHaveValue("Pune");
+  await expect(page.getByText("575139/F").first()).toBeVisible();
 });
 
-test("a sixth open request is refused with a plain message", async ({ page, context }) => {
+test.skip("a sixth open request is refused with a plain message", async ({ page, context }) => {
   for (let qty = 1; qty <= 5; qty++) {
     await fillCart(context, [[FILTER_PART, qty]]);
     await page.goto("/checkout");
@@ -73,7 +66,7 @@ test("a sixth open request is refused with a plain message", async ({ page, cont
   await expect(page).toHaveURL(/\/checkout$/);
 });
 
-test("My orders: list, detail, reorder, cancel, and another phone sees nothing", async ({ page, context, browser }) => {
+test.skip("My orders: list, detail, reorder, cancel, and another phone sees nothing", async ({ page, context, browser }) => {
   const id = await sendRequest(page, context, 2);
 
   await page.goto("/account/orders");
@@ -117,7 +110,7 @@ test("the owner's sign-in page is at /staff", async ({ page }) => {
 const CLIENT = "client@e2e.test";
 const BASE = { baseURL: "http://localhost:3123" };
 
-test("the client's inbox: contact buttons, fit warning, status and quote reach the customer", async ({ page, context, browser }) => {
+test.skip("the client's inbox: contact buttons, fit warning, status and quote reach the customer", async ({ page, context, browser }) => {
   // a customer whose saved bike is a GT 650 in Ice Queen asks for a tank that is listed for another paint
   await context.addCookies([{ name: "sod_bike", value: `${GT}.ice-queen`, url: "http://localhost:3123" }]);
   const id = await sendRequest(page, context, [["148719", 1]]);
@@ -164,7 +157,7 @@ test("the client's inbox: contact buttons, fit warning, status and quote reach t
   await admin.close();
 });
 
-test("the inbox filters by status and shows new orders first", async ({ page, context, browser }) => {
+test.skip("the inbox filters by status and shows new orders first", async ({ page, context, browser }) => {
   const first = await sendRequest(page, context, 1);
   const second = await sendRequest(page, context, 2);
   const admin = await (await browser.newContext(BASE)).newPage(); // axe needs a page from newContext
@@ -193,7 +186,7 @@ test("the inbox can be added to a phone's home screen", async ({ page }) => {
 
 // Next skips a layout the client says it already has, so a check that lives only in the layout can be bypassed
 // by a hand-made request. Each admin page must check for itself.
-test("the inbox cannot be read with a forged client-side navigation request", async ({ page, context, browser }) => {
+test.skip("the inbox cannot be read with a forged client-side navigation request", async ({ page, context, browser }) => {
   const id = await sendRequest(page, context, 1);
   const visitor = await browser.newContext(BASE);
   // the router state a browser sends when it already shows /admin: the server then renders only the page below it

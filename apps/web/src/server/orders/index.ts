@@ -39,12 +39,14 @@ export const orderFormSchema = z.object({
   pincode: z.string().trim().regex(/^[1-9]\d{5}$/, "Enter a 6-digit pincode"),
   note: z.string().trim().max(300, "Keep the note under 300 characters").default(""),
 });
+/** What the WhatsApp order asks for. No phone: the customer sends from their own WhatsApp, so the shop already sees the number. */
+export const whatsAppFormSchema = orderFormSchema.omit({ phone: true });
 export type OrderForm = z.infer<typeof orderFormSchema>;
 export type OrderField = keyof OrderForm;
 export type OrderFieldErrors = Partial<Record<OrderField, string>>;
 
-export function checkOrderForm(input: Record<string, unknown>) {
-  const result = orderFormSchema.safeParse(input);
+export function checkOrderForm<S extends z.ZodType = typeof orderFormSchema>(input: Record<string, unknown>, schema: S = orderFormSchema as unknown as S) {
+  const result = schema.safeParse(input);
   if (result.success) return { ok: true as const, data: result.data };
   const errors: OrderFieldErrors = {};
   for (const issue of result.error.issues) errors[issue.path[0] as OrderField] ??= issue.message;
@@ -89,6 +91,39 @@ export function customerWhatsAppUrl(
     return `https://wa.me/${clientNumber}?text=${encodeURIComponent(text)}`;
   };
   let shown = Math.min(o.lines.length, 15);
+  while (shown > 0 && build(shown).length > MAX_URL) shown--;
+  return build(shown);
+}
+
+const NOTE_IN_MESSAGE = 200;
+
+/**
+ * The whole order as one WhatsApp message to the shop, no database involved. Sections with a bold heading (WhatsApp's *bold*),
+ * one numbered block per part. The name and address are in the link on purpose (docs/decisions/006); the phone number never is.
+ * When the link is too long, parts are dropped, never the name or address. A part that does not fit the saved bike is flagged,
+ * because this message is now the only place the shop sees it.
+ */
+export function orderWhatsAppUrl(
+  clientNumber: string,
+  o: { number: string; form: Omit<OrderForm, "phone">; bike: string | null; lines: RequestLine[] },
+): string {
+  const { name, line1, city, state, pincode, note } = o.form;
+  const flag = (f: RequestLine["fit"]) => (f === "NO" ? "   CHECK: does not fit my saved bike" : f === "CHECK" ? "   CHECK: fit to be confirmed" : null);
+  const build = (shown: number) => {
+    const part = (l: RequestLine, i: number) => [`${i + 1}. ${l.name.slice(0, 60)}`, `   Part no: ${l.partNo} | Qty: ${l.qty}`, flag(l.fit)].filter(Boolean).join("\n");
+    const hidden = o.lines.length - shown;
+    const text = [
+      `*NEW ORDER REQUEST*\nOrder no: ${o.number}`,
+      `*Customer*\nName: ${name}`,
+      `*Delivery address*\n${line1}\n${city}, ${state} - ${pincode}`,
+      ...(note ? [`*Note*\n${note.slice(0, NOTE_IN_MESSAGE)}`] : []),
+      ...(o.bike ? [`*Bike*\n${o.bike}`] : []),
+      `*Parts (${o.lines.length})*\n${[...o.lines.slice(0, shown).map(part), ...(hidden > 0 ? [`+ ${hidden} more parts in my cart, please ask me for them`] : [])].join("\n")}`,
+      "Please reply with the price and when it can ship. Thank you.",
+    ].join("\n\n");
+    return `https://wa.me/${clientNumber}?text=${encodeURIComponent(text)}`;
+  };
+  let shown = o.lines.length;
   while (shown > 0 && build(shown).length > MAX_URL) shown--;
   return build(shown);
 }

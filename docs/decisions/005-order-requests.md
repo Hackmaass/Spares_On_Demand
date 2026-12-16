@@ -1,6 +1,6 @@
 # 005: Order requests instead of checkout
 
-Date: 2026-12-15. Status: accepted. Design: [docs/superpowers/specs/2026-12-15-order-requests-design.md](../superpowers/specs/2026-12-15-order-requests-design.md). Plan: [docs/superpowers/plans/2026-12-15-order-requests.md](../superpowers/plans/2026-12-15-order-requests.md).
+Date: 2026-12-15. Status: accepted; the saved-order flow is switched off by [006](006-whatsapp-only-orders.md) until a database exists. Design: [docs/superpowers/specs/2026-12-15-order-requests-design.md](../superpowers/specs/2026-12-15-order-requests-design.md). Plan: [docs/superpowers/plans/2026-12-15-order-requests.md](../superpowers/plans/2026-12-15-order-requests.md).
 
 ## Decision
 We have no real prices (too many parts, prices change often). Until we do, the shop is a request-for-quote shop: the customer sends an order request (no sign-in), and the client (distributor) answers by phone or WhatsApp with price and availability, then completes the sale outside the site.

@@ -29,7 +29,7 @@ test("no price, demo seller or delivery fee shows while we have no real prices",
   await expect(page.getByText("We reply with the price").first()).toBeVisible();
 });
 
-test("pick a bike, search a part number, buy it", async ({ page, context }) => {
+test("pick a bike, search a part number, buy it", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -52,29 +52,27 @@ test("pick a bike, search a part number, buy it", async ({ page, context }) => {
 
   await page.getByRole("button", { name: /^Add to cart/ }).first().click();
   await expect(added(page)).toBeVisible();
-  // a new visitor gets a device id with the first part, so a double tap on Send before the script loads still counts as one customer
-  expect((await context.cookies()).some((c) => c.name === "sod_device")).toBe(true);
   await page.goto("/cart");
   await expect(page.getByRole("heading", { name: "Your cart" })).toBeVisible();
   await sound(page);
 
   await page.getByRole("link", { name: "Send order request" }).click();
-  await page.getByRole("button", { name: "Send order request" }).click();
-  await expect(page.getByText("Enter a 10-digit mobile number")).toBeVisible();
+  await page.getByRole("button", { name: "Send order on WhatsApp" }).click();
+  await expect(page.getByText("Enter the full name")).toBeVisible();
   await sound(page);
 
   await page.getByLabel("Full name").fill("Test Rider");
-  await page.getByLabel("Mobile number").fill("9876543210");
   await page.getByLabel("Pincode").fill("411001");
   await page.getByLabel("City").fill("Pune");
   await page.getByLabel("House number and street").fill("1 Test Street");
   await page.getByLabel("State").fill("Maharashtra");
-  await page.getByRole("button", { name: "Send order request" }).click();
-  await expect(page).toHaveURL(/\/checkout\/success\/[0-9a-f-]{36}$/);
-  await expect(page.getByRole("heading", { name: "Request sent" })).toBeVisible();
-  await expect(page.getByText(/TEST-SOD-/)).toBeVisible();
-  expect(page.url()).not.toContain("9876543210");
-  await sound(page);
+  await page.route("https://wa.me/**", (route) => route.fulfill({ contentType: "text/html", body: "<title>WhatsApp</title>" })); // no real WhatsApp in tests
+  await page.getByRole("button", { name: "Send order on WhatsApp" }).click();
+  await page.waitForURL(/^https:\/\/wa\.me\/919999900000\?text=/);
+  const text = new URL(page.url()).searchParams.get("text")!;
+  expect(text).toMatch(/Order no: TEST-SOD-/);
+  expect(text).toContain("Name: Test Rider");
+  expect(text).toContain("Pune, Maharashtra - 411001");
   expect(errors).toEqual([]);
 });
 
@@ -153,7 +151,7 @@ test("on a phone, an open sheet holds the page and checkout jumps to the first e
   await page.locator("main").getByRole("button", { name: /^Add to cart/ }).first().click();
   await expect(added(page)).toBeVisible();
   await page.goto("/checkout");
-  await page.getByRole("button", { name: "Send order request" }).click();
+  await page.getByRole("button", { name: "Send order on WhatsApp" }).click();
   // nothing is pre-filled for a first order, so the first wrong field is the name
   await expect(page.getByLabel("Full name")).toBeFocused();
 });

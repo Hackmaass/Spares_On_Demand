@@ -2,24 +2,17 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { after } from "next/server";
 import { signIn } from "@/auth";
 import { COOKIE, cartLines, deviceId, savedBike } from "@/lib/session";
-import { siteOrigin } from "@/lib/site";
 import { requireAdmin } from "@/lib/user";
 import { bikeContext, configById, describeBike, parseSavedBike, serialiseBike } from "@/server/bike";
 import { addLine, setQty, type CartLine } from "@/server/cart";
-import { newOrderAlert, sendEmail } from "@/server/notify";
-import { checkOrderForm, linesFromCart, ORDER_STATUSES, type OrderFieldErrors } from "@/server/orders";
+import { checkOrderForm, linesFromCart, ORDER_STATUSES, orderNumber, orderWhatsAppUrl, whatsAppFormSchema, type OrderFieldErrors } from "@/server/orders";
 import { partByNumber } from "@/server/catalog";
 import { bestOffer } from "@/server/offers";
-import { createOrder, moveOrder, orderForCustomer, saveQuote } from "@/server/orders/store";
+import { moveOrder, orderForCustomer, saveQuote } from "@/server/orders/store";
 
 const options = { httpOnly: true, sameSite: "lax", path: "/", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 30 } as const;
-
-async function keepDevice(id: string) {
-  (await cookies()).set(COOKIE.device, id, { ...options, maxAge: 60 * 60 * 24 * 365 });
-}
 
 async function writeCart(cart: CartLine[]) {
   (await cookies()).set(COOKIE.cart, JSON.stringify(cart), options);
@@ -53,8 +46,6 @@ export async function addToCart(_previous: AddState, form: FormData): Promise<Ad
     cart = next;
   }
   await writeCart(cart);
-  // the id exists before checkout, so two quick taps on "Send" (before the page's script loads) share one owner and the double-tap check works
-  await keepDevice((await deviceId()) ?? crypto.randomUUID());
   if (form.get("buy") === "1") redirect("/checkout");
   return { status: "added", at: Date.now() };
 }
@@ -71,7 +62,7 @@ export async function setPincode(form: FormData) {
   else jar.delete(COOKIE.pin);
 }
 
-export type CheckoutState = { errors: OrderFieldErrors; values: Record<string, string>; message?: "too-many-new" };
+export type CheckoutState = { errors: OrderFieldErrors; values: Record<string, string>; message?: "no-whatsapp" };
 
 /** Owner sign-in only (see /staff). `next` is where to land after Google; only a path on this site is accepted. */
 export async function signInWithGoogle(form: FormData) {
@@ -101,35 +92,20 @@ export async function cancelOrder(form: FormData) {
   redirect(`/account/orders/${id}`);
 }
 
+/** No database: the order becomes a WhatsApp message to the shop (docs/decisions/006). The cart is kept, so backing out of WhatsApp loses nothing. */
 export async function placeOrder(_previous: CheckoutState, form: FormData): Promise<CheckoutState> {
   const values = Object.fromEntries([...form.entries()].filter(([k]) => !k.startsWith("$")).map(([k, v]) => [k, String(v)]));
-  const checked = checkOrderForm(values);
+  const checked = checkOrderForm(values, whatsAppFormSchema);
   if (!checked.ok) return { errors: checked.errors, values };
+  const shop = process.env.ORDER_WHATSAPP;
+  if (!shop) return { errors: {}, values, message: "no-whatsapp" };
 
   const saved = await savedBike();
   const lines = linesFromCart(await cartLines(), bikeContext(saved));
   if (!lines.length) redirect("/cart");
-  // a first-time customer gets a random id; it is the only thing tying later visits to this order
-  const device = (await deviceId()) ?? crypto.randomUUID();
-  const result = await createOrder({ owner: device, form: checked.data, bike: saved, lines });
-  if (!result.ok) {
-    if (result.reason === "empty") redirect("/cart");
-    return { errors: {}, values, message: result.reason };
-  }
-
-  // after the response, so the customer is not kept waiting for email; a failed email never fails the order
-  if (result.created) {
-    const origin = await siteOrigin();
-    const garage = describeBike(saved);
-    const bikeText = garage ? [garage.label, garage.paint].filter(Boolean).join(" · ") : null;
-    after(async () => {
-      const alert = newOrderAlert({ number: result.number, bike: bikeText, lines, link: `${origin}/admin/orders/${result.id}` });
-      await sendEmail({ to: (process.env.ORDER_ALERT_EMAILS ?? "").split(",").map((e) => e.trim()).filter(Boolean), ...alert });
-    });
-  }
-  await keepDevice(device);
-  (await cookies()).delete(COOKIE.cart);
-  redirect(`/checkout/success/${result.id}`);
+  const garage = describeBike(saved);
+  const number = orderNumber(crypto.getRandomValues(new Uint8Array(6)), process.env.VERCEL_ENV === "production");
+  redirect(orderWhatsAppUrl(shop, { number, form: checked.data, bike: garage ? [garage.label, garage.paint].filter(Boolean).join(" · ") : null, lines }));
 }
 
 // Every admin action checks the admin login itself: a layout check does not protect a direct call to an action.

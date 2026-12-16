@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAX_QTY } from "../cart";
-import { canMove, checkOrderForm, clientWhatsAppUrl, customerWhatsAppUrl, linesFromCart, normalisePhone, orderNumber, toPaise, type RequestLine } from ".";
+import { canMove, checkOrderForm, clientWhatsAppUrl, customerWhatsAppUrl, linesFromCart, normalisePhone, orderNumber, orderWhatsAppUrl, toPaise, whatsAppFormSchema, type RequestLine } from ".";
 
 const bytes = new Uint8Array([0, 1, 2, 3, 4, 5]);
 const valid = { name: "Ravi Kumar", phone: "9876543210", line1: "12 MG Road", city: "Pune", state: "Maharashtra", pincode: "411001" };
@@ -87,6 +87,53 @@ describe("WhatsApp links", () => {
     expect(url.startsWith("https://wa.me/919876543210?text=")).toBe(true);
     expect(text(url)).toContain("Ravi");
     expect(text(url)).toContain("SOD-ABC234");
+  });
+});
+
+describe("the WhatsApp order", () => {
+  const form = { name: "Ravi Kumar", line1: "12 MG Road, Kothrud", city: "Pune", state: "Maharashtra", pincode: "411038", note: "" };
+  const part = (i: number, fit: RequestLine["fit"] = "FITS"): RequestLine => ({ partNo: `P${i}/X`, name: "हेडलाइट असेंबली ".repeat(4), qty: 2, fit });
+  const text = (url: string) => new URL(url).searchParams.get("text")!;
+  const url = (over: Partial<Parameters<typeof orderWhatsAppUrl>[1]> = {}) =>
+    orderWhatsAppUrl("919876500000", { number: "SOD-ABC234", form, bike: "Meteor 350 · Stellar", lines: [part(1)], ...over });
+
+  it("needs a name and address but no phone", () => {
+    expect(checkOrderForm({ name: "Ravi Kumar", line1: "12 MG Road", city: "Pune", state: "Maharashtra", pincode: "411038" }, whatsAppFormSchema).ok).toBe(true);
+    expect(checkOrderForm({ name: "R" }, whatsAppFormSchema)).toMatchObject({ ok: false, errors: { name: expect.any(String), pincode: expect.any(String) } });
+  });
+  it("goes to the shop's number, in sections: order, customer, address, bike, parts", () => {
+    const u = url({ lines: [part(1), part(2)] });
+    expect(u.startsWith("https://wa.me/919876500000?text=")).toBe(true);
+    expect(text(u).split("\n\n")).toEqual([
+      "*NEW ORDER REQUEST*\nOrder no: SOD-ABC234",
+      "*Customer*\nName: Ravi Kumar",
+      "*Delivery address*\n12 MG Road, Kothrud\nPune, Maharashtra - 411038",
+      "*Bike*\nMeteor 350 · Stellar",
+      expect.stringMatching(/^\*Parts \(2\)\*\n1\. .+\n {3}Part no: P1\/X \| Qty: 2\n2\. .+\n {3}Part no: P2\/X \| Qty: 2$/),
+      "Please reply with the price and when it can ship. Thank you.",
+    ]);
+  });
+  it("flags a part that does not fit the saved bike, and one to confirm", () => {
+    const t = text(url({ lines: [part(1, "NO"), part(2, "CHECK"), part(3)].map((l) => ({ ...l, name: "Air filter" })) })); // short names: nothing is dropped
+    expect(t).toMatch(/Part no: P1\/X \| Qty: 2\n {3}CHECK: does not fit my saved bike/);
+    expect(t).toMatch(/Part no: P2\/X \| Qty: 2\n {3}CHECK: fit to be confirmed/);
+    expect(t).toMatch(/Part no: P3\/X \| Qty: 2\n\nPlease/);
+  });
+  it("adds a Note section only when there is a note, and no Bike section without a saved bike", () => {
+    expect(text(url({ form: { ...form, note: "Call before 6" } }))).toContain("*Note*\nCall before 6");
+    expect(text(url({ bike: null }))).not.toContain("*Bike*");
+    expect(text(url())).not.toContain("*Note*");
+  });
+  it("drops parts, never the name or address, when the cart is long", () => {
+    const u = url({ lines: Array.from({ length: 30 }, (_, i) => part(i)) });
+    expect(u.length).toBeLessThanOrEqual(1800);
+    expect(text(u)).toContain("*Parts (30)*");
+    expect(text(u)).toMatch(/\+ \d+ more parts/);
+    expect(text(u)).toContain("Name: Ravi Kumar");
+    expect(text(u)).toContain("411038");
+  });
+  it("never holds a phone number", () => {
+    expect(text(url())).not.toMatch(/\d{10}/);
   });
 });
 

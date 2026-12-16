@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 import { placeOrder, type CheckoutState } from "@/app/actions";
 import { s } from "@/lib/strings";
@@ -11,7 +10,6 @@ type Field = { name: Exclude<OrderField, "note">; autoComplete: string; inputMod
 // Two groups, one question each: who do we reach, and where does it go. Phones show one field per row except pincode + city.
 const CONTACT: Field[] = [
   { name: "name", autoComplete: "name", maxLength: 60, wide: true },
-  { name: "phone", autoComplete: "tel-national", inputMode: "tel", maxLength: 20, wide: true, hint: s.checkout.phoneHint },
 ];
 const ADDRESS: Field[] = [
   { name: "line1", autoComplete: "street-address", maxLength: 120, wide: true },
@@ -20,8 +18,8 @@ const ADDRESS: Field[] = [
   { name: "state", autoComplete: "address-level1", maxLength: 40, wide: true },
 ];
 
-export function CheckoutForm({ initial, returning }: { initial: Record<string, string>; returning: boolean }) {
-  const [state, action, pending] = useActionState(placeOrder, { errors: {}, values: initial } as CheckoutState);
+export function CheckoutForm() {
+  const [state, action, pending] = useActionState(placeOrder, { errors: {}, values: {} } as CheckoutState);
   const failed = Object.keys(state.errors).length > 0;
   // the submit button is far below the fields: take the buyer to the first wrong one
   const form = useRef<HTMLFormElement>(null);
@@ -44,9 +42,8 @@ export function CheckoutForm({ initial, returning }: { initial: Record<string, s
 
   return (
     <form ref={form} action={action} noValidate className="space-y-4">
-      {returning && !failed && <p className="text-sm text-dim">{s.checkout.returning}</p>}
       <p role="alert" className="font-semibold text-accent-strong">
-        {failed ? s.checkout.fix : state.message === "too-many-new" ? <>{s.checkout.tooMany} <Link href="/account/orders" className="link">{s.checkout.myOrders}</Link></> : ""}
+        {failed ? s.checkout.fix : state.message === "no-whatsapp" ? s.checkout.noWhatsapp : ""}
       </p>
       <fieldset className="card grid grid-cols-2 gap-3 p-4">
         <legend className="sr-only">{s.checkout.contact}</legend>
