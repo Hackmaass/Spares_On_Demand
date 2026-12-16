@@ -4,16 +4,18 @@ import { fillCart, FILTER_PART, GT, sendRequest, signIn, sound } from "./helpers
 // Saved orders (My orders, the client's inbox) are switched off while there is no database: docs/decisions/006. Those tests are skipped, not deleted.
 const fill = async (page: Page, over: Record<string, string> = {}) => {
   const v = { "Full name": "Test Rider", Pincode: "411001", City: "Pune", "House number and street": "1 Test Street", State: "Maharashtra", ...over };
-  for (const [label, value] of Object.entries(v)) await page.getByLabel(label).fill(value);
+  for (const [label, value] of Object.entries(v)) {
+    if (label === "State") await page.getByLabel(label).selectOption(value); // a picker, not a text box
+    else await page.getByLabel(label).fill(value);
+  }
 };
 const send = (page: Page) => page.getByRole("button", { name: "Send order on WhatsApp" });
 
-test("checkout needs no sign-in: contact and address groups, parts alongside", async ({ page, context }) => {
+test("checkout needs no sign-in: one details card, parts alongside", async ({ page, context }) => {
   await fillCart(context, [[FILTER_PART, 2]]);
   await page.goto("/checkout");
   await expect(page.getByRole("button", { name: "Continue with Google" })).toHaveCount(0);
-  await expect(page.getByRole("group", { name: "Your name" })).toBeVisible();
-  await expect(page.getByRole("group", { name: "Delivery address" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Delivery details" })).toBeVisible();
   await expect(page.getByLabel("Full name")).toHaveValue("");
   await expect(page.getByText("575139/F")).toBeVisible();
   await sound(page);

@@ -53,8 +53,8 @@ export function Header({ count, bike }: Props) {
         <span className="shell flex min-h-12 items-center gap-3 px-4 text-sm">
           <Motorbike aria-hidden="true" className="size-5 shrink-0 text-bar-dim" />
           <span className="hidden shrink-0 text-xs font-bold tracking-[0.1em] text-bar-dim uppercase [font-stretch:112%] sm:inline">{s.header.yourBike}</span>
-          <span className="min-w-0 flex-1 truncate text-left font-semibold">{bike ? (bike.paint ? `${bike.label} · ${bike.paint}` : bike.label) : s.header.selectBike}</span>
-          <span className="flex shrink-0 items-center gap-1 font-semibold underline underline-offset-4">{bike ? s.header.change : ""}<ChevronDown aria-hidden="true" className="size-4 text-bar-dim" /></span>
+          <span className="min-w-0 flex-1 py-1.5 text-left font-semibold [overflow-wrap:anywhere]">{bike ? (bike.paint ? `${bike.label} · ${bike.paint}` : bike.label) : s.header.selectBike}</span>
+          <span className="flex shrink-0 items-center gap-1 font-semibold"><span className="hidden underline underline-offset-4 min-[430px]:inline">{bike ? s.header.change : ""}</span><ChevronDown aria-hidden="true" className="size-4 text-bar-dim" /></span>
         </span>
       </button>
 

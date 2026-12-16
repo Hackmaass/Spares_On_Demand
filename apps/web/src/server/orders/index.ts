@@ -35,7 +35,7 @@ export const orderFormSchema = z.object({
   phone: z.string().transform(normalisePhone).pipe(z.string().regex(/^[6-9]\d{9}$/, "Enter a 10-digit mobile number")),
   line1: z.string().trim().min(5, "Enter house number and street").max(120),
   city: z.string().trim().min(2, "Enter the city").max(40),
-  state: z.string().trim().min(2, "Enter the state").max(40),
+  state: z.string().trim().min(2, "Select the state").max(40),
   pincode: z.string().trim().regex(/^[1-9]\d{5}$/, "Enter a 6-digit pincode"),
   note: z.string().trim().max(300, "Keep the note under 300 characters").default(""),
 });

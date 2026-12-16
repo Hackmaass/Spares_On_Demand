@@ -99,7 +99,7 @@ export default async function Cart() {
                 <span className="text-lg font-bold">{formatINR(cart.total)}</span>
               </p>
             )}
-            <Link href="/checkout" className="btn btn-primary min-w-40 lg:w-full">{s.cart.checkout}</Link>
+            <Link href="/checkout" className="btn btn-primary min-w-40 flex-1 lg:w-full lg:flex-none">{s.cart.checkout}</Link>
           </div>
         </div>
       </div>

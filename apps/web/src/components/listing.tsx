@@ -81,7 +81,7 @@ export function Listing({ parts, bike, query, path, categoryFilter = false, cate
         )}
         <p className="mb-3 text-sm text-dim">
           {s.list.count(r.total)}
-          {r.hidden > 0 && <>{". "}{s.list.hidden(r.hidden)}{". "}<Link href={href({ all: "1" })} className="link">{s.list.allBikes}</Link></>}
+          {r.hidden > 0 && <>{". "}{s.list.hidden(r.hidden)}{". "}<Link href={href({ all: "1" })} className="link inline-block py-4 -my-4">{s.list.allBikes}</Link></>}
         </p>
         {r.total ? <PartGrid parts={r.items} bike={bike} categoryId={categoryId ?? category?.id} /> : <p className="card p-4">{s.list.noneFit}</p>}
         {r.pages > 1 && (

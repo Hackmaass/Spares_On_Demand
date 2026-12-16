@@ -65,7 +65,7 @@ test("pick a bike, search a part number, buy it", async ({ page }) => {
   await page.getByLabel("Pincode").fill("411001");
   await page.getByLabel("City").fill("Pune");
   await page.getByLabel("House number and street").fill("1 Test Street");
-  await page.getByLabel("State").fill("Maharashtra");
+  await page.getByLabel("State").selectOption("Maharashtra");
   await page.route("https://wa.me/**", (route) => route.fulfill({ contentType: "text/html", body: "<title>WhatsApp</title>" })); // no real WhatsApp in tests
   await page.getByRole("button", { name: "Send order on WhatsApp" }).click();
   await page.waitForURL(/^https:\/\/wa\.me\/919999900000\?text=/);
