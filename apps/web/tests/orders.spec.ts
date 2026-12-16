@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fillCart, FILTER_PART, GT, newEmail, sendRequest, signIn, sound } from "./helpers";
+import { fillCart, FILTER_PART, GT, sendRequest, signIn, sound } from "./helpers";
 
 const fill = async (page: Page, over: Record<string, string> = {}) => {
   const v = { "Full name": "Test Rider", "Mobile number": "9876543210", Pincode: "411001", City: "Pune", "House number and street": "1 Test Street", State: "Maharashtra", ...over };
@@ -7,33 +7,29 @@ const fill = async (page: Page, over: Record<string, string> = {}) => {
 };
 const send = (page: Page) => page.getByRole("button", { name: "Send order request" });
 
-test("signed out, checkout asks for Google and keeps the cart", async ({ page, context }) => {
+test("checkout needs no sign-in: contact and address groups, parts alongside", async ({ page, context }) => {
   await fillCart(context, [[FILTER_PART, 2]]);
   await page.goto("/checkout");
-  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
-  await sound(page);
-  await expect(page.getByLabel("Mobile number")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toHaveCount(0);
+  await expect(page.getByRole("group", { name: "Your contact" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Delivery address" })).toBeVisible();
+  await expect(page.getByLabel("Full name")).toHaveValue("");
   await expect(page.getByText("575139/F")).toBeVisible();
-  await page.goto("/cart");
-  await expect(page.getByText("575139/F").first()).toBeVisible();
+  await sound(page);
 });
 
 test("an empty cart goes back to the cart", async ({ page }) => {
-  await signIn(page, newEmail());
   await page.goto("/checkout");
   await expect(page).toHaveURL(/\/cart$/);
 });
 
 test("send a request: errors first, then the order, then WhatsApp with no personal data", async ({ page, context }) => {
-  const email = newEmail("ravi");
-  await signIn(page, email);
   await fillCart(context, [[FILTER_PART, 2]]);
   await page.goto("/checkout");
-  await expect(page.getByLabel("Full name")).toHaveValue(/ravi/);
 
   await send(page).click();
   await expect(page.getByText("Enter a 10-digit mobile number")).toBeVisible();
-  await expect(page.getByLabel("Mobile number")).toBeFocused();
+  await expect(page.getByLabel("Full name")).toBeFocused(); // the first wrong field, top to bottom
   await sound(page);
 
   await fill(page, { "Mobile number": "+91 98765 43210" });
@@ -57,12 +53,12 @@ test("send a request: errors first, then the order, then WhatsApp with no person
   await expect(page.getByText("Your cart is empty.")).toBeVisible();
   await fillCart(context, [[FILTER_PART, 3]]);
   await page.goto("/checkout");
+  await expect(page.getByLabel("Full name")).toHaveValue("Test Rider");
   await expect(page.getByLabel("Mobile number")).toHaveValue("9876543210");
   await expect(page.getByLabel("City")).toHaveValue("Pune");
 });
 
 test("a sixth open request is refused with a plain message", async ({ page, context }) => {
-  await signIn(page, newEmail("many"));
   for (let qty = 1; qty <= 5; qty++) {
     await fillCart(context, [[FILTER_PART, qty]]);
     await page.goto("/checkout");
@@ -77,8 +73,7 @@ test("a sixth open request is refused with a plain message", async ({ page, cont
   await expect(page).toHaveURL(/\/checkout$/);
 });
 
-test("My orders: list, detail, reorder, cancel, and another account sees nothing", async ({ page, context, browser }) => {
-  await signIn(page, newEmail("mine"));
+test("My orders: list, detail, reorder, cancel, and another phone sees nothing", async ({ page, context, browser }) => {
   const id = await sendRequest(page, context, 2);
 
   await page.goto("/account/orders");
@@ -89,9 +84,8 @@ test("My orders: list, detail, reorder, cancel, and another account sees nothing
   await expect(page.getByText("Waiting for our reply")).toBeVisible();
   await sound(page);
 
-  // someone else's account gets the ordinary 404
+  // another phone (no device cookie) gets the ordinary 404
   const other = await browser.newPage({ baseURL: "http://localhost:3123" });
-  await signIn(other, newEmail("other"));
   await other.goto(`/account/orders/${id}`);
   await expect(other.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await other.goto("/account/orders");
@@ -108,9 +102,16 @@ test("My orders: list, detail, reorder, cancel, and another account sees nothing
   await expect(page.getByRole("button", { name: "Cancel request" })).toHaveCount(0);
 });
 
-test("My orders asks a signed-out visitor to sign in", async ({ page }) => {
+test("My orders on a phone that sent nothing is empty, with no sign-in", async ({ page }) => {
   await page.goto("/account/orders");
+  await expect(page.getByText("Orders you send from this phone appear here.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toHaveCount(0);
+});
+
+test("the owner's sign-in page is at /staff", async ({ page }) => {
+  await page.goto("/staff");
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  await sound(page);
 });
 
 const CLIENT = "client@e2e.test";
@@ -118,7 +119,6 @@ const BASE = { baseURL: "http://localhost:3123" };
 
 test("the client's inbox: contact buttons, fit warning, status and quote reach the customer", async ({ page, context, browser }) => {
   // a customer whose saved bike is a GT 650 in Ice Queen asks for a tank that is listed for another paint
-  await signIn(page, newEmail("cust"));
   await context.addCookies([{ name: "sod_bike", value: `${GT}.ice-queen`, url: "http://localhost:3123" }]);
   const id = await sendRequest(page, context, [["148719", 1]]);
 
@@ -165,7 +165,6 @@ test("the client's inbox: contact buttons, fit warning, status and quote reach t
 });
 
 test("the inbox filters by status and shows new orders first", async ({ page, context, browser }) => {
-  await signIn(page, newEmail("flt"));
   const first = await sendRequest(page, context, 1);
   const second = await sendRequest(page, context, 2);
   const admin = await (await browser.newContext(BASE)).newPage(); // axe needs a page from newContext
@@ -195,7 +194,6 @@ test("the inbox can be added to a phone's home screen", async ({ page }) => {
 // Next skips a layout the client says it already has, so a check that lives only in the layout can be bypassed
 // by a hand-made request. Each admin page must check for itself.
 test("the inbox cannot be read with a forged client-side navigation request", async ({ page, context, browser }) => {
-  await signIn(page, newEmail("forge"));
   const id = await sendRequest(page, context, 1);
   const visitor = await browser.newContext(BASE);
   // the router state a browser sends when it already shows /admin: the server then renders only the page below it

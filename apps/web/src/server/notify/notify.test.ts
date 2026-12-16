@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { customerConfirmation, newOrderAlert, sendEmail } from ".";
+import { newOrderAlert, sendEmail } from ".";
 
 const lines = [
   { partNo: "575139/F", name: "Filter comp, engine oil", qty: 2, fit: "FITS" as const },
@@ -25,12 +25,6 @@ describe("messages", () => {
   });
   it("says 1 part, not 1 parts", () => {
     expect(newOrderAlert({ ...order, lines: lines.slice(0, 1) }).subject).toBe("New order SOD-AB23CD: 1 part");
-  });
-  it("thanks the customer and points to the order without prices or promises", () => {
-    const m = customerConfirmation({ number: "SOD-AB23CD", link: "https://x.test/account/orders/abc" });
-    expect(m.subject).toContain("SOD-AB23CD");
-    expect(m.text).toContain("https://x.test/account/orders/abc");
-    expect(m.text).not.toContain("₹");
   });
 });
 

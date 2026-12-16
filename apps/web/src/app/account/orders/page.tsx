@@ -1,24 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Crumbs } from "@/components/crumbs";
-import { SignInCard } from "@/components/sign-in-card";
 import { formatIST } from "@/lib/time";
 import { s } from "@/lib/strings";
-import { currentUser } from "@/lib/user";
+import { deviceId } from "@/lib/session";
 import { ordersFor } from "@/server/orders/store";
 
 export const metadata: Metadata = { title: s.account.title };
 
 export default async function MyOrders() {
-  const user = await currentUser();
-  const orders = user ? await ordersFor(user.email) : [];
+  const device = await deviceId();
+  const orders = device ? await ordersFor(device) : [];
   return (
     <div className="shell max-w-3xl">
       <Crumbs items={[{ label: s.account.title }]} />
       <h1 className="h1 mb-4">{s.account.title}</h1>
-      {!user ? (
-        <SignInCard title={s.account.signIn} next="/account/orders" />
-      ) : !orders.length ? (
+      {!orders.length ? (
         <>
           <p className="text-dim">{s.account.empty}</p>
           <Link href="/categories" className="btn btn-primary mt-4">{s.cart.emptyAction}</Link>

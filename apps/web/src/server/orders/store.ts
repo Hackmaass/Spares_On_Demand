@@ -1,4 +1,4 @@
-// Database access for order requests. Thin on purpose: rules live in ./index. Phone and address are encrypted here and only here.
+// Database access for order requests. `owner` is the customer's device id (a random cookie); the column is still called user_email from when customers signed in with Google. Thin on purpose: rules live in ./index. Phone and address are encrypted here and only here.
 import { and, count, desc, eq, gte, inArray, sql, sum } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 import { describeBike, type SavedBike } from "../bike";
@@ -16,7 +16,7 @@ type Address = { line1: string; city: string; state: string; pincode: string };
 
 export type OrderSummary = { id: string; number: string; status: OrderStatus; createdAt: Date; name: string; bike: string | null; count: number };
 export type OrderView = OrderSummary & {
-  email: string;
+  owner: string;
   phone: string;
   address: Address;
   note: string;
@@ -38,23 +38,23 @@ export type CreateResult =
   | { ok: false; reason: "too-many-new" | "empty" };
 
 /** Saves a request. The same account sending the same parts again within 30 seconds (a double tap) gets the first order back, with created: false. */
-export async function createOrder(input: { email: string; form: OrderForm; bike: SavedBike | null; lines: RequestLine[] }): Promise<CreateResult> {
+export async function createOrder(input: { owner: string; form: OrderForm; bike: SavedBike | null; lines: RequestLine[] }): Promise<CreateResult> {
   if (!input.lines.length) return { ok: false, reason: "empty" };
   const db = await getDb();
   const production = process.env.VERCEL_ENV === "production";
   return db.transaction(async (tx) => {
     // one request per account at a time, so two taps cannot both pass the checks below
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${input.email}))`);
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${input.owner}))`);
 
     const [recent] = await tx.select().from(orders)
-      .where(and(eq(orders.userEmail, input.email), gte(orders.createdAt, new Date(Date.now() - DOUBLE_TAP_WINDOW_MS))))
+      .where(and(eq(orders.userEmail, input.owner), gte(orders.createdAt, new Date(Date.now() - DOUBLE_TAP_WINDOW_MS))))
       .orderBy(desc(orders.createdAt)).limit(1);
     if (recent) {
       const had = await tx.select().from(orderLines).where(eq(orderLines.orderId, recent.id));
       if (signature(had) === signature(input.lines)) return { ok: true, id: recent.id, number: recent.number, created: false };
     }
 
-    const [open] = await tx.select({ n: count() }).from(orders).where(and(eq(orders.userEmail, input.email), eq(orders.status, "new")));
+    const [open] = await tx.select({ n: count() }).from(orders).where(and(eq(orders.userEmail, input.owner), eq(orders.status, "new")));
     if (open.n >= MAX_NEW_ORDERS) return { ok: false, reason: "too-many-new" };
 
     let number = orderNumber(randomBytes(6), production);
@@ -63,7 +63,7 @@ export async function createOrder(input: { email: string; form: OrderForm; bike:
     const { name, phone, note, ...address } = input.form;
     const [order] = await tx.insert(orders).values({
       number,
-      userEmail: input.email,
+      userEmail: input.owner,
       userName: name,
       phoneEnc: encrypt(phone),
       addressEnc: encrypt(JSON.stringify(address satisfies Address)),
@@ -92,7 +92,7 @@ async function view(row: Row | undefined): Promise<OrderView | null> {
   const [summary] = await summaries([row]);
   return {
     ...summary,
-    email: row.userEmail,
+    owner: row.userEmail,
     phone: decrypt(row.phoneEnc),
     address: JSON.parse(decrypt(row.addressEnc)) as Address,
     note: row.note,
@@ -105,14 +105,14 @@ async function view(row: Row | undefined): Promise<OrderView | null> {
 
 const find = async (id: string) => (UUID.test(id) ? (await (await getDb()).select().from(orders).where(eq(orders.id, id)))[0] : undefined);
 
-export async function ordersFor(email: string): Promise<OrderSummary[]> {
-  return summaries(await (await getDb()).select().from(orders).where(eq(orders.userEmail, email)).orderBy(desc(orders.createdAt)).limit(100));
+export async function ordersFor(owner: string): Promise<OrderSummary[]> {
+  return summaries(await (await getDb()).select().from(orders).where(eq(orders.userEmail, owner)).orderBy(desc(orders.createdAt)).limit(100));
 }
 
 /** null when the order does not exist or belongs to someone else (callers answer 404 either way). */
-export async function orderForCustomer(id: string, email: string): Promise<OrderView | null> {
+export async function orderForCustomer(id: string, owner: string): Promise<OrderView | null> {
   const row = await find(id);
-  return row && row.userEmail === email ? view(row) : null;
+  return row && row.userEmail === owner ? view(row) : null;
 }
 
 export const orderById = async (id: string) => view(await find(id));
@@ -124,14 +124,14 @@ export async function listOrders(status?: OrderStatus): Promise<OrderSummary[]> 
 }
 
 /** What the order form starts with on a repeat order. */
-export async function lastAddress(email: string): Promise<(Address & { name: string; phone: string }) | null> {
-  const [row] = await (await getDb()).select().from(orders).where(eq(orders.userEmail, email)).orderBy(desc(orders.createdAt)).limit(1);
+export async function lastAddress(owner: string): Promise<(Address & { name: string; phone: string }) | null> {
+  const [row] = await (await getDb()).select().from(orders).where(eq(orders.userEmail, owner)).orderBy(desc(orders.createdAt)).limit(1);
   return row ? { name: row.userName, phone: decrypt(row.phoneEnc), ...(JSON.parse(decrypt(row.addressEnc)) as Address) } : null;
 }
 
-export async function moveOrder(id: string, to: OrderStatus, actor: "customer" | "client", email?: string): Promise<boolean> {
+export async function moveOrder(id: string, to: OrderStatus, actor: "customer" | "client", owner?: string): Promise<boolean> {
   const row = await find(id);
-  if (!row || (actor === "customer" && row.userEmail !== email) || !canMove(row.status as OrderStatus, to, actor)) return false;
+  if (!row || (actor === "customer" && row.userEmail !== owner) || !canMove(row.status as OrderStatus, to, actor)) return false;
   // the status check in the update means two quick taps cannot both apply
   const done = await (await getDb()).update(orders).set({ status: to, updatedAt: new Date() })
     .where(and(eq(orders.id, id), eq(orders.status, row.status))).returning({ id: orders.id });

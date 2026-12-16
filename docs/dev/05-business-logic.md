@@ -136,7 +136,7 @@ stateDiagram-v2
 Templates are pre-approved (WhatsApp Business rules). Opt-in and opt-out are respected. No marketing messages in v1.
 
 ## 11. Auth and roles
-> **Interim:** customers and the client sign in with Google (Auth.js, signed cookies). The client is whoever is in `ADMIN_EMAILS`. Phone OTP below replaces this once DLT registration clears.
+> **Interim:** customers do not sign in: a random device cookie lists their orders. Only the client signs in, with Google (Auth.js) at `/staff`; the client is whoever is in `ADMIN_EMAILS`. Phone OTP below replaces this once DLT registration clears.
 
 - Customer: phone + OTP (MSG91), session cookie (httpOnly, SameSite=Lax), 30-day sliding
 - Seller users: phone OTP + seller membership; roles `owner`, `staff`

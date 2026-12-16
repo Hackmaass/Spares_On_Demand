@@ -30,7 +30,6 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
         <h2 id="customer" className="h2">{s.admin.customer}</h2>
         <p className="font-semibold break-words">{order.name}</p>
         <p>{order.phone}</p>
-        <p className="break-words text-dim">{order.email}</p>
         <p className="flex flex-wrap items-center gap-2 pt-2"><span className="min-w-0 break-words">{address}</span><CopyButton value={address} /></p>
         {order.bike && <p className="pt-2 text-sm"><span className="font-semibold">{s.admin.bike}:</span> {order.bike}</p>}
         {order.note && <p className="text-sm"><span className="font-semibold">{s.admin.note}:</span> {order.note}</p>}

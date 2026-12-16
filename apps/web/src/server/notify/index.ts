@@ -37,15 +37,3 @@ export function newOrderAlert(o: { number: string; bike: string | null; lines: R
     ].join("\n"),
   };
 }
-
-export function customerConfirmation(o: { number: string; link: string }) {
-  return {
-    subject: `We got your order request ${o.number}`,
-    text: [
-      `Thanks. We received your order request ${o.number}.`,
-      "We will message you with the price and when it can ship.",
-      "",
-      `Follow it here: ${o.link}`,
-    ].join("\n"),
-  };
-}

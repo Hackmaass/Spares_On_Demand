@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { newEmail, signIn, sound } from "./helpers";
+import { sound } from "./helpers";
 
 const GT = "continental-gt-650-bs6";
 const BIKE = `/bike/${GT}`;
@@ -29,7 +29,7 @@ test("no price, demo seller or delivery fee shows while we have no real prices",
   await expect(page.getByText("We reply with the price").first()).toBeVisible();
 });
 
-test("pick a bike, search a part number, buy it", async ({ page }) => {
+test("pick a bike, search a part number, buy it", async ({ page, context }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -52,11 +52,12 @@ test("pick a bike, search a part number, buy it", async ({ page }) => {
 
   await page.getByRole("button", { name: /^Add to cart/ }).first().click();
   await expect(added(page)).toBeVisible();
+  // a new visitor gets a device id with the first part, so a double tap on Send before the script loads still counts as one customer
+  expect((await context.cookies()).some((c) => c.name === "sod_device")).toBe(true);
   await page.goto("/cart");
   await expect(page.getByRole("heading", { name: "Your cart" })).toBeVisible();
   await sound(page);
 
-  await signIn(page, newEmail());
   await page.getByRole("link", { name: "Send order request" }).click();
   await page.getByRole("button", { name: "Send order request" }).click();
   await expect(page.getByText("Enter a 10-digit mobile number")).toBeVisible();
@@ -151,11 +152,10 @@ test("on a phone, an open sheet holds the page and checkout jumps to the first e
   await expect(page.locator("html")).not.toHaveCSS("overflow", "hidden");
   await page.locator("main").getByRole("button", { name: /^Add to cart/ }).first().click();
   await expect(added(page)).toBeVisible();
-  await signIn(page, newEmail());
   await page.goto("/checkout");
   await page.getByRole("button", { name: "Send order request" }).click();
-  // the name is pre-filled from the account, so the first wrong field is the phone
-  await expect(page.getByLabel("Mobile number")).toBeFocused();
+  // nothing is pre-filled for a first order, so the first wrong field is the name
+  await expect(page.getByLabel("Full name")).toBeFocused();
 });
 
 test("a link to a key shows that part on arrival", async ({ page }) => {

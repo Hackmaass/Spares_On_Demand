@@ -12,9 +12,10 @@ const store = await import("./store");
 const form: OrderForm = { name: "Ravi Kumar", phone: "9876543210", line1: "12 MG Road", city: "Pune", state: "Maharashtra", pincode: "411001", note: "" };
 const line = (partNo: string, qty = 1): RequestLine => ({ partNo, name: `Part ${partNo}`, qty, fit: "FITS" });
 const bike = { configId: "continental-gt-650-bs6" };
-const place = (email: string, lines: RequestLine[], f = form) => store.createOrder({ email, form: f, bike, lines });
+const place = (owner: string, lines: RequestLine[], f = form) => store.createOrder({ owner, form: f, bike, lines });
 
-describe("createOrder", () => {
+// the first test starts the in-process Postgres, which takes about 5 s when the whole suite runs in parallel
+describe("createOrder", { timeout: 30_000 }, () => {
   it("saves the order, numbers it TEST- outside production, and encrypts phone and address", async () => {
     const r = await place("enc@x.com", [line("A1", 2), line("A2")]);
     expect(r).toMatchObject({ ok: true, created: true, number: expect.stringMatching(/^TEST-SOD-[2-9A-HJKMNP-Z]{6}$/) });
@@ -51,7 +52,7 @@ describe("reading", () => {
     expect(await store.orderForCustomer(r.id, "other@x.com")).toBeNull();
     expect(await store.orderForCustomer("not-a-uuid", "own@x.com")).toBeNull();
     expect(await store.orderById("not-a-uuid")).toBeNull();
-    expect((await store.orderById(r.id))?.email).toBe("own@x.com");
+    expect((await store.orderById(r.id))?.owner).toBe("own@x.com");
   });
   it("remembers the last address and name for the next order", async () => {
     await place("addr@x.com", [line("E1")], { ...form, city: "Old" });

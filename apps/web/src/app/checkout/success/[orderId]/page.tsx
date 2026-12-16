@@ -4,15 +4,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { s } from "@/lib/strings";
 import { siteOrigin } from "@/lib/site";
-import { currentUser } from "@/lib/user";
+import { deviceId } from "@/lib/session";
 import { customerWhatsAppUrl } from "@/server/orders";
 import { orderForCustomer } from "@/server/orders/store";
 
 export const metadata: Metadata = { title: s.success.title };
 
 export default async function Success({ params }: { params: Promise<{ orderId: string }> }) {
-  const user = await currentUser();
-  const order = user && (await orderForCustomer((await params).orderId, user.email));
+  const device = await deviceId();
+  const order = device && (await orderForCustomer((await params).orderId, device));
   if (!order) notFound();
   const number = process.env.ORDER_WHATSAPP;
   // the client opens this link from WhatsApp, so it points at the admin page (behind their login)

@@ -3,20 +3,18 @@ import { notFound } from "next/navigation";
 import { cancelOrder, reorder } from "@/app/actions";
 import { Crumbs } from "@/components/crumbs";
 import { FitChip } from "@/components/fit";
-import { SignInCard } from "@/components/sign-in-card";
 import { formatQuote } from "@/lib/money";
 import { s } from "@/lib/strings";
 import { formatIST } from "@/lib/time";
-import { currentUser } from "@/lib/user";
+import { deviceId } from "@/lib/session";
 import { orderForCustomer } from "@/server/orders/store";
 
 export const metadata: Metadata = { title: s.account.title };
 
 export default async function MyOrder({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const user = await currentUser();
-  if (!user) return <div className="shell max-w-3xl"><SignInCard title={s.account.signIn} next={`/account/orders/${id}`} /></div>;
-  const order = await orderForCustomer(id, user.email);
+  const device = await deviceId();
+  const order = device && (await orderForCustomer(id, device));
   if (!order) notFound();
   const row = "grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 py-3";
   return (

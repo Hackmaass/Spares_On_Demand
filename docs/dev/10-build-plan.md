@@ -1,6 +1,6 @@
 # 10 — Build plan (solo, in order)
 
-**Update (2026-12-15):** the storefront now takes order requests with no prices ([decision 005](../decisions/005-order-requests.md)): Supabase-ready Postgres schema and migration, Google sign-in, My orders, and a phone inbox at `/admin/orders`. Still not built: CI, deploy, payments, OTP, Shiprocket, seller portal, the rest of M1.
+**Update (2026-12-15):** the storefront now takes order requests with no prices ([decision 005](../decisions/005-order-requests.md)): Supabase-ready Postgres schema and migration, no customer login (device cookie; Google for the owner only), My orders, and a phone inbox at `/admin/orders`. Still not built: CI, deploy, payments, OTP, Shiprocket, seller portal, the rest of M1.
 
 **Where we were (2026-12-09):** a demo storefront for 12 bikes exists, in Boodmo's layout ([decision 002](../decisions/002-multi-bike-boodmo-layout.md)). It ran ahead of M0 and M1: no database, CI, deploy, staff login or admin yet.
 
