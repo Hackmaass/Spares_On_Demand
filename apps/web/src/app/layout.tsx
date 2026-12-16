@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Header } from "@/components/header";
 import { LogoPart } from "@/components/logo";
 import { BikePicker } from "@/features/bike/picker";
+import { SHOW_PRICES } from "@/lib/flags";
 import { cartLines, savedBike } from "@/lib/session";
 import { s } from "@/lib/strings";
 import { describeBike, MODELS, pickerModels } from "@/server/bike";
@@ -30,7 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en-IN" className={archivo.variable}>
       <body className="flex min-h-dvh flex-col">
         <a href="#main" className="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50">{s.skip}</a>
-        <p className="bg-bar px-4 py-1.5 text-center text-xs text-bar-dim">{s.demo.bar}</p>
+        <p className="bg-bar px-4 py-1.5 text-center text-xs text-bar-dim">{SHOW_PRICES ? s.demo.bar : s.request.bar}</p>
         <Header count={cart.reduce((n, l) => n + l.q, 0)} bike={bike && { configId: bike.configId, label: bike.label, paint: bike.paint }} />
         <div key={saved ? `${saved.configId}.${saved.colourId}` : "none"} id="bike-sheet" popover="auto" className="sheet sm:!inset-0 sm:!m-auto sm:!h-fit sm:!max-w-md sm:!border-t-0 sm:!border-l-4 sm:!border-l-accent">
           <div className="mb-2 flex items-center justify-between gap-2">
@@ -59,7 +60,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </nav>
             <div className="space-y-3">
               <p>{s.footer.independent}</p>
-              <p>{s.footer.demo}</p>
+              <p>{SHOW_PRICES ? s.footer.demo : s.request.footer}</p>
             </div>
           </div>
           {/* the plate's own red banner: address and phone in white */}

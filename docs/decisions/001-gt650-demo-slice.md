@@ -12,7 +12,7 @@ The first build covers one bike, the Continental GT 650 BSVI, end to end on the 
 | Fitment | From the book. Tank and decal parts are tied to the paint they are listed under. "Superseded by" notes are quoted, never auto-applied | Distributor or service bulletin confirms backward compatibility |
 | Golden set | Provisional, read off the book | A mechanic's 50 checked pairs |
 | Bike, cart, last order | Cookies on the visitor's browser | Accounts (M3) |
-| Checkout | Validates the address, stores none of it, takes no money | Razorpay + orders (M3) |
+| Checkout | **Replaced by [005](005-order-requests.md)** (order requests saved to the database). Was: validated the address, stored none of it, took no money | Razorpay + orders (M3) |
 | Drawings | **Replaced by [003](003-publish-drawings.md):** committed in `apps/web/private/diagrams/` and shown in deploys | Legal answer on redrawing vs licensing |
 | Service basket | Common wear parts, not the official service schedule | We hold the schedule |
 

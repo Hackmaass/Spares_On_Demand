@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { addToCart, type AddState } from "@/app/actions";
 import { AddResult } from "@/components/add-to-cart";
 import { FitChip } from "@/components/fit";
+import { SHOW_PRICES } from "@/lib/flags";
 import { formatINR } from "@/lib/money";
 import { s } from "@/lib/strings";
 import type { FitState } from "@/server/fitment";
@@ -36,15 +37,17 @@ export function Basket({ lines }: { lines: KitLine[] }) {
                 <FitChip state={l.state} />
               </p>
             </div>
-            <p className="shrink-0 text-right">
-              <span className="block font-bold">{formatINR(l.price * l.qty)}</span>
-              <span className="text-xs text-dim">{s.demo.price}</span>
-            </p>
+            {SHOW_PRICES && (
+              <p className="shrink-0 text-right">
+                <span className="block font-bold">{formatINR(l.price * l.qty)}</span>
+                <span className="text-xs text-dim">{s.demo.price}</span>
+              </p>
+            )}
           </li>
         ))}
       </ul>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p>{s.kit.total} <strong className="text-2xl">{formatINR(total)}</strong></p>
+        {SHOW_PRICES ? <p>{s.kit.total} <strong className="text-2xl">{formatINR(total)}</strong></p> : <span />}
         <button className="btn btn-primary min-w-48" disabled={pending || !on.length}>
           {pending ? s.buy.adding : on.length ? s.kit.add(on.length) : s.kit.empty}
         </button>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SHOW_PRICES } from "@/lib/flags";
 import { formatINR, percentOff } from "@/lib/money";
 import { s } from "@/lib/strings";
 import { partFitment, qtyOn, type CategoryId, type Part } from "@/server/catalog";
@@ -29,17 +30,21 @@ export function PartCard({ part, bike, categoryId }: { part: Part; bike: BikeCon
         <p className="text-sm text-dim">{s.part.masked} <span className="partno">{maskPartNo(part.partNo)}</span></p>
         {/* with no bike chosen the list says so once, above the grid, instead of on every card */}
         {fit.state !== "NOBIKE" && <FitChip state={fit.state} splitAttr={fit.splitAttr} />}
-        <p className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
-          <span className="text-lg font-bold">{formatINR(offer.price)}</span>
-          {offer.mrp > offer.price && (
-            <>
-              <s className="text-sm text-dim"><span className="sr-only">{s.buy.mrp} </span>{formatINR(offer.mrp)}</s>
-              <span className="rounded bg-ground px-1.5 text-sm font-semibold">{s.buy.off(percentOff(offer.price, offer.mrp))}</span>
-            </>
-          )}
-        </p>
-        <p className="text-xs text-dim">{s.demo.price}</p>
-        <div className="w-full pt-1">
+        {SHOW_PRICES && (
+          <>
+            <p className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
+              <span className="text-lg font-bold">{formatINR(offer.price)}</span>
+              {offer.mrp > offer.price && (
+                <>
+                  <s className="text-sm text-dim"><span className="sr-only">{s.buy.mrp} </span>{formatINR(offer.mrp)}</s>
+                  <span className="rounded bg-ground px-1.5 text-sm font-semibold">{s.buy.off(percentOff(offer.price, offer.mrp))}</span>
+                </>
+              )}
+            </p>
+            <p className="text-xs text-dim">{s.demo.price}</p>
+          </>
+        )}
+        <div className={`w-full pt-1 ${SHOW_PRICES ? "" : "mt-auto"}`}>
           {direct ? (
             <AddToCart partNo={part.partNo} sellerId={offer.sellerId} qty={qtyOn(part, configId)} name={part.name} compact />
           ) : (

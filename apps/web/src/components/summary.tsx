@@ -1,8 +1,17 @@
+import { SHOW_PRICES } from "@/lib/flags";
 import { formatINR } from "@/lib/money";
 import { s } from "@/lib/strings";
 import type { PricedCart } from "@/server/cart";
 
 export function OrderSummary({ cart }: { cart: PricedCart }) {
+  if (!SHOW_PRICES)
+    return (
+      <section className="card p-4">
+        <h2 className="h2 mb-2">{s.cart.requestSummary}</h2>
+        <p className="flex justify-between"><span className="text-dim">{s.cart.items}</span><span className="font-bold">{cart.count}</span></p>
+        <p className="mt-2 text-sm text-dim">{s.request.summary}</p>
+      </section>
+    );
   return (
     <section className="card p-4">
       <h2 className="h2 mb-3">{s.cart.summary}</h2>

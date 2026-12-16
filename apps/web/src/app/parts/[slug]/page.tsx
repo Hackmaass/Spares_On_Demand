@@ -11,6 +11,7 @@ import { CategoryIcon } from "@/components/icons";
 import { PartGrid } from "@/components/part-card";
 import { PaintForm } from "@/features/bike/paint-form";
 import { DrawingThumb } from "@/features/diagram/thumb";
+import { SHOW_PRICES } from "@/lib/flags";
 import { formatINR, percentOff } from "@/lib/money";
 import { savedBike, savedPincode } from "@/lib/session";
 import { s } from "@/lib/strings";
@@ -121,30 +122,33 @@ export default async function PartPage({ params }: Props) {
             )}
           </section>
 
-          <section className="card p-4">
-            <form action={setPincode} className="flex items-end gap-2">
-              <div className="min-w-0 flex-1">
-                <label htmlFor="pincode" className="mb-1 block text-sm font-semibold">{s.buy.deliverTo}</label>
-                <input id="pincode" name="pincode" key={pin ?? ""} defaultValue={pin ?? ""} inputMode="numeric" autoComplete="postal-code" maxLength={6} pattern="[1-9][0-9]{5}" title={s.buy.badPincode} placeholder={s.buy.pincode} className="field" />
-              </div>
-              <button className="btn btn-outline">{s.buy.apply}</button>
-            </form>
-            {pin && <p className="mt-2 text-sm">{s.buy.deliveryTo(pin, offers[0].dispatchDays)}</p>}
-            <ul className="mt-3 space-y-2 text-sm text-dim">
-              <li className="flex gap-2"><Truck aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.5} />{s.buy.deliveryTerms(formatINR(DELIVERY_FEE), formatINR(FREE_DELIVERY_ABOVE))}</li>
-              <li className="flex gap-2"><ReceiptText aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.5} />{s.buy.gst}</li>
-            </ul>
-          </section>
+          {SHOW_PRICES && (
+            <section className="card p-4">
+              <form action={setPincode} className="flex items-end gap-2">
+                <div className="min-w-0 flex-1">
+                  <label htmlFor="pincode" className="mb-1 block text-sm font-semibold">{s.buy.deliverTo}</label>
+                  <input id="pincode" name="pincode" key={pin ?? ""} defaultValue={pin ?? ""} inputMode="numeric" autoComplete="postal-code" maxLength={6} pattern="[1-9][0-9]{5}" title={s.buy.badPincode} placeholder={s.buy.pincode} className="field" />
+                </div>
+                <button className="btn btn-outline">{s.buy.apply}</button>
+              </form>
+              {pin && <p className="mt-2 text-sm">{s.buy.deliveryTo(pin, offers[0].dispatchDays)}</p>}
+              <ul className="mt-3 space-y-2 text-sm text-dim">
+                <li className="flex gap-2"><Truck aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.5} />{s.buy.deliveryTerms(formatINR(DELIVERY_FEE), formatINR(FREE_DELIVERY_ABOVE))}</li>
+                <li className="flex gap-2"><ReceiptText aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.5} />{s.buy.gst}</li>
+              </ul>
+            </section>
+          )}
 
         </div>
 
           <section aria-labelledby="offers" className="min-w-0 lg:col-start-1 lg:row-start-2">
-            <h2 id="offers" className="h2 mb-2">{s.buy.offers(offers.length)}</h2>
+            <h2 id="offers" className="h2 mb-2">{SHOW_PRICES ? s.buy.offers(offers.length) : s.buy.quoteTitle}</h2>
             {onBike.length > 0 && <p className="mb-2 text-sm text-dim">{s.buy.perBike(qty)}</p>}
             <ul className="space-y-3">
-              {offers.map((o, i) => (
+              {(SHOW_PRICES ? offers : offers.slice(0, 1)).map((o, i) => (
                 <li key={o.sellerId} className="card p-4">
-                  <dl className="mb-3 grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1">
+                  {!SHOW_PRICES && <p className="mb-3 text-sm text-dim">{s.buy.quoteNote}</p>}
+                  {SHOW_PRICES && <dl className="mb-3 grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1">
                     <dt className="text-sm text-dim">{s.buy.soldBy}</dt>
                     <dd className="text-right font-semibold">{o.sellerName}</dd>
                     <dt className="text-sm text-dim">{s.buy.price}</dt>
@@ -160,12 +164,12 @@ export default async function PartPage({ params }: Props) {
                     </dd>
                     <dt className="text-sm text-dim">{s.buy.dispatchLabel}</dt>
                     <dd className="text-right">{s.buy.dispatch(o.dispatchDays)}</dd>
-                  </dl>
+                  </dl>}
                   {/* remounted when the saved bike changes, so a ticked confirmation never carries over */}
-                  <AddToCart key={`${saved?.configId}.${saved?.colourId}`} partNo={part.partNo} sellerId={o.sellerId} qty={qty} name={`${part.name}, ${o.sellerName}`} withQty buyNow confirm={confirm}
+                  <AddToCart key={`${saved?.configId}.${saved?.colourId}`} partNo={part.partNo} sellerId={o.sellerId} qty={qty} name={SHOW_PRICES ? `${part.name}, ${o.sellerName}` : part.name} withQty buyNow confirm={confirm}
                     bar={i === 0 ? (
                       <>
-                        <span className="block text-lg leading-tight font-bold">{formatINR(o.price)}</span>
+                        {SHOW_PRICES && <span className="block text-lg leading-tight font-bold">{formatINR(o.price)}</span>}
                         <FitChip state={fit.state} splitAttr={fit.splitAttr} />
                       </>
                     ) : undefined} />

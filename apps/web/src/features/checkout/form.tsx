@@ -1,28 +1,32 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 import { placeOrder, type CheckoutState } from "@/app/actions";
 import { s } from "@/lib/strings";
-import type { AddressField, PaymentMethod } from "@/server/checkout";
+import type { OrderField } from "@/server/orders";
 
-const FIELDS: { name: Exclude<AddressField, "payment">; autoComplete: string; inputMode?: "numeric" | "tel"; maxLength: number; wide?: boolean }[] = [
+const FIELDS: { name: Exclude<OrderField, "note">; autoComplete: string; inputMode?: "numeric" | "tel"; maxLength: number; wide?: boolean }[] = [
   { name: "name", autoComplete: "name", maxLength: 60, wide: true },
-  { name: "phone", autoComplete: "tel-national", inputMode: "tel", maxLength: 10, wide: true },
+  { name: "phone", autoComplete: "tel-national", inputMode: "tel", maxLength: 20, wide: true },
   { name: "pincode", autoComplete: "postal-code", inputMode: "numeric", maxLength: 6 },
   { name: "city", autoComplete: "address-level2", maxLength: 40 },
   { name: "line1", autoComplete: "street-address", maxLength: 120, wide: true },
   { name: "state", autoComplete: "address-level1", maxLength: 40, wide: true },
 ];
 
-export function CheckoutForm({ methods }: { methods: readonly PaymentMethod[] }) {
-  const [state, action, pending] = useActionState(placeOrder, { errors: {}, values: {} } as CheckoutState);
+export function CheckoutForm({ initial }: { initial: Record<string, string> }) {
+  const [state, action, pending] = useActionState(placeOrder, { errors: {}, values: initial } as CheckoutState);
   const failed = Object.keys(state.errors).length > 0;
   // the submit button is far below the fields: take the buyer to the first wrong one
   const form = useRef<HTMLFormElement>(null);
-  useEffect(() => { form.current?.querySelector<HTMLElement>('input[aria-invalid="true"]')?.focus(); }, [state]);
+  useEffect(() => { form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(); }, [state]);
+  const note = state.errors.note;
   return (
     <form ref={form} action={action} noValidate className="space-y-4">
-      <p role="alert" className="font-semibold text-accent-strong">{failed ? s.checkout.fix : ""}</p>
+      <p role="alert" className="font-semibold text-accent-strong">
+        {failed ? s.checkout.fix : state.message === "too-many-new" ? <>{s.checkout.tooMany} <Link href="/account/orders" className="link">{s.checkout.myOrders}</Link></> : state.message === "signin" ? s.checkout.signedOut : ""}
+      </p>
       <fieldset className="card grid grid-cols-2 gap-3 p-4">
         <legend className="sr-only">{s.checkout.address}</legend>
         <p aria-hidden="true" className="h2 col-span-2">{s.checkout.address}</p>
@@ -34,17 +38,11 @@ export function CheckoutForm({ methods }: { methods: readonly PaymentMethod[] })
             {state.errors[f.name] && <p id={`${f.name}-error`} className="mt-1 text-sm text-accent-strong">{state.errors[f.name]}</p>}
           </div>
         ))}
-      </fieldset>
-      <fieldset aria-describedby={state.errors.payment ? "payment-error" : undefined} className="card p-4">
-        <legend className="sr-only">{s.checkout.payment}</legend>
-        <p aria-hidden="true" className="h2 mb-1">{s.checkout.payment}</p>
-        {methods.map((m) => (
-          <label key={m} className="flex min-h-12 cursor-pointer items-center gap-3">
-            <input type="radio" name="payment" value={m} defaultChecked={(state.values.payment ?? "upi") === m} className="size-5" />
-            {s.checkout.methods[m]}
-          </label>
-        ))}
-        {state.errors.payment && <p id="payment-error" className="text-sm text-accent-strong">{state.errors.payment}</p>}
+        <div className="col-span-2">
+          <label htmlFor="note" className="mb-1 block text-sm font-semibold">{s.checkout.note}</label>
+          <textarea id="note" name="note" rows={2} maxLength={300} defaultValue={state.values.note} aria-invalid={!!note} aria-describedby={note ? "note-error" : undefined} className="field" />
+          {note && <p id="note-error" className="mt-1 text-sm text-accent-strong">{note}</p>}
+        </div>
       </fieldset>
       <button className="btn btn-primary w-full sm:w-auto sm:min-w-64" disabled={pending}>{pending ? s.checkout.placing : s.checkout.place}</button>
     </form>

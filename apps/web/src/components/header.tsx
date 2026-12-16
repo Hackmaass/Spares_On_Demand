@@ -19,6 +19,7 @@ export function Header({ count, bike }: Props) {
     [bike ? `/bike/${bike.configId}/diagrams` : "/garage", s.nav.catalogue],
     ...(bike ? [[`/bike/${bike.configId}/service-kit`, s.nav.service] as [string, string]] : []),
     ["/garage", s.nav.garage],
+    ["/account/orders", s.nav.orders],
     ["/cart", s.nav.cart],
   ];
   const icon = "grid size-12 shrink-0 cursor-pointer place-items-center rounded-card hover:bg-ground";

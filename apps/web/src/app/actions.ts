@@ -1,12 +1,19 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { configById, parseSavedBike, serialiseBike } from "@/server/bike";
-import { addLine, priceCart, setQty, type CartLine } from "@/server/cart";
-import { checkAddress, demoOrder, type FieldErrors } from "@/server/checkout";
-import { COOKIE, cartLines } from "@/lib/session";
+import { after } from "next/server";
+import { signIn } from "@/auth";
+import { COOKIE, cartLines, savedBike } from "@/lib/session";
+import { siteOrigin } from "@/lib/site";
+import { currentUser, requireAdmin } from "@/lib/user";
+import { bikeContext, configById, describeBike, parseSavedBike, serialiseBike } from "@/server/bike";
+import { addLine, setQty, type CartLine } from "@/server/cart";
+import { customerConfirmation, newOrderAlert, sendEmail } from "@/server/notify";
+import { checkOrderForm, linesFromCart, ORDER_STATUSES, type OrderFieldErrors } from "@/server/orders";
+import { partByNumber } from "@/server/catalog";
+import { bestOffer } from "@/server/offers";
+import { createOrder, moveOrder, orderForCustomer, saveQuote } from "@/server/orders/store";
 
 const options = { httpOnly: true, sameSite: "lax", path: "/", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 30 } as const;
 
@@ -58,17 +65,81 @@ export async function setPincode(form: FormData) {
   else jar.delete(COOKIE.pin);
 }
 
-export type CheckoutState = { errors: FieldErrors; values: Record<string, string> };
+export type CheckoutState = { errors: OrderFieldErrors; values: Record<string, string>; message?: "too-many-new" | "signin" };
+
+/** `next` is where to land after Google; only a path on this site is accepted. */
+export async function signInWithGoogle(form: FormData) {
+  const next = String(form.get("next") ?? "/");
+  await signIn("google", { redirectTo: next.startsWith("/") && !next.startsWith("//") ? next : "/" });
+}
+
+/** Puts a past order's parts back in the cart (merging with what is there) and opens the cart. */
+export async function reorder(form: FormData) {
+  const user = await currentUser();
+  const order = user && (await orderForCustomer(String(form.get("order") ?? ""), user.email));
+  if (!order) return;
+  let cart = await cartLines();
+  for (const l of order.lines) {
+    const part = partByNumber(l.partNo);
+    const next = part && addLine(cart, l.partNo, bestOffer(part).sellerId, l.qty);
+    if (next) cart = next;
+  }
+  await writeCart(cart);
+  redirect("/cart");
+}
+
+export async function cancelOrder(form: FormData) {
+  const user = await currentUser();
+  const id = String(form.get("order") ?? "");
+  if (user) await moveOrder(id, "cancelled", "customer", user.email);
+  redirect(`/account/orders/${id}`);
+}
 
 export async function placeOrder(_previous: CheckoutState, form: FormData): Promise<CheckoutState> {
   const values = Object.fromEntries([...form.entries()].filter(([k]) => !k.startsWith("$")).map(([k, v]) => [k, String(v)]));
-  const checked = checkAddress(values);
+  const user = await currentUser();
+  if (!user) return { errors: {}, values, message: "signin" };
+  const checked = checkOrderForm(values);
   if (!checked.ok) return { errors: checked.errors, values };
-  const cart = priceCart(await cartLines(), null);
-  if (!cart.count) redirect("/cart");
-  const order = demoOrder(cart, checked.payment, randomUUID());
-  const jar = await cookies();
-  jar.set(COOKIE.order, JSON.stringify(order), options);
-  jar.delete(COOKIE.cart);
-  redirect(`/checkout/success/${order.id}`);
+
+  const saved = await savedBike();
+  const lines = linesFromCart(await cartLines(), bikeContext(saved));
+  if (!lines.length) redirect("/cart");
+  const result = await createOrder({ email: user.email, form: checked.data, bike: saved, lines });
+  if (!result.ok) {
+    if (result.reason === "empty") redirect("/cart");
+    return { errors: {}, values, message: result.reason };
+  }
+
+  // after the response, so the customer is not kept waiting for email; a failed email never fails the order
+  if (result.created) {
+    const origin = await siteOrigin();
+    const garage = describeBike(saved);
+    const bikeText = garage ? [garage.label, garage.paint].filter(Boolean).join(" · ") : null;
+    after(async () => {
+      const alert = newOrderAlert({ number: result.number, bike: bikeText, lines, link: `${origin}/admin/orders/${result.id}` });
+      await sendEmail({ to: (process.env.ORDER_ALERT_EMAILS ?? "").split(",").map((e) => e.trim()).filter(Boolean), ...alert });
+      await sendEmail({ to: [user.email], ...customerConfirmation({ number: result.number, link: `${origin}/account/orders/${result.id}` }) });
+    });
+  }
+  (await cookies()).delete(COOKIE.cart);
+  redirect(`/checkout/success/${result.id}`);
+}
+
+// Every admin action checks the admin login itself: a layout check does not protect a direct call to an action.
+export async function setOrderStatus(form: FormData) {
+  await requireAdmin();
+  const id = String(form.get("order") ?? "");
+  const to = ORDER_STATUSES.find((st) => st === form.get("to"));
+  if (to) await moveOrder(id, to, "client");
+  redirect(`/admin/orders/${id}`);
+}
+
+export type QuoteState = { status: "idle" | "saved" | "error" };
+
+export async function saveOrderQuote(_previous: QuoteState, form: FormData): Promise<QuoteState> {
+  await requireAdmin();
+  const raw = String(form.get("quote") ?? "").trim();
+  const saved = await saveQuote(String(form.get("order") ?? ""), raw === "" ? null : Number(raw), String(form.get("message") ?? ""));
+  return { status: saved ? "saved" : "error" };
 }
