@@ -58,7 +58,7 @@ export function PartCard({ part, bike, categoryId }: { part: Part; bike: BikeCon
 }
 
 /** One line per part for long lists: name, number, fit, one quiet action. `place` says where it sits, when the list isn't grouped. */
-export function PartRow({ part, bike, place }: { part: Part; bike: BikeContext | null; place?: string }) {
+export function PartRow({ part, bike, place, anyBike = false }: { part: Part; bike: BikeContext | null; place?: string; anyBike?: boolean }) {
   const offer = bestOffer(part);
   const fit = partFitment(part, bike);
   return (
@@ -74,7 +74,8 @@ export function PartRow({ part, bike, place }: { part: Part; bike: BikeContext |
         </p>
       </div>
       {SHOW_PRICES && <span className="font-bold">{formatINR(offer.price)}</span>}
-      {fit.state === "FITS" ? (
+      {/* shopping without a bike is a choice (several bikes in one order): then Add is open, and the part page still shows the fit */}
+      {fit.state === "FITS" || (anyBike && fit.state === "NOBIKE") ? (
         <AddToCart partNo={part.partNo} sellerId={offer.sellerId} qty={qtyOn(part, bike?.candidates[0])} name={part.name} compact quiet />
       ) : (
         <Link href={`/parts/${part.slug}`} className="btn btn-quiet" aria-label={`${s.buy.view}: ${part.name}`}>{s.buy.view}</Link>
@@ -83,10 +84,10 @@ export function PartRow({ part, bike, place }: { part: Part; bike: BikeContext |
   );
 }
 
-export function PartRows({ parts, bike, showPlace, categoryId }: { parts: Part[]; bike: BikeContext | null; showPlace?: boolean; categoryId?: CategoryId }) {
+export function PartRows({ parts, bike, showPlace, categoryId, anyBike }: { parts: Part[]; bike: BikeContext | null; showPlace?: boolean; categoryId?: CategoryId; anyBike?: boolean }) {
   return (
     <ul className="card row-list px-3">
-      {parts.map((p) => <PartRow key={p.partNo} part={p} bike={bike} place={showPlace ? placeOf(p, bike?.candidates[0], categoryId) : undefined} />)}
+      {parts.map((p) => <PartRow key={p.partNo} part={p} bike={bike} anyBike={anyBike} place={showPlace ? placeOf(p, bike?.candidates[0], categoryId) : undefined} />)}
     </ul>
   );
 }

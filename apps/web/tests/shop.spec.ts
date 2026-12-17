@@ -224,3 +224,43 @@ test("service kit, listings, every book, empty and error states", async ({ page,
   expect((await page.request.get(`/api/drawings/${GT}/..%2F..%2F..%2Fpackage.json`)).status()).toBe(404);
   expect((await page.request.get("/api/drawings/..%2F../package.json")).status()).toBe(404);
 });
+
+test("a drawing opens full screen like a photo: double-tap zooms, a ring chooses, Esc and Back close", async ({ page, context, isMobile }) => {
+  test.skip(!isMobile, "phone only");
+  await saveBike(context, GT);
+  await page.goto(`${BIKE}/diagrams/clutch`);
+  const scale = () => page.evaluate(() => Number(/scale\(([\d.]+)\)/.exec((document.querySelector("dialog .origin-top-left") as HTMLElement).style.transform)?.[1]));
+  await page.getByRole("button", { name: "Open the drawing full screen" }).tap();
+  const viewer = page.locator("dialog");
+  await expect(viewer).toBeVisible();
+  expect(await scale()).toBe(1); // opens on the whole drawing, not a cropped corner
+  await page.touchscreen.tap(180, 300);
+  await page.touchscreen.tap(180, 300);
+  await expect.poll(scale).toBeGreaterThan(2);
+  await page.touchscreen.tap(180, 300);
+  await page.touchscreen.tap(180, 300);
+  await expect.poll(scale).toBe(1);
+  await viewer.getByRole("button", { name: "Key 2", exact: true }).tap();
+  await expect(page).toHaveURL(/h=2/);
+  await expect(viewer.getByRole("button", { name: /^Add to cart/ }).first()).toBeVisible(); // the chosen part and its one action
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+  // Back closes it too, and stays on the page
+  await page.getByRole("button", { name: "Open the drawing full screen" }).tap();
+  await expect(viewer).toBeVisible();
+  await page.goBack();
+  await expect(viewer).toHaveCount(0);
+  await expect(page).toHaveURL(/diagrams\/clutch/);
+});
+
+test("shopping without a bike is a choice: the site stops asking, and a list can add straight away", async ({ page }) => {
+  await page.goto("/c/brakes");
+  await page.getByRole("button", { name: "Select bike" }).first().click();
+  await page.getByRole("button", { name: "Shop without a bike" }).click();
+  await expect(page.locator("header").getByText("Any bike")).toBeVisible();
+  await page.goto("/c/brakes");
+  await expect(page.getByText("Shopping without a bike.")).toBeVisible();
+  await page.locator("main").getByRole("link", { name: /\d+ parts?$/ }).first().click();
+  await page.locator("main").getByRole("button", { name: /^Add to cart/ }).first().click();
+  await expect(added(page)).toBeVisible();
+});

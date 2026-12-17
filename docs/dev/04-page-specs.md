@@ -82,7 +82,7 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 ## 7. Diagram groups and viewer
 **Job:** find a part by where it sits, without knowing its name.
 - `/bike/[configId]/diagrams`: groups (Engine, Frame & body, Electricals, Brakes & wheels, Transmission, Fuel & exhaust) → figure thumbnails with titles. Groups start folded with a section count; the bike page's category tile opens its group (`?c=`) and the filter box opens the groups it matches. In the viewer, row Add buttons are outlined; the red Add is the phone bar for the chosen part
-- **Viewer:** desktop = diagram left (zoom/pan), table right; mobile = diagram on top (pinch-zoom), table below as a bottom sheet that expands
+- **Viewer:** desktop = diagram left, table right. The drawing is always shown whole (no scrolling inside it); tap it to open it **full screen** (decision 009): pinch, double-tap, drag with momentum, flick sideways for the next drawing, flick down or Esc or Back to close; every number is a ring you can hit. Under it a **bottom sheet with three heights** (the chosen part and its one red Add / half the list / the whole list); choosing from the list centres that number and drops the sheet. Zoom buttons stay for people who cannot pinch
 - Table columns: No. · Part (name + part no.) · Qty · Fitment · Price · Add
 - Tap hotspot ↔ highlight row (two-way); `?h=` in the URL; arrow keys move between hotspots
 - Mouse over a row or hotspot previews the pair without changing the selection or the URL; nothing sticks on touch
@@ -103,6 +103,7 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 **Events:** `service_kit_viewed`, `kit_added {lines, value}`
 
 ## 9. My Garage and add-bike flow
+**Shop without a bike (2026-12-17):** the bike sheet and My Garage offer "Shop without a bike", remembered in the same cookie as `none`. The site stops asking for a bike (header says "Any bike"), lists show every bike's parts, and list rows may Add straight away; the part page still says whether it fits a bike you choose. A buyer who wants a fit check picks a bike at any time.
 **Job:** save my bikes once; the whole site adapts.
 - Garage: bike cards (photo, nickname, config summary, odometer, "Active" toggle, service due) + "Add a bike"
 - **Add-bike flow** (sheet on mobile, modal on desktop), three tabs:

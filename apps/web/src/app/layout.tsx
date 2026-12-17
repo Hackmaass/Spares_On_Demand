@@ -8,7 +8,8 @@ import { SocialLinks } from "@/components/social";
 import { BikePicker } from "@/features/bike/picker";
 import { SHOW_PRICES } from "@/lib/flags";
 import { INDEXABLE, SITE_URL } from "@/lib/seo";
-import { cartLines, savedBike } from "@/lib/session";
+import { removeBike } from "@/app/actions";
+import { cartLines, noBikeChosen, savedBike } from "@/lib/session";
 import { s } from "@/lib/strings";
 import { describeBike, MODELS, pickerModels } from "@/server/bike";
 import { ABOUT_READY } from "@/server/about";
@@ -32,20 +33,26 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover", interactiveWidget: "resizes-content" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [saved, cart] = await Promise.all([savedBike(), cartLines()]);
+  const [saved, cart, anyBike] = await Promise.all([savedBike(), cartLines(), noBikeChosen()]);
   const bike = describeBike(saved);
   return (
     <html lang="en-IN" className={archivo.variable}>
       <body className="flex min-h-dvh flex-col">
         <a href="#main" className="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50">{s.skip}</a>
         <p className="bg-bar px-4 py-1.5 text-center text-xs text-balance text-bar-dim">{SHOW_PRICES ? s.demo.bar : s.request.bar}</p>
-        <Header count={cart.reduce((n, l) => n + l.q, 0)} bike={bike && { configId: bike.configId, label: bike.label, paint: bike.paint }} />
-        <div key={saved ? `${saved.configId}.${saved.colourId}` : "none"} id="bike-sheet" popover="auto" className="sheet sm:!inset-0 sm:!m-auto sm:!h-fit sm:!max-w-md sm:!border-t-0 sm:!border-l-4 sm:!border-l-accent">
+        <Header count={cart.reduce((n, l) => n + l.q, 0)} bike={bike && { configId: bike.configId, label: bike.label, paint: bike.paint }} anyBike={anyBike} />
+        <div key={saved ? `${saved.configId}.${saved.colourId}` : anyBike ? "any" : "none"} id="bike-sheet" popover="auto" className="sheet sm:!inset-0 sm:!m-auto sm:!h-fit sm:!max-w-md sm:!border-t-0 sm:!border-l-4 sm:!border-l-accent">
           <div className="mb-2 flex items-center justify-between gap-2">
             <p className="h2">{s.picker.title}</p>
             <button type="button" popoverTarget="bike-sheet" popoverTargetAction="hide" className="grid size-12 cursor-pointer place-items-center" aria-label={s.close}><X aria-hidden="true" /></button>
           </div>
           <BikePicker models={pickerModels()} idPrefix="sheet" initial={saved ?? undefined} />
+          {!anyBike && (
+            <form action={removeBike} className="mt-3 border-t border-line pt-3">
+              <button className="btn btn-quiet w-full">{s.bike.shopWithout}</button>
+              <p className="mt-2 text-sm text-dim">{s.bike.shopWithoutNote}</p>
+            </form>
+          )}
         </div>
         <main id="main" className="flex-1 pb-12">{children}</main>
         <footer className="on-bar bg-bar text-sm text-bar-dim">

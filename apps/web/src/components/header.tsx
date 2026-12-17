@@ -7,9 +7,9 @@ import { s } from "@/lib/strings";
 import { LogoPart } from "./logo";
 import { SearchForm } from "./search-form";
 
-type Props = { count: number; bike: { configId: string; label: string; paint?: string } | null };
+type Props = { count: number; bike: { configId: string; label: string; paint?: string } | null; anyBike?: boolean };
 
-export function Header({ count, bike }: Props) {
+export function Header({ count, bike, anyBike = false }: Props) {
   const path = usePathname();
   // as on Boodmo: the search row is open on the home and search pages, an icon elsewhere on phones
   const openSearch = path === "/" || path === "/search";
@@ -53,8 +53,8 @@ export function Header({ count, bike }: Props) {
         <span className="shell flex min-h-12 items-center gap-3 px-4 text-sm">
           <Motorbike aria-hidden="true" className="size-5 shrink-0 text-bar-dim" />
           <span className="hidden shrink-0 text-xs font-bold tracking-[0.1em] text-bar-dim uppercase [font-stretch:112%] sm:inline">{s.header.yourBike}</span>
-          <span className="min-w-0 flex-1 py-1.5 text-left font-semibold [overflow-wrap:anywhere]">{bike ? (bike.paint ? `${bike.label} · ${bike.paint}` : bike.label) : s.header.selectBike}</span>
-          <span className="flex shrink-0 items-center gap-1 font-semibold"><span className="hidden underline underline-offset-4 min-[430px]:inline">{bike ? s.header.change : ""}</span><ChevronDown aria-hidden="true" className="size-4 text-bar-dim" /></span>
+          <span className="min-w-0 flex-1 py-1.5 text-left font-semibold [overflow-wrap:anywhere]">{bike ? (bike.paint ? `${bike.label} · ${bike.paint}` : bike.label) : anyBike ? s.header.anyBike : s.header.selectBike}</span>
+          <span className="flex shrink-0 items-center gap-1 font-semibold"><span className="hidden underline underline-offset-4 min-[430px]:inline">{bike || anyBike ? s.header.change : ""}</span><ChevronDown aria-hidden="true" className="size-4 text-bar-dim" /></span>
         </span>
       </button>
 

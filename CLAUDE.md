@@ -25,7 +25,7 @@ Full detail: `docs/dev/02-ux-guidelines.md` §10.
 - Brief constraint to pass impeccable: *follow Boodmo's structure strictly (docs/dev/01 §4), light mode first, professional and premium, no animation, our own identity*
 - After scaffolding (M0), run `/impeccable hooks on` once so the design detector runs automatically after every UI edit. If `/impeccable hooks status` shows it off, turn it back on
 - Before merging UI: `/impeccable audit` + `impeccable detect` on changed files; `/impeccable polish` before launch; `/impeccable critique` on bike picker, product page and checkout
-- Supporting skills: `frontend-design` (intentional, non-template choices), `ui-ux-pro-max` (UX rule lookups `--domain ux` + pre-delivery checklist), `emil:mobile-native` for mobile feel. No animation (user, 2026-12-09)
+- Supporting skills: `frontend-design` (intentional, non-template choices), `ui-ux-pro-max` (UX rule lookups `--domain ux` + pre-delivery checklist), `emil:mobile-native` for mobile feel. No animation (user, 2026-12-09), except the narrow gesture exception in `docs/decisions/009-photo-style-drawing-viewer.md`
 - Page specs (sections, states, events) are in `docs/dev/04-page-specs.md`. Build every state: empty, loading, error, overlong text
 
 ## Engineering conventions

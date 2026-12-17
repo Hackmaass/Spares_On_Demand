@@ -28,8 +28,9 @@ export async function saveBike(form: FormData) {
   if (form.get("go") === "bike") redirect(`/bike/${configId}`);
 }
 
+/** "Shop without a bike": remembered, so the site stops asking for one. parseSavedBike reads "none" as no bike. */
 export async function removeBike() {
-  (await cookies()).delete(COOKIE.bike);
+  (await cookies()).set(COOKIE.bike, "none", options);
 }
 
 export type AddState = { status: "idle" | "added" | "full" | "failed"; at: number };
