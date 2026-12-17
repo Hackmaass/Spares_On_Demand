@@ -53,6 +53,7 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 ## 5. Category listing (`/c/[category]` and `/c/[category]/[configId]`)
 **Job:** browse a category for a bike. Same layout as search results, with a breadcrumb `Classic 350 › Brakes › Brake pads`, the subcategory chips row, and a short SEO intro (collapsed on mobile).
 **Logic:** without a bike in the URL or garage, show all parts with "Fits N bikes" chips and a sticky "Add your bike to filter" bar.
+**Grouped (2026-12-17, see decision 008):** a category opens as a list of *places on the bike* (the drawing section names, A to Z, with part counts); one place opens that group's parts (`?g=`), A to Z, fasteners last. Search stays one ranked list. List rows are compact: name, masked number, fit chip, one outlined action. Add appears only when the fit is certain (FITS); with no bike or a doubtful fit the row says View part, and one bar asks for the bike.
 
 ## 6. Product (part) page (`/parts/[partSlug]`) ★
 **Job:** be sure it fits, then buy it from the best seller.
@@ -80,8 +81,8 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 
 ## 7. Diagram groups and viewer
 **Job:** find a part by where it sits, without knowing its name.
-- `/bike/[configId]/diagrams`: groups (Engine, Frame & body, Electricals, Brakes & wheels, Transmission, Fuel & exhaust) → figure thumbnails with titles
-- **Viewer:** desktop = diagram left (zoom/pan), table right; mobile = diagram on top (pinch-zoom), table below as a bottom sheet that expands
+- `/bike/[configId]/diagrams`: groups (Engine, Frame & body, Electricals, Brakes & wheels, Transmission, Fuel & exhaust) → figure thumbnails with titles. Groups start folded with a section count; the bike page's category tile opens its group (`?c=`) and the filter box opens the groups it matches. In the viewer, row Add buttons are outlined; the red Add is the phone bar for the chosen part
+- **Viewer:** desktop = diagram left, table right. The drawing is always shown whole (no scrolling inside it); tap it to open it **full screen** (decision 009): pinch, double-tap, drag with momentum, flick sideways for the next drawing, flick down or Esc or Back to close; every number is a ring you can hit. Under it a **bottom sheet with three heights** (the chosen part and its one red Add / half the list / the whole list); choosing from the list centres that number and drops the sheet. Zoom buttons stay for people who cannot pinch
 - Table columns: No. · Part (name + part no.) · Qty · Fitment · Price · Add
 - Tap hotspot ↔ highlight row (two-way); `?h=` in the URL; arrow keys move between hotspots
 - Mouse over a row or hotspot previews the pair without changing the selection or the URL; nothing sticks on touch
@@ -102,6 +103,7 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 **Events:** `service_kit_viewed`, `kit_added {lines, value}`
 
 ## 9. My Garage and add-bike flow
+**Shop without a bike (2026-12-17):** the bike sheet and My Garage offer "Shop without a bike", remembered in the same cookie as `none`. The site stops asking for a bike (header says "Any bike"), lists show every bike's parts, and list rows may Add straight away; the part page still says whether it fits a bike you choose. A buyer who wants a fit check picks a bike at any time.
 **Job:** save my bikes once; the whole site adapts.
 - Garage: bike cards (photo, nickname, config summary, odometer, "Active" toggle, service due) + "Add a bike"
 - **Add-bike flow** (sheet on mobile, modal on desktop), three tabs:

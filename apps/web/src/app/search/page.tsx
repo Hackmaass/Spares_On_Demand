@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { CategoryGrid } from "@/components/category-grid";
 import { Crumbs } from "@/components/crumbs";
 import { Listing, type ListQuery } from "@/components/listing";
-import { savedBike } from "@/lib/session";
+import { noBikeChosen, savedBike } from "@/lib/session";
 import { PRIVATE } from "@/lib/seo";
 import { s } from "@/lib/strings";
 import { bikeContext } from "@/server/bike";
@@ -30,7 +30,7 @@ export default async function Search({ searchParams }: { searchParams: Promise<L
         </p>
       )}
       {found ? (
-        <Listing parts={result.parts} bike={bike} query={{ ...query, q }} path="/search" categoryFilter />
+        <Listing parts={result.parts} bike={bike} query={{ ...query, q }} path="/search" categoryFilter anyBike={await noBikeChosen()} />
       ) : (
         <>
           <p className="mb-4 max-w-prose text-dim">{q ? s.list.emptyBody : s.list.startBody}</p>

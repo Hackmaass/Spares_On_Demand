@@ -4,6 +4,7 @@ import { formatINR, percentOff } from "@/lib/money";
 import { s } from "@/lib/strings";
 import { partFitment, qtyOn, type CategoryId, type Part } from "@/server/catalog";
 import type { BikeContext } from "@/server/fitment";
+import { placeOf } from "@/server/catalog/list";
 import { bestOffer } from "@/server/offers";
 import { AddToCart } from "./add-to-cart";
 import { FitChip } from "./fit";
@@ -16,8 +17,8 @@ export function PartCard({ part, bike, categoryId }: { part: Part; bike: BikeCon
   const offer = bestOffer(part);
   const fit = partFitment(part, bike);
   const configId = bike?.candidates[0];
-  // an uncertain or wrong fit is never added from a list: the product page asks first
-  const direct = fit.state === "FITS" || fit.state === "NOBIKE";
+  // an uncertain, wrong or unknown fit is never added from a list: the product page asks first
+  const direct = fit.state === "FITS";
   return (
     <li className="card flex min-w-0 gap-3 p-3 sm:flex-col">
       <div className="grid size-20 shrink-0 place-items-center rounded-card bg-ground text-edge sm:h-32 sm:w-full" aria-hidden="true">
@@ -53,6 +54,41 @@ export function PartCard({ part, bike, categoryId }: { part: Part; bike: BikeCon
         </div>
       </div>
     </li>
+  );
+}
+
+/** One line per part for long lists: name, number, fit, one quiet action. `place` says where it sits, when the list isn't grouped. */
+export function PartRow({ part, bike, place, anyBike = false }: { part: Part; bike: BikeContext | null; place?: string; anyBike?: boolean }) {
+  const offer = bestOffer(part);
+  const fit = partFitment(part, bike);
+  return (
+    <li className="flex min-w-0 items-center gap-3 py-2">
+      <div className="min-w-0 flex-1">
+        <Link href={`/parts/${part.slug}`} className="flex min-h-12 items-center font-semibold break-words hover:text-accent">
+          <span className="line-clamp-2">{part.name}</span>
+        </Link>
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-dim">
+          <span>{s.part.masked} <span className="partno">{maskPartNo(part.partNo)}</span></span>
+          {place && <span>{place}</span>}
+          {fit.state !== "NOBIKE" && <FitChip state={fit.state} splitAttr={fit.splitAttr} />}
+        </p>
+      </div>
+      {SHOW_PRICES && <span className="font-bold">{formatINR(offer.price)}</span>}
+      {/* shopping without a bike is a choice (several bikes in one order): then Add is open, and the part page still shows the fit */}
+      {fit.state === "FITS" || (anyBike && fit.state === "NOBIKE") ? (
+        <AddToCart partNo={part.partNo} sellerId={offer.sellerId} qty={qtyOn(part, bike?.candidates[0])} name={part.name} compact quiet />
+      ) : (
+        <Link href={`/parts/${part.slug}`} className="btn btn-quiet" aria-label={`${s.buy.view}: ${part.name}`}>{s.buy.view}</Link>
+      )}
+    </li>
+  );
+}
+
+export function PartRows({ parts, bike, showPlace, categoryId, anyBike }: { parts: Part[]; bike: BikeContext | null; showPlace?: boolean; categoryId?: CategoryId; anyBike?: boolean }) {
+  return (
+    <ul className="card row-list px-3">
+      {parts.map((p) => <PartRow key={p.partNo} part={p} bike={bike} anyBike={anyBike} place={showPlace ? placeOf(p, bike?.candidates[0], categoryId) : undefined} />)}
+    </ul>
   );
 }
 

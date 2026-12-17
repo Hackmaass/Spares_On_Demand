@@ -27,9 +27,9 @@
 
 html { color-scheme: light; background: var(--color-ground); scroll-padding-top: 8rem; overflow-y: scroll; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* an open sheet or menu holds the page still behind it */
-html:has(:is(.sheet, .drawer):popover-open) { overflow: hidden; }
+html:has(:is(.sheet, .drawer):popover-open, dialog[open]) { overflow: hidden; }
 a, button, summary, label { touch-action: manipulation; }
-button, .btn { -webkit-user-select: none; user-select: none; }
+button, .btn, summary { -webkit-user-select: none; user-select: none; }
 /* the tap highlight is off, so this is what shows a finger landed. Instant: nothing moves */
 :where(a[href], button, summary):active { opacity: 0.65; }
 body { color: var(--color-ink); font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
@@ -81,6 +81,14 @@ a { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
   .fit-NOBIKE { background: var(--color-ground); color: var(--color-dim); }
 
   .row-list > * + * { border-top: 1px solid var(--color-line); }
+
+  /* a tappable number on the full-screen drawing. It keeps one size on screen whatever the zoom (--s is the zoom):
+     a small dot when the whole drawing is in view, a ring once you are in close, with a 48px hit area either way */
+  .pin { position: absolute; display: grid; place-items: center; width: 3rem; height: 3rem; translate: -50% -50%; scale: calc(1 / var(--s, 1)); cursor: pointer; }
+  .pin::before { content: ""; width: clamp(0.75rem, calc(0.6rem + (var(--s, 1) - 1) * 0.75rem), 1.9rem); aspect-ratio: 1; border-radius: 9999px; border: 2px solid var(--color-accent); background: rgb(255 255 255 / 0.55); }
+  .pin[aria-pressed="true"]::before { background: var(--color-accent); border-color: #fff; box-shadow: 0 0 0 2px var(--color-accent); }
+  .pin:focus-visible { outline: none; }
+  .pin:focus-visible::before { outline: 3px solid var(--color-ink); outline-offset: 3px; }
 
   /* the signature slab: red field whose lower edge sweeps like the bike's tail */
   .hero { background: var(--color-accent); color: #fff; clip-path: polygon(0 0, 100% 0, 100% 93%, 62% 100%, 0 100%); padding-block: 1.5rem 3.5rem; }

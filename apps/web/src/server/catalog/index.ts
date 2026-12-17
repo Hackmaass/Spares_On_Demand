@@ -93,7 +93,7 @@ export const occurrencesOn = (part: Part, configId: string) => part.occurrences.
 /** How many one bike uses, read from that bike's own book. Without a bike we don't know, so 1. */
 export const qtyOn = (part: Part, configId?: string) => (configId ? (occurrencesOn(part, configId)[0]?.qty ?? 1) : 1);
 
-const HARDWARE = /\b(washer|screr?w|bolt|nut|circlip|clip|o[\s-]?ring|strap|split pin|rivet)\b/i;
+export const HARDWARE = /\b(washer|screr?w|bolt|nut|circlip|clip|o[\s-]?ring|strap|split pin|rivet)\b/i;
 
 /** In the book's order, with fasteners last: nobody opens "Brakes" looking for a washer. */
 export const partsInCategory = (id: CategoryId, configId?: string) =>

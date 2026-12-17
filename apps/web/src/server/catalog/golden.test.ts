@@ -6,6 +6,12 @@ import {
 
 // PROVISIONAL golden set: read off the parts books by the importer, NOT yet checked by a mechanic
 // (docs/dev/09 §1). Replace with the mechanic's 50 pairs before launch.
+// the bikes read from the two combined books (tools/import_combined.py)
+const BOOKS_COMBINED = [
+  "bullet-350-uce-ks", "bullet-350-uce-es", "electra-350-uce-es", "classic-350-uce", "classic-500-efi-uce",
+  "bullet-350-std", "deluxe-dlx", "machismo-mac", "campus-cam", "electra-4s-ks", "electra-4s-es", "electra-5s-ks", "electra-5s-es",
+  "bullet-500", "lightning-500", "lightning-535", "lightning-535-es", "machismo-a350", "machismo-a500", "thunderbird-ks", "thunderbird-es",
+];
 const GT = "continental-gt-650-bs6";
 const INT = "interceptor-650-bs6";
 const FIREBALL = "meteor-350-fireball";
@@ -41,6 +47,40 @@ const GOLDEN: [partNo: string, configId: string, paint: string | undefined, expe
   ["888469", "himalayan-bs6", undefined, "FITS"],
   ["RLX00455/A", GT, undefined, "CHECK"], // "BS_IV" silencer inside the BS6 book
   ["888115", "bullet-350-es-bs6", undefined, "CHECK"],
+  // UCE 2015 book, read off its rendered pages: p41 (01-55), p99 (02-50), p319 (09-40). One part number per bike column
+  ["859034", "bullet-350-uce-ks", undefined, "FITS"],
+  ["859034", "electra-350-uce-es", undefined, "FITS"],
+  ["859034", "classic-350-uce", undefined, "FITS"],
+  ["859034", "classic-500-efi-uce", undefined, "NO"], // the 500 has its own head, 859036
+  ["859036", "classic-500-efi-uce", undefined, "FITS"],
+  ["859036", "classic-350-uce", undefined, "NO"],
+  ["888106", "bullet-350-uce-es", undefined, "FITS"],
+  ["888106", "classic-500-efi-uce", undefined, "FITS"],
+  ["888111", "classic-500-efi-uce", undefined, "NO"], // 350cc valve kit; the 500 uses 888113
+  ["888113", "classic-500-efi-uce", undefined, "FITS"],
+  ["873083", "classic-500-efi-uce", undefined, "CHECK"], // Desert Storm air filter box: 500 only, and colour-specific
+  ["873083", "classic-350-uce", undefined, "NO"],
+  ["320678", "electra-350-uce-es", undefined, "CHECK"], // Dark Silver touch-up paint, listed under Electra only; colour-specific
+  ["320678", "bullet-350-uce-ks", undefined, "NO"],
+  // Retired-models book, read off rendered p62 (02-25 Crank Shaft Assembly): a bullet under every model the part fits
+  ["140118/6", "campus-cam", undefined, "FITS"], // key 21 fits all 16 columns
+  ["140118/6", "thunderbird-es", undefined, "FITS"],
+  ["140011/4", "bullet-350-std", undefined, "FITS"], // key 22 stops at Lightning 535 ES
+  ["140011/4", "lightning-535-es", undefined, "FITS"],
+  ["140011/4", "machismo-a350", undefined, "NO"],
+  ["140011/4", "thunderbird-es", undefined, "NO"],
+  ["570193/B", "machismo-a350", undefined, "FITS"], // key 23: Machismo A350, A500 and both Thunderbirds only
+  ["570193/B", "machismo-a500", undefined, "FITS"],
+  ["570193/B", "thunderbird-ks", undefined, "FITS"],
+  ["570193/B", "bullet-350-std", undefined, "NO"],
+  ["570193/B", "electra-4s-es", undefined, "NO"],
+  ["570193/B", "lightning-535-es", undefined, "NO"],
+  ["502042/A", "thunderbird-ks", undefined, "CHECK"], // key 28 is a different shaft per model; this one's text says "Thunderbird 05-KS", a narrower variant than the column
+  ["502042/A", "thunderbird-es", undefined, "NO"],
+  ["502001/A", "thunderbird-es", undefined, "FITS"],
+  ["502001/A", "thunderbird-ks", undefined, "NO"],
+  ["500214F", "thunderbird-ks", undefined, "CHECK"], // "Drive shaft - T1": text names a variant the columns do not
+  ["500214F", "thunderbird-es", undefined, "NO"],
 ];
 
 describe("fitment golden set", () => {
@@ -53,6 +93,14 @@ describe("fitment golden set", () => {
 });
 
 describe("imported books", () => {
+  it("lists every bike of the UCE and retired-models books once, with its own number of sections", () => {
+    const ids = CONFIGS.map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.filter((id) => BOOKS_COMBINED.includes(id))).toHaveLength(21);
+  });
+  it("keeps the UCE book's withdrawn (greyed) number out of the catalogue", () => {
+    expect(partByNumber("571108/A")).toBeUndefined(); // 01-55 key A10, printed light grey under Classic 500 EFI
+  });
   it("holds one book per bike", () => {
     for (const c of CONFIGS) expect(figuresFor(c.id).length, c.id).toBeGreaterThan(30);
   });

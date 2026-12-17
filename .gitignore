@@ -10,3 +10,6 @@ node_modules/
 .impeccable/config.local.json
 .superpowers/
 .pglite*
+
+# python bytecode from tools/
+__pycache__/
