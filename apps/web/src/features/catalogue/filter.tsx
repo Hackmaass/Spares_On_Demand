@@ -11,7 +11,11 @@ export function Filter({ id, label, empty, children }: { id: string; label: stri
     const q = value.trim().toLowerCase();
     const items = [...(box.current?.querySelectorAll<HTMLElement>("[data-name]") ?? [])];
     for (const el of items) el.hidden = !el.dataset.name!.includes(q);
-    for (const group of box.current?.querySelectorAll<HTMLElement>("[data-group]") ?? []) group.hidden = !group.querySelector("[data-name]:not([hidden])");
+    for (const group of box.current?.querySelectorAll<HTMLElement>("[data-group]") ?? []) {
+      group.hidden = !group.querySelector("[data-name]:not([hidden])");
+      // a folded group that matches opens; clearing the box puts each back as it was
+      if (group instanceof HTMLDetailsElement) group.open = q ? true : group.dataset.open === "1";
+    }
     setNone(items.length > 0 && items.every((el) => el.hidden));
   };
   return (

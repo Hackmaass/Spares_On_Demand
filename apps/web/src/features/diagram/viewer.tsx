@@ -20,10 +20,10 @@ const sideBySide = () => window.matchMedia("(width >= 80rem)").matches;
 const PHONE_ZOOM = 3;
 
 /** One key's action: add when the fit is certain, otherwise open the part and decide there. */
-function Action({ row }: { row: ViewRow }) {
+function Action({ row, quiet = false }: { row: ViewRow; quiet?: boolean }) {
   if (!row.partNo || !row.sellerId || row.price === null) return null;
   return row.state === "FITS" ? (
-    <AddToCart partNo={row.partNo} sellerId={row.sellerId} qty={row.qty} name={row.name} compact />
+    <AddToCart partNo={row.partNo} sellerId={row.sellerId} qty={row.qty} name={row.name} compact quiet={quiet} />
   ) : (
     <Link href={`/parts/${row.slug}`} className="btn btn-quiet" aria-label={`${s.buy.view}: ${row.name}`}>{s.buy.view}</Link>
   );
@@ -180,7 +180,7 @@ export function Viewer({ title, rows, drawings, containing, inCart, initial }: {
                     <span className="text-xs text-dim">{s.demo.price}</span>
                   </span>
                 )}
-                <Action row={r} />
+                <Action row={r} quiet />
               </div>
             )}
           </li>

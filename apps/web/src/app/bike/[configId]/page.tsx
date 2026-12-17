@@ -105,8 +105,8 @@ export default async function BikePage({ params }: Props) {
       <section className="pt-8">
         <h2 className="h2 mb-3">{s.bike.catalogue}</h2>
         <Filter id="category-filter" label={s.bike.filter} empty={s.bike.noMatch}>
-          {/* a category tile saves nothing: it opens this bike's sections for it */}
-          <CategoryGrid items={categories.map((c) => ({ id: c.id, name: c.name, href: `${base}/diagrams#${c.id}` }))} />
+          {/* a category tile saves nothing: it opens this bike's sections, that category unfolded */}
+          <CategoryGrid items={categories.map((c) => ({ id: c.id, name: c.name, href: `${base}/diagrams?c=${c.id}` }))} />
         </Filter>
       </section>
     </div>

@@ -1,26 +1,31 @@
-import { ArrowUpDown, Motorbike, SlidersHorizontal } from "lucide-react";
+import { ArrowUpDown, ChevronRight, Motorbike, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { SHOW_PRICES } from "@/lib/flags";
 import { s } from "@/lib/strings";
 import { CATEGORIES, type CategoryId, type Part } from "@/server/catalog";
-import { listParts, SORTS } from "@/server/catalog/list";
+import { groupParts, listParts, SORTS, visibleParts } from "@/server/catalog/list";
 import type { BikeContext } from "@/server/fitment";
-import { PartGrid } from "./part-card";
+import { PartRows } from "./part-card";
 
-export type ListQuery = { q?: string; all?: string; sort?: string; page?: string; cat?: string };
+export type ListQuery = { q?: string; all?: string; sort?: string; page?: string; cat?: string; g?: string };
 
 /** Sort and filters live in the URL, so a list can be shared and Back works. */
-export function Listing({ parts, bike, query, path, categoryFilter = false, categoryId }: {
-  parts: Part[]; bike: BikeContext | null; query: ListQuery; path: string; categoryFilter?: boolean; categoryId?: CategoryId;
+export function Listing({ parts, bike, query, path, categoryFilter = false, categoryId, grouped = false }: {
+  parts: Part[]; bike: BikeContext | null; query: ListQuery; path: string; categoryFilter?: boolean; categoryId?: CategoryId; grouped?: boolean;
 }) {
   const showAll = query.all === "1";
   const category = categoryFilter ? CATEGORIES.find((c) => c.id === query.cat) : undefined;
   const within = category ? parts.filter((p) => p.categoryIds.includes(category.id)) : parts;
+  // grouped: a list of where the parts sit on the bike, and one group's parts once opened (a group is small, so no paging)
+  const configId = bike && !showAll ? bike.candidates[0] : undefined;
+  const groups = grouped ? groupParts(visibleParts(within, bike, showAll), configId, categoryId) : [];
+  const open = groups.find((g) => g.title === query.g);
+  const choosing = grouped && !open;
   // the only sorts besides relevance are by price
-  const r = listParts(within, bike, { showAll, sort: SHOW_PRICES ? query.sort : undefined, page: query.page });
+  const r = listParts(open ? open.parts : within, bike, { showAll, sort: SHOW_PRICES ? query.sort : undefined, page: query.page });
   const href = (change: Partial<ListQuery>) => {
     const next = new URLSearchParams(
-      Object.entries({ q: query.q, all: query.all, sort: query.sort, cat: query.cat, ...change }).filter((e): e is [string, string] => !!e[1]),
+      Object.entries({ q: query.q, all: query.all, sort: query.sort, cat: query.cat, g: query.g, ...change }).filter((e): e is [string, string] => !!e[1]),
     );
     return next.size ? `${path}?${next}` : path;
   };
@@ -76,15 +81,32 @@ export function Listing({ parts, bike, query, path, categoryFilter = false, cate
           <button type="button" popoverTarget="bike-sheet" className="card mb-3 flex min-h-12 w-full cursor-pointer items-center gap-3 px-3 py-2 text-left text-sm">
             <Motorbike aria-hidden="true" className="size-5 shrink-0" />
             <span className="min-w-0 flex-1 font-semibold">{s.fit.nobike}</span>
-            <span className="shrink-0 font-semibold underline underline-offset-4">{s.header.selectBike}</span>
+            <span className="btn btn-primary shrink-0">{s.header.selectBike}</span>
           </button>
         )}
+        {open && <Link href={href({ g: undefined, page: undefined })} className="link mb-2 inline-flex min-h-12 items-center">{s.list.allIn(categoryId ? CATEGORIES.find((c) => c.id === categoryId)!.name : "")}</Link>}
+        {open && <h2 className="h2 mb-1">{open.title}</h2>}
         <p className="mb-3 text-sm text-dim">
-          {s.list.count(r.total)}
+          {choosing ? s.list.pickGroup + " " : ""}{s.list.count(choosing ? groups.reduce((n, g) => n + g.parts.length, 0) : r.total)}
           {r.hidden > 0 && <>{". "}{s.list.hidden(r.hidden)}{". "}<Link href={href({ all: "1" })} className="link inline-block py-4 -my-4">{s.list.allBikes}</Link></>}
         </p>
-        {r.total ? <PartGrid parts={r.items} bike={bike} categoryId={categoryId ?? category?.id} /> : <p className="card p-4">{s.list.noneFit}</p>}
-        {r.pages > 1 && (
+        {choosing && groups.length > 0 ? (
+          <ul className="card row-list px-3">
+            {groups.map((g) => (
+              <li key={g.title}>
+                <Link href={href({ g: g.title, page: undefined })} className="flex min-h-12 items-center justify-between gap-3 py-1 hover:text-accent">
+                  <span className="min-w-0 font-semibold break-words">{g.title}</span>
+                  <span className="flex shrink-0 items-center gap-1 text-sm text-dim">{s.list.inGroup(g.parts.length)}<ChevronRight aria-hidden="true" className="size-4" /></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : r.total ? (
+          <PartRows parts={r.items} bike={bike} showPlace={!grouped} categoryId={categoryId ?? category?.id} />
+        ) : (
+          <p className="card p-4">{s.list.noneFit}</p>
+        )}
+        {!choosing && r.pages > 1 && (
           <nav aria-label={s.list.page(r.page, r.pages)} className="mt-4 flex items-center justify-between gap-2">
             {r.page > 1 ? <Link className="btn btn-outline" href={href({ page: String(r.page - 1) })}>{s.list.previous}</Link> : <span />}
             <span className="text-sm text-dim">{s.list.page(r.page, r.pages)}</span>

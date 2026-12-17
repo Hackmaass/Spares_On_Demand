@@ -45,11 +45,12 @@ export function Stepper({ count, onChange }: { count: number; onChange: (next: n
 
 /**
  * `confirm`: the fit is not certain, so the buyer must tick that sentence first (native required checkbox).
+ * `quiet`: an outlined button, for rows in a long list where one red button per row would drown the page.
  * `bar`: adds the phone's sticky buy bar inside this same form, so both buttons send the same quantity.
  * With `confirm`, the bar only leads to the sentence to tick: it must not look like a certain fit.
  */
-export function AddToCart({ partNo, sellerId, qty = 1, name, withQty = false, buyNow = false, compact = false, confirm, bar }: {
-  partNo: string; sellerId: string; qty?: number; name: string; withQty?: boolean; buyNow?: boolean; compact?: boolean; confirm?: string; bar?: ReactNode;
+export function AddToCart({ partNo, sellerId, qty = 1, name, withQty = false, buyNow = false, compact = false, quiet = false, confirm, bar }: {
+  partNo: string; sellerId: string; qty?: number; name: string; withQty?: boolean; buyNow?: boolean; compact?: boolean; quiet?: boolean; confirm?: string; bar?: ReactNode;
 }) {
   const [state, action, pending] = useActionState(addToCart, IDLE);
   const [count, setCount] = useState(Math.min(10, qty));
@@ -65,8 +66,8 @@ export function AddToCart({ partNo, sellerId, qty = 1, name, withQty = false, bu
       )}
       <div className="flex flex-wrap items-center gap-2">
         {withQty && <div className={buyNow ? "basis-full" : "max-sm:basis-full"}><Stepper count={count} onChange={setCount} /></div>}
-        <button className={`btn btn-primary whitespace-nowrap ${compact ? "px-3" : ""} ${buyNow ? "flex-1" : ""}`} disabled={pending} aria-label={`${s.buy.add}: ${name}`}>
-          {pending ? s.buy.adding : s.buy.add}
+        <button className={`btn ${quiet ? "btn-quiet" : "btn-primary"} whitespace-nowrap ${compact ? "px-3" : ""} ${buyNow ? "flex-1" : ""}`} disabled={pending} aria-label={`${s.buy.add}: ${name}`}>
+          {pending ? s.buy.adding : compact ? s.buy.addShort : s.buy.add}
         </button>
         {buyNow && (
           <button className="btn btn-outline flex-1 whitespace-nowrap" name="buy" value="1" disabled={pending} aria-label={`${s.buy.buyNow}: ${name}`}>

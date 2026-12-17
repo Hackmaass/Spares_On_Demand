@@ -29,7 +29,7 @@ html { color-scheme: light; background: var(--color-ground); scroll-padding-top:
 /* an open sheet or menu holds the page still behind it */
 html:has(:is(.sheet, .drawer):popover-open) { overflow: hidden; }
 a, button, summary, label { touch-action: manipulation; }
-button, .btn { -webkit-user-select: none; user-select: none; }
+button, .btn, summary { -webkit-user-select: none; user-select: none; }
 /* the tap highlight is off, so this is what shows a finger landed. Instant: nothing moves */
 :where(a[href], button, summary):active { opacity: 0.65; }
 body { color: var(--color-ink); font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; font-variant-numeric: tabular-nums; }

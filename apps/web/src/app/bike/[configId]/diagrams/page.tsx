@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,8 +11,9 @@ import { CATEGORIES, categoryOfSection, figuresFor, sectionLabel } from "@/serve
 
 export const metadata: Metadata = { title: s.diagrams.title };
 
-export default async function Diagrams({ params }: { params: Promise<{ configId: string }> }) {
+export default async function Diagrams({ params, searchParams }: { params: Promise<{ configId: string }>; searchParams: Promise<{ c?: string }> }) {
   const config = configById((await params).configId);
+  const { c: opened } = await searchParams;
   if (!config) notFound();
   const figures = figuresFor(config.id);
   return (
@@ -26,12 +27,14 @@ export default async function Diagrams({ params }: { params: Promise<{ configId:
             const sections = figures.filter((f) => categoryOfSection(f.title) === c.id);
             if (!sections.length) return null;
             return (
-              <section key={c.id} id={c.id} data-group className="card mb-3 break-inside-avoid px-3">
-                <h2 className="flex min-h-12 items-center gap-2 border-b border-line font-semibold">
+              // folded: twelve headings first, the one you came for open (?c=), the filter opens what it finds
+              <details key={c.id} id={c.id} data-group data-open={opened === c.id ? "1" : undefined} open={opened === c.id} className="group card mb-3 break-inside-avoid px-3">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 font-semibold [&::-webkit-details-marker]:hidden">
                   <CategoryIcon id={c.id} className="size-5 text-accent" />
                   {c.name}
-                </h2>
-                <ul className="row-list">
+                  <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-normal whitespace-nowrap text-dim">{s.diagrams.sections(sections.length)}<ChevronDown aria-hidden="true" className="size-4 group-open:rotate-180" /></span>
+                </summary>
+                <ul className="row-list border-t border-line">
                   {sections.map((f) => (
                     <li key={f.id} data-name={sectionLabel(config.id, f.id).toLowerCase()}>
                       <Link href={`/bike/${config.id}/diagrams/${f.id}`} className="flex min-h-12 items-center justify-between gap-3 py-1 text-sm hover:text-accent">
@@ -41,7 +44,7 @@ export default async function Diagrams({ params }: { params: Promise<{ configId:
                     </li>
                   ))}
                 </ul>
-              </section>
+              </details>
             );
           })}
         </div>

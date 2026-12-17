@@ -53,6 +53,7 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 ## 5. Category listing (`/c/[category]` and `/c/[category]/[configId]`)
 **Job:** browse a category for a bike. Same layout as search results, with a breadcrumb `Classic 350 › Brakes › Brake pads`, the subcategory chips row, and a short SEO intro (collapsed on mobile).
 **Logic:** without a bike in the URL or garage, show all parts with "Fits N bikes" chips and a sticky "Add your bike to filter" bar.
+**Grouped (2026-12-17, see decision 008):** a category opens as a list of *places on the bike* (the drawing section names, A to Z, with part counts); one place opens that group's parts (`?g=`), A to Z, fasteners last. Search stays one ranked list. List rows are compact: name, masked number, fit chip, one outlined action. Add appears only when the fit is certain (FITS); with no bike or a doubtful fit the row says View part, and one bar asks for the bike.
 
 ## 6. Product (part) page (`/parts/[partSlug]`) ★
 **Job:** be sure it fits, then buy it from the best seller.
@@ -80,7 +81,7 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 
 ## 7. Diagram groups and viewer
 **Job:** find a part by where it sits, without knowing its name.
-- `/bike/[configId]/diagrams`: groups (Engine, Frame & body, Electricals, Brakes & wheels, Transmission, Fuel & exhaust) → figure thumbnails with titles
+- `/bike/[configId]/diagrams`: groups (Engine, Frame & body, Electricals, Brakes & wheels, Transmission, Fuel & exhaust) → figure thumbnails with titles. Groups start folded with a section count; the bike page's category tile opens its group (`?c=`) and the filter box opens the groups it matches. In the viewer, row Add buttons are outlined; the red Add is the phone bar for the chosen part
 - **Viewer:** desktop = diagram left (zoom/pan), table right; mobile = diagram on top (pinch-zoom), table below as a bottom sheet that expands
 - Table columns: No. · Part (name + part no.) · Qty · Fitment · Price · Add
 - Tap hotspot ↔ highlight row (two-way); `?h=` in the URL; arrow keys move between hotspots

@@ -111,7 +111,8 @@ test("a part with versions never reads as a plain fit", async ({ page, context }
 
 test("find a part on a drawing and add it", async ({ page, context, isMobile }) => {
   await saveBike(context, GT);
-  await page.goto(`${BIKE}/diagrams`);
+  // groups are folded; the bike page's category tile opens the one you want
+  await page.goto(`${BIKE}/diagrams?c=clutch-gearbox`);
   await sound(page);
   await page.getByRole("link", { name: /^Clutch/ }).first().click();
   await expect(page.getByRole("img", { name: /Exploded drawing/ })).toBeVisible();
@@ -144,10 +145,12 @@ test("on a phone, an open sheet holds the page and checkout jumps to the first e
   test.skip(!isMobile, "phone only");
   await saveBike(context, GT);
   await page.goto("/c/brakes");
+  // a category opens as a list of places on the bike; pick one to see its parts
   await page.getByRole("button", { name: "Filters" }).click();
   await expect(page.locator("html")).toHaveCSS("overflow", "hidden");
   await page.keyboard.press("Escape");
   await expect(page.locator("html")).not.toHaveCSS("overflow", "hidden");
+  await page.locator("main").getByRole("link", { name: /\d+ parts?$/ }).first().click();
   await page.locator("main").getByRole("button", { name: /^Add to cart/ }).first().click();
   await expect(added(page)).toBeVisible();
   await page.goto("/checkout");
