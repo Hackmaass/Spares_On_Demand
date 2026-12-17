@@ -1,10 +1,11 @@
 "use client";
 
-import { ChevronDown, Menu, Motorbike, Search, ShoppingCart, X } from "lucide-react";
+import { ChevronDown, Menu, Search, ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { s } from "@/lib/strings";
 import { LogoPart } from "./logo";
+import { BikeIcon } from "./icons";
 import { SearchForm } from "./search-form";
 
 type Props = { count: number; bike: { configId: string; label: string; paint?: string } | null; anyBike?: boolean };
@@ -51,7 +52,7 @@ export function Header({ count, bike, anyBike = false }: Props) {
       {/* the saved bike changes every result, so it has one always-visible line at every width */}
       <button type="button" popoverTarget="bike-sheet" className="on-bar block w-full cursor-pointer bg-bar text-white">
         <span className="shell flex min-h-12 items-center gap-3 px-4 text-sm">
-          <Motorbike aria-hidden="true" className="size-5 shrink-0 text-bar-dim" />
+          <BikeIcon className="size-6 shrink-0 text-bar-dim" />
           <span className="hidden shrink-0 text-xs font-bold tracking-[0.1em] text-bar-dim uppercase [font-stretch:112%] sm:inline">{s.header.yourBike}</span>
           <span className="min-w-0 flex-1 py-1.5 text-left font-semibold [overflow-wrap:anywhere]">{bike ? (bike.paint ? `${bike.label} · ${bike.paint}` : bike.label) : anyBike ? s.header.anyBike : s.header.selectBike}</span>
           <span className="flex shrink-0 items-center gap-1 font-semibold"><span className="hidden underline underline-offset-4 min-[430px]:inline">{bike || anyBike ? s.header.change : ""}</span><ChevronDown aria-hidden="true" className="size-4 text-bar-dim" /></span>

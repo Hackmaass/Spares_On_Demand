@@ -1,8 +1,8 @@
-import { Motorbike } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { removeBike } from "@/app/actions";
 import { Crumbs } from "@/components/crumbs";
+import { BikeIcon } from "@/components/icons";
 import { BikePicker } from "@/features/bike/picker";
 import { noBikeChosen, savedBike } from "@/lib/session";
 import { PRIVATE } from "@/lib/seo";
@@ -21,7 +21,7 @@ export default async function Garage() {
       <h1 className="h1 mb-4">{s.bike.garageTitle}</h1>
       {bike ? (
         <div className="card mb-4 flex flex-wrap items-center gap-3 p-4">
-          <Motorbike aria-hidden="true" className="size-8 text-accent" strokeWidth={1.5} />
+          <BikeIcon className="size-9 text-accent" />
           <p className="min-w-0 flex-1 font-semibold">
             {bike.label}
             {bike.paint && <span className="block text-sm font-normal text-dim">{s.bike.paint}: {bike.paint}</span>}
