@@ -5,10 +5,11 @@ import { removeBike } from "@/app/actions";
 import { Crumbs } from "@/components/crumbs";
 import { BikePicker } from "@/features/bike/picker";
 import { savedBike } from "@/lib/session";
+import { PRIVATE } from "@/lib/seo";
 import { s } from "@/lib/strings";
 import { describeBike, pickerModels } from "@/server/bike";
 
-export const metadata: Metadata = { title: s.bike.garageTitle };
+export const metadata: Metadata = { title: s.bike.garageTitle, ...PRIVATE };
 
 export default async function Garage() {
   const saved = await savedBike();

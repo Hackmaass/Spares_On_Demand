@@ -10,7 +10,8 @@ import { categoryById, partsInCategory } from "@/server/catalog";
 type Props = { params: Promise<{ category: string }>; searchParams: Promise<ListQuery> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: categoryById((await params).category)?.name ?? s.notFound.title };
+  const category = categoryById((await params).category);
+  return category ? { title: category.name, description: s.seo.category(category.name) } : { title: s.notFound.title };
 }
 
 export default async function Category({ params, searchParams }: Props) {

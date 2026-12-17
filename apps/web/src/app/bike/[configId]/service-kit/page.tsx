@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import { Crumbs } from "@/components/crumbs";
 import { Basket } from "@/features/kit/basket";
 import { savedBike } from "@/lib/session";
+import { PRIVATE } from "@/lib/seo";
 import { s } from "@/lib/strings";
 import { bikeContext, bikeLabel, configById } from "@/server/bike";
 import { partFitment, qtyOn, serviceBasket } from "@/server/catalog";
 import { bestOffer } from "@/server/offers";
 
-export const metadata: Metadata = { title: s.kit.title };
+export const metadata: Metadata = { title: s.kit.title, ...PRIVATE };
 
 export default async function ServiceKit({ params }: { params: Promise<{ configId: string }> }) {
   const config = configById((await params).configId);

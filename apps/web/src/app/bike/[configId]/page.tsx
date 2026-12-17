@@ -16,7 +16,10 @@ type Props = { params: Promise<{ configId: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const config = configById((await params).configId);
-  return { title: config ? s.bike.title(bikeLabel(config)) : s.notFound.title };
+  if (!config) return { title: s.notFound.title };
+  const figures = figuresFor(config.id);
+  const numbers = new Set(figures.flatMap((f) => f.items.flatMap((i) => (i.partNo ? [i.partNo] : []))));
+  return { title: s.bike.title(bikeLabel(config)), description: s.seo.bike(bikeLabel(config), numbers.size.toLocaleString("en-IN"), figures.length) };
 }
 
 export default async function BikePage({ params }: Props) {

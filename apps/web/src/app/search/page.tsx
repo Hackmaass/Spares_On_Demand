@@ -4,12 +4,13 @@ import { CategoryGrid } from "@/components/category-grid";
 import { Crumbs } from "@/components/crumbs";
 import { Listing, type ListQuery } from "@/components/listing";
 import { savedBike } from "@/lib/session";
+import { PRIVATE } from "@/lib/seo";
 import { s } from "@/lib/strings";
 import { bikeContext } from "@/server/bike";
 import { CATEGORIES } from "@/server/catalog";
 import { search } from "@/server/search";
 
-export const metadata: Metadata = { title: s.header.searchLabel };
+export const metadata: Metadata = { title: s.header.searchLabel, ...PRIVATE };
 
 export default async function Search({ searchParams }: { searchParams: Promise<ListQuery> }) {
   const query = await searchParams;

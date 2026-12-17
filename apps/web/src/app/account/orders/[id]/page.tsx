@@ -4,12 +4,13 @@ import { cancelOrder, reorder } from "@/app/actions";
 import { Crumbs } from "@/components/crumbs";
 import { FitChip } from "@/components/fit";
 import { formatQuote } from "@/lib/money";
+import { PRIVATE } from "@/lib/seo";
 import { s } from "@/lib/strings";
 import { formatIST } from "@/lib/time";
 import { deviceId } from "@/lib/session";
 import { orderForCustomer } from "@/server/orders/store";
 
-export const metadata: Metadata = { title: s.account.title };
+export const metadata: Metadata = { title: s.account.title, ...PRIVATE };
 
 export default async function MyOrder({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

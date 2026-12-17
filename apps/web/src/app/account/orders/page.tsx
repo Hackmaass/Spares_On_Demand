@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Crumbs } from "@/components/crumbs";
 import { formatIST } from "@/lib/time";
+import { PRIVATE } from "@/lib/seo";
 import { s } from "@/lib/strings";
 import { deviceId } from "@/lib/session";
 import { ordersFor } from "@/server/orders/store";
 
-export const metadata: Metadata = { title: s.account.title };
+export const metadata: Metadata = { title: s.account.title, ...PRIVATE };
 
 export default async function MyOrders() {
   const device = await deviceId();

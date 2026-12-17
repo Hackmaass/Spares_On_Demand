@@ -4,11 +4,14 @@ import { Archivo } from "next/font/google";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { LogoPart } from "@/components/logo";
+import { SocialLinks } from "@/components/social";
 import { BikePicker } from "@/features/bike/picker";
 import { SHOW_PRICES } from "@/lib/flags";
+import { INDEXABLE, SITE_URL } from "@/lib/seo";
 import { cartLines, savedBike } from "@/lib/session";
 import { s } from "@/lib/strings";
 import { describeBike, MODELS, pickerModels } from "@/server/bike";
+import { ABOUT_READY } from "@/server/about";
 import { CATEGORIES } from "@/server/catalog";
 import "./globals.css";
 
@@ -16,10 +19,14 @@ import "./globals.css";
 const archivo = Archivo({ subsets: ["latin"], style: ["normal", "italic"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: `${s.brand}: ${s.tagline}`, template: `%s | ${s.brand}` },
   description: s.tagline,
-  // demo data must not be indexed as if it were a real shop
-  robots: { index: false, follow: false },
+  // "./" is this page's own address without its query string, so filtered and paged lists all point at one canonical URL
+  alternates: { canonical: "./" },
+  openGraph: { siteName: s.brand, locale: "en_IN", type: "website" },
+  // previews, local runs and tests are never indexed; the live deploy is (pages that must stay private say so themselves)
+  robots: INDEXABLE ? { index: true, follow: true } : { index: false, follow: false },
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" };
@@ -41,10 +48,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <BikePicker models={pickerModels()} idPrefix="sheet" initial={saved ?? undefined} />
         </div>
         <main id="main" className="flex-1 pb-12">{children}</main>
-        <footer className="bg-bar text-sm text-bar-dim">
+        <footer className="on-bar bg-bar text-sm text-bar-dim">
           <div className="shell grid gap-8 py-10 md:grid-cols-[auto_1.5fr_1fr_1.2fr]">
-            <div>
+            <div className="space-y-6">
               <div className="w-fit bg-surface p-3"><LogoPart part="full" named className="h-20" /></div>
+              <SocialLinks />
             </div>
             <nav aria-label={s.nav.categories}>
               <p className="mb-1 text-base font-extrabold text-white [font-stretch:108%]">{s.nav.categories}</p>
@@ -59,6 +67,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </ul>
             </nav>
             <div className="space-y-3">
+              {ABOUT_READY && <Link href="/about" className="flex min-h-12 w-fit items-center font-bold text-white underline underline-offset-4">{s.footer.about}</Link>}
               <p>{s.footer.independent}</p>
               <p>{SHOW_PRICES ? s.footer.demo : s.request.footer}</p>
             </div>

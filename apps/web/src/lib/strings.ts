@@ -302,15 +302,50 @@ export const s = {
     badAmount: "Enter an amount between 1 and 10,00,000 rupees, or leave it empty.",
     app: "Spares on Demand orders",
   },
+  // the lead line is the shop's own Facebook bio ("if not available with us we can get it for you"); nothing else here is a claim
+  about: {
+    title: "About us",
+    description: "Spares on Demand is an independent parts shop for Royal Enfield riders. Tell us your bike and the part; if we don't stock it, we'll get it for you.",
+    h1: "Behind the website, a real shop.",
+    lead: "Spares on Demand is an independent parts shop. Tell us your bike and the part you need. If we don't stock it, we'll get it for you.",
+    pick: "Find parts for your bike",
+    call: "Call the shop",
+    photos: "The shop and the work",
+    soon: "Photo to come",
+    how: "How an order works",
+    steps: [
+      ["Tell us your bike", "Pick the model and variant, then search by part name or part number."],
+      ["We check the book", "Each part is matched to the parts book for your variant. Where the book lists more than one version, we say so."],
+      ["We reply with the price", "Send your order request. We reply with the price and when it can ship."],
+    ],
+    talk: "Talk to us",
+    talkLead: "Ask about a part, an order, or something we don't list. Use whichever is easiest.",
+    callLabel: "Call",
+    whatsappLabel: "WhatsApp",
+    whatsappValue: "Message us",
+    emailLabel: "Email",
+  },
+  // search-result descriptions; fitment is worded as "listed in the parts book", never as a promise it fits
+  seo: {
+    part: (name: string, partNo: string, bikes: string) => `${name}, part number ${partNo}. Listed in the parts book for ${bikes}. Check it against your bike before you order.`,
+    bike: (label: string, parts: string, sections: number) => `${label} spare parts: ${parts} part numbers across ${sections} sections of the parts book. Find the part, check it fits your bike, ask for a quote.`,
+    category: (name: string) => `${name} for Royal Enfield motorcycles. Choose your bike to see only the parts listed for it.`,
+  },
   notFound: { title: "Page not found", body: "That page isn't here. Search for the part instead.", action: "Back to the shop" },
   error: { title: "Something went wrong", body: "The page failed to load. Your cart is safe.", retry: "Try again" },
   loading: "Loading",
   footer: {
     web: "www.sparesondemand.com",
-    phone: "+91 80078 15854", // from the logo plate; owner to confirm before launch
+    phone: "+91 80078 15854", // from the logo plate; the shop's Facebook page lists the same digits (checked 2026-12-17). Owner to confirm it is the number to publish
     phoneHref: "tel:+918007815854",
     whatsapp: "918007815854", // the same number, digits only, where orders are sent; ORDER_WHATSAPP overrides it
     independent: "Spares on Demand is an independent parts shop. “Royal Enfield” and model names are used only to say what a part fits. We are not affiliated with or endorsed by Royal Enfield.",
     demo: "Demo build. Prices, sellers, delivery fees and dispatch times are placeholders.",
+    email: "sparesondemand@gmail.com", // from the shop's Facebook page
+    about: "About us",
+    connect: "Connect with us",
+    on: (network: string) => `Spares on Demand on ${network} (opens in a new tab)`,
+    instagramHref: "https://www.instagram.com/sparesondemand/",
+    facebookHref: "https://www.facebook.com/sparesondemand",
   },
 } as const;

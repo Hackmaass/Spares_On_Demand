@@ -9,12 +9,13 @@ import { OrderSummary } from "@/components/summary";
 import { SHOW_PRICES } from "@/lib/flags";
 import { formatINR } from "@/lib/money";
 import { cartLines, savedBike } from "@/lib/session";
+import { PRIVATE } from "@/lib/seo";
 import { s } from "@/lib/strings";
 import { bikeContext } from "@/server/bike";
 import { MAX_QTY, priceCart } from "@/server/cart";
 import { CATEGORIES } from "@/server/catalog";
 
-export const metadata: Metadata = { title: s.cart.title };
+export const metadata: Metadata = { title: s.cart.title, ...PRIVATE };
 
 export default async function Cart() {
   const bike = bikeContext(await savedBike());

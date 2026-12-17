@@ -4,11 +4,12 @@ import { Crumbs } from "@/components/crumbs";
 import { FitChip } from "@/components/fit";
 import { CheckoutForm } from "@/features/checkout/form";
 import { cartLines, savedBike } from "@/lib/session";
+import { PRIVATE } from "@/lib/seo";
 import { s } from "@/lib/strings";
 import { bikeContext, describeBike } from "@/server/bike";
 import { linesFromCart } from "@/server/orders";
 
-export const metadata: Metadata = { title: s.checkout.title };
+export const metadata: Metadata = { title: s.checkout.title, ...PRIVATE };
 
 export default async function Checkout() {
   const lines = linesFromCart(await cartLines(), bikeContext(await savedBike()));

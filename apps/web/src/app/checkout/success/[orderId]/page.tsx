@@ -2,13 +2,14 @@ import { CircleCheck, MessageCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PRIVATE } from "@/lib/seo";
 import { s } from "@/lib/strings";
 import { siteOrigin } from "@/lib/site";
 import { deviceId } from "@/lib/session";
 import { customerWhatsAppUrl } from "@/server/orders";
 import { orderForCustomer } from "@/server/orders/store";
 
-export const metadata: Metadata = { title: s.success.title };
+export const metadata: Metadata = { title: s.success.title, ...PRIVATE };
 
 export default async function Success({ params }: { params: Promise<{ orderId: string }> }) {
   const device = await deviceId();

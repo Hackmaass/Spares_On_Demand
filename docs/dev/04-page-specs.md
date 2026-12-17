@@ -148,6 +148,14 @@ Name, city, ratings, dispatch performance, genuine-proof badge, return policy.
 - Help centre with search; key articles: *Find your chassis number*, *UCE vs J-series: which do I have?*, *Genuine vs aftermarket*, *Returns*, *COD*
 - Policies: returns, shipping, privacy (DPDP), terms, genuine-parts policy, seller policy
 
+## 15b. About us (`/about`)
+
+**Job:** let a rider who has never met the shop see that it is real, then hand them back to the catalogue. Persuade mode inside the Redline world; no animation, no carousel.
+**Sections:** red hero (headline, the shop's own lead line, "Find parts for your bike" opens the bike sheet, "Call the shop", the shop-front photo) · photo mosaic (one large, two small, one wide) · how an order works (three steps, same truths as the home page) · black "Talk to us" band (call, WhatsApp, email; socials are in the footer).
+**Facts rule:** only what the shop has said itself (Facebook bio, phone, email). No follower counts, review counts, founding year or address until the owner supplies them; add them here and as `LocalBusiness` JSON-LD then.
+**Photos:** slots are in `src/server/about`; a slot without a file shows a placeholder. The page stays `noindex`, out of the sitemap and out of the footer until every slot has a file (`ABOUT_READY`). Blur number plates and faces first.
+**States:** placeholder (no file) · photo · overlong contact text wraps.
+
 ## 16. "Sell with us" landing
 For distributors: what we do (demand, catalogue matching, no listing work), commission summary, requirements (GST, RE distributor proof), "Apply" form → admin onboarding queue.
 

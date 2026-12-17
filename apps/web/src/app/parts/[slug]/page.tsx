@@ -13,6 +13,7 @@ import { PaintForm } from "@/features/bike/paint-form";
 import { DrawingThumb } from "@/features/diagram/thumb";
 import { SHOW_PRICES } from "@/lib/flags";
 import { formatINR, percentOff } from "@/lib/money";
+import { jsonLd, SITE_URL } from "@/lib/seo";
 import { savedBike, savedPincode } from "@/lib/session";
 import { s } from "@/lib/strings";
 import { bikeContext, bikeLabel, configById, describeBike } from "@/server/bike";
@@ -26,7 +27,10 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const part = partBySlug((await params).slug);
-  return { title: part ? `${part.name} ${part.partNo}` : s.notFound.title };
+  if (!part) return { title: s.notFound.title };
+  const labels = configIdsOf(part).map((id) => bikeLabel(configById(id)!));
+  const bikes = labels.length > 3 ? `${labels.slice(0, 3).join(", ")} and ${labels.length - 3} more` : labels.join(", ");
+  return { title: `${part.name} ${part.partNo}`, description: s.seo.part(part.name, part.partNo, bikes) };
 }
 
 export default async function PartPage({ params }: Props) {
@@ -64,8 +68,22 @@ export default async function PartPage({ params }: Props) {
     ...notes.alternates.map((other) => s.part.alternate(part.partNo, other)),
   ];
 
+  // no Offer: there are no real prices yet, and made-up ones would be an invented claim
+  const structured = [
+    { "@context": "https://schema.org", "@type": "Product", name: part.name, sku: part.partNo, mpn: part.partNo, category: category.name, url: `${SITE_URL}/parts/${part.slug}` },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: category.name, item: `${SITE_URL}/c/${category.id}` },
+        { "@type": "ListItem", position: 2, name: part.name },
+      ],
+    },
+  ];
+
   return (
     <div className="shell">
+      {structured.map((d) => <script key={d["@type"]} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(d) }} />)}
       <Crumbs items={[{ label: category.name, href: `/c/${category.id}` }, { label: part.name }]} />
 
       <div className="grid gap-4 lg:grid-cols-[2fr_3fr] lg:grid-rows-[auto_1fr_auto] lg:items-start">
