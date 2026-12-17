@@ -2,10 +2,17 @@ import Link from "next/link";
 import { CategoryGrid } from "@/components/category-grid";
 import { PartGrid } from "@/components/part-card";
 import { BikePicker } from "@/features/bike/picker";
+import { jsonLd, SITE_URL } from "@/lib/seo";
 import { savedBike } from "@/lib/session";
 import { s } from "@/lib/strings";
 import { bikeContext, describeBike, MODELS, pickerModels } from "@/server/bike";
 import { CATEGORIES, serviceBasket } from "@/server/catalog";
+
+// tells Google the site is the business "Spares on Demand" and which profiles are the same business
+const BRAND_LD = [
+  { "@context": "https://schema.org", "@type": "Organization", name: s.brand, url: SITE_URL, logo: `${SITE_URL}/icon.png`, sameAs: [s.footer.instagramHref, s.footer.facebookHref] },
+  { "@context": "https://schema.org", "@type": "WebSite", name: s.brand, url: SITE_URL },
+];
 
 export default async function Home() {
   const saved = await savedBike();
@@ -13,6 +20,7 @@ export default async function Home() {
   const kit = bike ? serviceBasket(bike.configId).slice(0, 4) : [];
   return (
     <>
+      {BRAND_LD.map((d) => <script key={d["@type"]} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(d) }} />)}
       <section className="hero">
         <div className="shell grid gap-6 lg:grid-cols-[1fr_24rem] lg:items-center lg:gap-14">
           <div>
