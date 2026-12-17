@@ -18,21 +18,21 @@ export const CATEGORIES = [
 export type CategoryId = (typeof CATEGORIES)[number]["id"];
 
 const RULES: [RegExp, CategoryId][] = [
-  [/accessor|essentials|tool kit|^kits$|service kit/, "accessories"],
-  [/cam ?chain|cam drive|chain tensioner|decompressor/, "engine"],
+  [/accessor|essentials|tool kit|^kits$|service kit|after market|publication|wall chart|general kits/, "accessories"],
+  [/cam ?chain|cam drive|chain tensioner|decompressor|rocker|timing (gears|cover)/, "engine"],
   [/starter (clutch|drive)|e ?- ?start/, "electrical"],
   [/brak|caliper|master cyl|\babs\b|anti.?lock|\bm\/c\b/, "brakes"],
   [/fuel tank/, "tank"],
   [/exhaust|silencer/, "exhaust"],
   [/steering|suspension|fork|shock|swing ?arm|link assembly|bottom tube|main spring/, "suspension"],
-  [/ignition|\btci\b|magneto|alternator/, "electrical"],
+  [/ignition|\btci\b|magneto|alternator|distributor/, "electrical"],
   [/air filter|carburet|throttle|induction|evap|emission|fuel injection|resonator|pulse air|efi comp/, "fuel-air"],
   [/wheel|tyre|spoke|\bhub\b|rear chain|sprocket/, "wheels"],
-  [/clutch|transmission|gear|kick|star index/, "clutch-gearbox"],
+  [/clutch|transmission|gear|kick|star index|chaincase|end cover/, "clutch-gearbox"],
   [/engine|crank|cylinder|piston|valve|balancer|lubric|\boil\b|cooling|drain plug|damper pad|^covers?\b/, "engine"],
   [/electric|lamp|light|trafficator|speedo|ammeter|instrument|indicator|harness|wiring|switch|horn|battery|common key|lock|sensor/, "electrical"],
   [/handle ?bar|control|foot|cables?\b/, "controls"],
-  [/frame|mudguard|seat|stand|panel|bodywork|saree|tool box|utility box|vehicle identification|info|bracket|windscreen/, "body"],
+  [/frame|mudguard|seat|stand|panel|bodywork|side decor|saree|tool box|utility box|vehicle identification|info|bracket|windscreen/, "body"],
   // last, so it only catches engine service kits nothing above names ("Screws Kit - Cover LH")
   [/gasket|cover (lh|rh)\b/, "engine"],
 ];
