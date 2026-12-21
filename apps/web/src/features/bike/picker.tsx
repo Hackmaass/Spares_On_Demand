@@ -28,13 +28,13 @@ export function BikePicker({ makes, idPrefix, initial }: { makes: PickerMake[]; 
       {onCategory && <input type="hidden" name="next" value={path} />}
       <div>
         <label htmlFor={`${idPrefix}-make`} className="mb-1 block text-sm font-semibold">{s.picker.make}</label>
-        <select id={`${idPrefix}-make`} className="field" value={makeId} onChange={(e) => { setMake(e.target.value); setModel(""); setConfig(""); setPaint(""); }}>
+        <select id={`${idPrefix}-make`} aria-describedby={make.soon ? `${idPrefix}-soon` : undefined} className="field" value={makeId} onChange={(e) => { setMake(e.target.value); setModel(""); setConfig(""); setPaint(""); }}>
           {makes.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
         </select>
       </div>
       {make.soon ? (
         // no Search button: with no variant to save it could only do nothing
-        <p className="card grid gap-1 p-3 text-sm">
+        <p id={`${idPrefix}-soon`} className="card grid gap-1 p-3 text-sm">
           <span className="font-semibold">{s.picker.soon}</span>
           <span>{s.picker.soonNote(make.name)}</span>
         </p>

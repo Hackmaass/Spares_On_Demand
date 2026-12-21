@@ -216,6 +216,8 @@ test("the bike sheet picks a make first and says when a make has no catalogue ye
 
   await make.selectOption({ label: "Kawasaki" });
   await expect(sheet.getByText("Catalogue coming soon")).toBeVisible();
+  // a keyboard or screen-reader user lands on the Make select and must hear why nothing follows it
+  await expect(make).toHaveAccessibleDescription(/Catalogue coming soon/);
   await expect(sheet.getByLabel("Model")).toHaveCount(0);
   await expect(sheet.getByRole("button", { name: "Search parts" })).toHaveCount(0);
   await sound(page);
