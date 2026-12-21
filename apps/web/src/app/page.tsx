@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { CategoryGrid } from "@/components/category-grid";
 import { PartGrid } from "@/components/part-card";
-import { BikeIcon } from "@/components/icons";
+import { BikePicker } from "@/features/bike/picker";
 import { jsonLd, SITE_URL } from "@/lib/seo";
 import { savedBike } from "@/lib/session";
 import { s } from "@/lib/strings";
-import { bikeContext, describeBike, MAKES, MODELS } from "@/server/bike";
+import { bikeContext, describeBike, MAKES, MODELS, pickerMakes } from "@/server/bike";
 import { CATEGORIES, serviceBasket } from "@/server/catalog";
 
 // tells Google the site is the business "Spares on Demand" and which profiles are the same business
@@ -22,9 +22,14 @@ export default async function Home() {
     <>
       {BRAND_LD.map((d) => <script key={d["@type"]} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(d) }} />)}
       <section className="hero">
-        <div className="shell">
-          <h1 className="display max-w-3xl">{s.homePage.title}</h1>
-          <p className="mt-4 max-w-md text-lg">{bike ? s.homePage.leadSaved : s.homePage.lead}</p>
+        <div className="shell grid gap-6 lg:grid-cols-[1fr_24rem] lg:items-center lg:gap-14">
+          <div>
+            <h1 className="display">{s.homePage.title}</h1>
+            <p className="mt-4 max-w-md text-lg">{bike ? s.picker.bodySaved : s.picker.body}</p>
+          </div>
+          <div className="hero-card p-4 md:p-5">
+            <BikePicker makes={pickerMakes()} idPrefix="home" initial={saved ?? undefined} />
+          </div>
         </div>
       </section>
 
@@ -35,17 +40,6 @@ export default async function Home() {
             <Link href="/categories" className="link inline-flex min-h-12 shrink-0 items-center text-sm font-semibold whitespace-nowrap">{s.homePage.viewAll}</Link>
           </div>
           <CategoryGrid items={CATEGORIES.map((c) => ({ id: c.id, name: c.name, href: `/c/${c.id}` }))} />
-        </section>
-
-        <section className="pt-6">
-          <button type="button" popoverTarget="bike-sheet" className="card flex min-h-12 w-full cursor-pointer flex-wrap items-center gap-3 p-3 text-left sm:flex-nowrap">
-            <BikeIcon className="size-8 shrink-0" />
-            <span className="min-w-0 flex-1">
-              <span className="block font-bold [font-stretch:106%]">{s.homePage.findBike}</span>
-              <span className="block text-sm text-dim">{s.homePage.findBikeNote}</span>
-            </span>
-            <span className="btn btn-primary w-full shrink-0 sm:w-auto">{bike ? s.header.change : s.header.selectBike}</span>
-          </button>
         </section>
 
         {bike && kit.length > 0 && (

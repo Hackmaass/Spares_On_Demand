@@ -44,6 +44,8 @@ export const s = {
   },
   picker: {
     title: "Select your bike",
+    body: "Pick the make, model and variant to see which parts fit.",
+    bodySaved: "Change your bike below, or search for a part.",
     make: "Make",
     soon: "Catalogue coming soon",
     soonNote: (make: string) => `We don't list ${make} parts yet. Check back soon.`,
@@ -67,12 +69,8 @@ export const s = {
   },
   homePage: {
     title: "Royal Enfield spare parts, checked against your bike",
-    lead: "Choose a category, or pick your bike to see only the parts that fit.",
-    leadSaved: "Choose a category. Each part is checked against your saved bike.",
     categories: "Search by category",
     viewAll: "View all",
-    findBike: "Find parts for your bike",
-    findBikeNote: "Pick make, model and variant. We check every part against your bike.",
     models: "Shop by bike",
     comingSoon: (makes: string) => `Coming soon: ${makes}.`,
     forBike: (bike: string) => `Service parts for your ${bike}`,

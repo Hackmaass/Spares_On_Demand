@@ -10,10 +10,9 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 ## 1. Home
 **Job:** start a search or identify the bike in under 10 seconds.
 **Sections**
-1. **Red hero** (swept lower edge): headline and one line. No picker in it. Search sits in the header above
-2. Search by category: icon tiles, *View all*. First thing under the hero, so a rider can start from a part type
-2a. **Find parts for your bike**: a card button that opens the site-wide bike sheet (Make → Model → Variant → Tank paint → *Search parts*)
-2b. With a saved bike that has a service basket (today the 650 twins): *Service parts for your bike*, four part cards with fitment chips. No "popular" claim: there is no sales data
+1. **Red hero** (swept lower edge): headline plus the **Select your bike** card at the very top: Make → Model → Variant → Tank paint → *Search parts* (opens the bike page). Search sits in the header above. With a bike saved the subline changes to "Change your bike below, or search for a part". Owner's call 2026-12-21: the bike choice stays in the hero, not lower on the page
+2. Search by category: icon tiles, *View all*, directly under the hero
+2a. With a saved bike that has a service basket (today the 650 twins): *Service parts for your bike*, four part cards with fitment chips. No "popular" claim: there is no sales data
 3. Shop by bike: one heading per make that has bikes, one tile per model with its variant count; then one line naming the makes still coming soon
 4. How the shop works: three true statements, in a black band with a slanted top edge
 5. Later, when real data exists: popular parts, open-order strip

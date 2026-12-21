@@ -35,11 +35,10 @@ test("pick a bike, search a part number, buy it", async ({ page }) => {
 
   await page.goto("/");
   await sound(page);
-  await page.locator("main").getByRole("button", { name: /Find parts for your bike/ }).click();
-  const sheet = page.locator("#bike-sheet");
-  await sheet.getByLabel("Model").selectOption({ label: "Continental GT 650" });
-  await sheet.getByLabel("Tank paint").selectOption({ label: "Ventura Blue" });
-  await sheet.getByRole("button", { name: "Search parts" }).click();
+  const main = page.locator("main");
+  await main.getByLabel("Model").selectOption({ label: "Continental GT 650" });
+  await main.getByLabel("Tank paint").selectOption({ label: "Ventura Blue" });
+  await main.getByRole("button", { name: "Search parts" }).click();
   await expect(page).toHaveURL(new RegExp(`${BIKE}$`));
   await sound(page);
 
@@ -167,7 +166,7 @@ test("a link to a key shows that part on arrival", async ({ page }) => {
 
 test("the main action of each phone screen is on the first screen", async ({ page, context, isMobile }) => {
   await page.goto("/");
-  await expect(page.locator('main a[href^="/c/"]').first()).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("main").getByLabel("Model")).toBeInViewport({ ratio: 1 });
   if (!isMobile) return;
   await saveBike(context, GT);
   await page.goto("/c/brakes");
@@ -231,16 +230,16 @@ test("the bike sheet picks a make first and says when a make has no catalogue ye
   await expect(sheet.getByLabel("Variant")).toBeDisabled();
 });
 
-test("home leads with categories, then the bike button, then bikes grouped by make", async ({ page }) => {
+test("home opens with the bike picker in the red hero, then categories, then bikes grouped by make", async ({ page }) => {
   await page.goto("/");
-  const first = page.locator('main a[href^="/c/"]').first();
-  const find = page.locator("main").getByRole("button", { name: /Find parts for your bike/ });
-  const [a, b] = [await first.boundingBox(), await find.boundingBox()];
-  expect(a!.y).toBeLessThan(b!.y);
-  expect(b!.height).toBeGreaterThanOrEqual(48);
+  const main = page.locator("main");
+  const [make, model, first] = [await main.getByLabel("Make").boundingBox(), await main.getByLabel("Model").boundingBox(), await main.locator('a[href^="/c/"]').first().boundingBox()];
+  expect(make!.y).toBeLessThan(model!.y);
+  expect(model!.y).toBeLessThan(first!.y);
+  await expect(main.getByRole("button", { name: "Search parts" })).toBeVisible();
+  await expect(main.getByRole("button", { name: /Find parts for your bike/ })).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 3, name: "Royal Enfield" })).toBeVisible();
   await expect(page.getByText(/^Coming soon: Kawasaki, Bajaj/)).toBeVisible();
-  await expect(page.locator("main").getByLabel("Model")).toHaveCount(0);
   await sound(page);
 });
 

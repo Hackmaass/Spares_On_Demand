@@ -8,7 +8,7 @@ The shop is no longer "Royal Enfield only" by design. Bike choice is **Make → 
 - A make with no bikes shows "Catalogue coming soon" in the picker and has no Search button. It never reaches a part page or a fitment answer. Its first bike is added together with its imported book (`server/bike/registry.ts`: set `makeId`; the make itself is already in `MAKES`).
 - "Java" is spelled **Jawa** and "Harley Davidson" Harley-Davidson, the brands' own spellings.
 - The picker starts on the saved bike's make, else Royal Enfield, so a Royal Enfield rider taps no extra select.
-- Home leads with the categories grid, then a "Find parts for your bike" button that opens the one site-wide bike sheet. Category pages show "Parts for <bike> · Change · All bikes". Choosing a bike while on a category page keeps the shopper on it (`safeNext` allows only `/c/<known category>`).
+- Home keeps the bike picker in the red hero at the top (the owner asked for it back there on 2026-12-21, after a first version that put a "Find parts for your bike" button below the categories). The categories grid follows it. Category pages show "Parts for <bike> · Change · All bikes". Choosing a bike while on a category page keeps the shopper on it (`safeNext` allows only `/c/<known category>`).
 - Choosing a bike from a category page **replaces the saved garage bike**. The model is one saved bike.
 
 ## Why not a makes table
