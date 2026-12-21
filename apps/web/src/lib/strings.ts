@@ -61,9 +61,10 @@ export const s = {
   accessories: {
     note: "Made by other brands, so these are not in the Royal Enfield parts books and we can't check fit against your bike. Fit is as each brand's catalogue states it. Ask us before you order.",
     askPrice: "Ask for price",
-    finishes: "Finishes:",
+    brands: "Brands",
+    finishes: "Finishes",
     listedFor: "Listed for",
-    bikes: (count: number) => `${count} bikes`,
+    bikes: (count: number) => `Show all ${count} bikes`,
     noFits: "The catalogue doesn't say which bikes this fits. Ask us before you order.",
     products: (count: number) => `${count} ${count === 1 ? "product" : "products"}`,
   },

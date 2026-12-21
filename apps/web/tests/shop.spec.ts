@@ -307,6 +307,14 @@ test("performance accessories: a category with brand sections, the fits each cat
   for (const brand of ["Red Rooster Performance", "RLZ Carbon", "Powertronic", "Pro-Spec", "Mototredz"]) {
     await expect(page.getByRole("heading", { level: 2, name: brand })).toBeVisible();
   }
+  // five brand links at the top: a 50-card page needs a way to jump, and every target is 48 px
+  const jump = page.getByRole("navigation", { name: "Brands" }).getByRole("link");
+  await expect(jump).toHaveCount(5);
+  expect(await jump.evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height < 48).length)).toBe(0);
+  await jump.filter({ hasText: "Powertronic" }).click();
+  await expect(page).toHaveURL(/#brand-powertronic$/);
+  await expect(page.getByRole("heading", { level: 2, name: "Powertronic" })).toBeInViewport();
+  await expect(page.getByText("20 products")).toBeVisible();
   const card = (name: string) => page.locator("li").filter({ has: page.getByRole("heading", { level: 3, name, exact: true }) }).first();
   await expect(card("Atlas")).toContainText("Classic 650");
   await expect(card("Easy Ride")).toContainText("doesn't say which bikes");
