@@ -326,14 +326,16 @@ test("performance accessories: a category with brand sections, the fits each cat
   expect(bad, "price links that are not wa.me or not 48 px tall").toBe(0);
   await expect(page.locator("body")).not.toContainText(/₹|MRP|INR/);
 
-  // 31 of the 50 products have a cut-out picture, and each one really decodes (a wrong path or a failing optimiser would show here)
-  const pictures = page.locator("main li img");
-  expect(await pictures.count()).toBe(31);
-  for (let i = 0; i < 31; i++) {
+  // 49 of the 50 products have a picture (cut-out or catalogue photo) and each really decodes (a wrong path or a failing optimiser would show here)
+  const pictures = page.locator('main li img:not([src*="sod-logo"])');
+  expect(await pictures.count()).toBe(49);
+  for (let i = 0; i < 49; i++) {
     const img = pictures.nth(i);
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth), { message: `picture ${i}` }).toBeGreaterThan(0);
   }
+  // the one product its catalogue has no picture of shows the logo, not a blank
+  await expect(card("Easy Brake").locator('img[src*="sod-logo"]')).toHaveCount(1);
   await sound(page);
 });
 

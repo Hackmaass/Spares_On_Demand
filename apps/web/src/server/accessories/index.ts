@@ -2,7 +2,7 @@
 // Not parts-book parts: no part numbers, and the fitment engine does not see them. Every "fits" line is what the
 // catalogue states; an empty list means the catalogue does not say, and the page tells the buyer to ask.
 // No prices (the shop quotes). Pictures are the brands' own catalogue photos, cut out by tools/import_accessory_images.py
-// (owner's call, 2026-12-21); a product gets one only when its catalogue shows it on a plain background. Only Royal
+// (owner's call, 2026-12-21); a studio shot is cut out, a part the catalogue shows only on a bike keeps that photo, and a product with no picture shows the logo. Only Royal
 // Enfield and universal products are listed for now; other makes' products wait for those makes' catalogues (docs/decisions/012-performance-accessories.md).
 
 import pictures from "./images.json";
@@ -10,7 +10,8 @@ import pictures from "./images.json";
 export const ACCESSORY_CATEGORY = "performance-accessories";
 
 export type Brand = { id: string; name: string; kind: string };
-export type AccessoryImage = { src: string; width: number; height: number };
+/** "cutout": transparent studio shot of the part. "photo": the catalogue's picture of it mounted on a bike, kept as it is. */
+export type AccessoryImage = { src: string; kind: "cutout" | "photo"; width: number; height: number };
 export type Accessory = { id: string; brandId: string; name: string; kind?: string; finishes?: string[]; fits: string[]; details?: string; image?: AccessoryImage };
 
 export const BRANDS: Brand[] = [
@@ -107,11 +108,11 @@ const POWERTRONIC: Accessory[] = [{
   ],
 }];
 
-const PICTURES: Record<string, { file: string; width: number; height: number }> = pictures;
+const PICTURES: Record<string, { file: string; kind: string; width: number; height: number }> = pictures;
 
 export const ACCESSORIES: Accessory[] = [...REDROOSTER, ...RLZ, ...POWERTRONIC, ...PROSPEC, ...MOTOTREDZ].map((a) => {
   const p = PICTURES[a.id];
-  return p ? { ...a, image: { src: p.file, width: p.width, height: p.height } } : a;
+  return p ? { ...a, image: { src: p.file, kind: p.kind === "photo" ? "photo" : "cutout", width: p.width, height: p.height } } : a;
 });
 
 /** Brand, name and, when the catalogue names three bikes or fewer, those bikes: enough for the shop to tell products apart. */

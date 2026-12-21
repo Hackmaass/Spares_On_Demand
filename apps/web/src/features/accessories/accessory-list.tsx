@@ -1,6 +1,7 @@
 import { ChevronDown, MessageCircle } from "lucide-react";
 import Image from "next/image";
 import { CategoryIcon } from "@/components/icons";
+import { LogoPart } from "@/components/logo";
 import { s } from "@/lib/strings";
 import { ACCESSORIES, accessoryLabel, BRANDS, priceRequestUrl } from "@/server/accessories";
 import type { CategoryId } from "@/server/catalog";
@@ -35,9 +36,10 @@ export function AccessoryList() {
                   {/* fixed ratio so a loading picture never moves the card; alt is empty because the heading below names the product */}
                   <div className="relative mb-3 aspect-[4/3] bg-ground">
                     {a.image ? (
-                      <Image src={a.image.src} alt="" fill sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, (min-width: 768px) 45vw, 92vw" className="object-contain p-3" />
+                      <Image src={a.image.src} alt="" fill sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, (min-width: 768px) 45vw, 92vw" className={a.image.kind === "photo" ? "object-cover" : "object-contain p-3"} />
                     ) : (
-                      <div className="grid size-full place-items-center"><CategoryIcon id={BRAND_ICON[brand.id]} className="size-10 text-line" /></div>
+                      // the catalogue has no picture of this product: a faint logo keeps the grid even
+                      <div className="grid size-full place-items-center"><LogoPart part="full" className="h-16 opacity-20 grayscale" /></div>
                     )}
                   </div>
                   <h3 className="text-lg font-extrabold break-words [font-stretch:108%]">{a.name}</h3>
