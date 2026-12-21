@@ -297,6 +297,30 @@ test("saving the bike that is already saved still closes the sheet", async ({ pa
   await expect(sheet).toBeHidden();
 });
 
+test("performance accessories: a category with brand sections, the fits each catalogue states, and an Ask for price link", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("main").getByRole("link", { name: "Performance accessories" })).toBeVisible();
+  await page.goto("/categories");
+  await expect(page.locator("main").getByRole("link", { name: /Performance accessories/ })).toBeVisible();
+
+  await page.goto("/c/performance-accessories");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Performance accessories");
+  for (const brand of ["Red Rooster Performance", "RLZ Carbon", "Powertronic", "Pro-Spec", "Mototredz"]) {
+    await expect(page.getByRole("heading", { level: 2, name: brand })).toBeVisible();
+  }
+  const card = (name: string) => page.locator("li").filter({ has: page.getByRole("heading", { level: 3, name, exact: true }) }).first();
+  await expect(card("Atlas")).toContainText("Classic 650");
+  await expect(card("Easy Ride")).toContainText("doesn't say which bikes");
+  await expect(card("PowerTRONIC ECU")).toContainText("Interceptor 650 2018-2020");
+
+  const links = page.getByRole("link", { name: /Ask for price/ });
+  expect(await links.count()).toBe(50);
+  const bad = await links.evaluateAll((els) => els.filter((e) => !/^https:\/\/wa\.me\/\d+\?text=/.test((e as HTMLAnchorElement).href) || e.getBoundingClientRect().height < 48).length);
+  expect(bad, "price links that are not wa.me or not 48 px tall").toBe(0);
+  await expect(page.locator("body")).not.toContainText(/₹|MRP|INR/);
+  await sound(page);
+});
+
 test("service kit, listings, every book, empty and error states", async ({ page, context }) => {
   await saveBike(context, GT);
   await page.goto(`${BIKE}/service-kit`);

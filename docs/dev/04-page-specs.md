@@ -54,6 +54,7 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 ## 5. Category listing (`/c/[category]` and `/c/[category]/[configId]`)
 **Job:** browse a category for a bike. Same layout as search results, with a breadcrumb `Classic 350 › Brakes › Brake pads`, the subcategory chips row, and a short SEO intro (collapsed on mobile).
 **Logic:** without a bike in the URL or garage, show all parts with "Fits N bikes" chips and a sticky "Add your bike to filter" bar.
+**Performance accessories (2026-12-21, decision 012):** `/c/performance-accessories` is not a parts list. It shows third-party products by brand from `server/accessories`: name, finishes, the fits the brand's catalogue states (or "doesn't say which bikes"), and *Ask for price* (WhatsApp). No prices, no fitment chip, no bike filter.
 **Bike bar (2026-12-21, decision 011):** with a saved bike the page opens with "Parts for <bike>", a *Change* button (opens the bike sheet; choosing a bike there keeps the shopper on the category) and an *All bikes* / *Fits my bike only* link (`?all=1`).
 **Grouped (2026-12-17, see decision 008):** a category opens as a list of *places on the bike* (the drawing section names, A to Z, with part counts); one place opens that group's parts (`?g=`), A to Z, fasteners last. Search stays one ranked list. List rows are compact: name, masked number, fit chip, one outlined action. Add appears only when the fit is certain (FITS); with no bike or a doubtful fit the row says View part, and one bar asks for the bike.
 

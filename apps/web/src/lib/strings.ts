@@ -56,6 +56,15 @@ export const s = {
     submit: "Search parts",
     byNumber: "Search by part number",
   },
+  accessories: {
+    note: "Made by other brands, so these are not in the Royal Enfield parts books and we can't check fit against your bike. Fit is as each brand's catalogue states it. Ask us before you order.",
+    askPrice: "Ask for price",
+    finishes: "Finishes:",
+    listedFor: "Listed for",
+    bikes: (count: number) => `${count} bikes`,
+    noFits: "The catalogue doesn't say which bikes this fits. Ask us before you order.",
+    products: (count: number) => `${count} ${count === 1 ? "product" : "products"}`,
+  },
   homePage: {
     title: "Royal Enfield spare parts, checked against your bike",
     lead: "Choose a category, or pick your bike to see only the parts that fit.",
