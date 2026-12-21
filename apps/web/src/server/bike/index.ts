@@ -4,6 +4,7 @@ import type { BikeContext } from "../fitment";
 import { bikeLabel, configById, MAKES, MODELS, type Config } from "./registry";
 
 export * from "./registry";
+export { safeNext } from "./next";
 
 export type SavedBike = { configId: string; colourId?: string };
 

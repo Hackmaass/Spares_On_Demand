@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { saveBike } from "@/app/actions";
 import { s } from "@/lib/strings";
@@ -7,6 +8,8 @@ import type { PickerMake } from "@/server/bike";
 
 /** Chained selects: each stays disabled until the one before it is chosen. Saves to My Garage and opens the bike. */
 export function BikePicker({ makes, idPrefix, initial }: { makes: PickerMake[]; idPrefix: string; initial?: { configId: string; colourId?: string } }) {
+  const path = usePathname();
+  const onCategory = /^\/c\/[a-z0-9-]+$/.test(path); // saveBike checks the path again
   const owner = makes.find((mk) => mk.models.some((m) => m.variants.some((v) => v.id === initial?.configId)));
   const start = owner?.models.find((m) => m.variants.some((v) => v.id === initial?.configId));
   // starts on the saved bike's make, else the first make: one tap fewer for the make that has parts
@@ -21,7 +24,8 @@ export function BikePicker({ makes, idPrefix, initial }: { makes: PickerMake[]; 
 
   return (
     <form action={saveBike} className="grid gap-3">
-      <input type="hidden" name="go" value="bike" />
+      <input type="hidden" name="go" value={onCategory ? "stay" : "bike"} />
+      {onCategory && <input type="hidden" name="next" value={path} />}
       <div>
         <label htmlFor={`${idPrefix}-make`} className="mb-1 block text-sm font-semibold">{s.picker.make}</label>
         <select id={`${idPrefix}-make`} className="field" value={makeId} onChange={(e) => { setMake(e.target.value); setModel(""); setConfig(""); setPaint(""); }}>

@@ -228,6 +228,19 @@ test("the bike sheet picks a make first and says when a make has no catalogue ye
   await expect(sheet.getByLabel("Variant")).toBeDisabled();
 });
 
+test("choosing a bike on a category page keeps you there, narrowed to that bike, with the sheet closed", async ({ page }) => {
+  await page.goto("/c/engine");
+  await page.locator("main").getByRole("button", { name: "Select bike" }).click();
+  const sheet = page.locator("#bike-sheet");
+  await sheet.getByLabel("Model").selectOption({ label: "Continental GT 650" });
+  await sheet.getByLabel("Variant").selectOption({ label: "BS6" });
+  await sheet.getByRole("button", { name: "Search parts" }).click();
+  // the category heading with the bike, not just the URL: the URL already matches before the redirect lands
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Engine: Continental GT 650/);
+  await expect(page).toHaveURL(/\/c\/engine$/);
+  await expect(sheet).toBeHidden();
+});
+
 test("service kit, listings, every book, empty and error states", async ({ page, context }) => {
   await saveBike(context, GT);
   await page.goto(`${BIKE}/service-kit`);
