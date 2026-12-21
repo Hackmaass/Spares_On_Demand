@@ -12,6 +12,7 @@ import { PartGrid } from "@/components/part-card";
 import { PaintForm } from "@/features/bike/paint-form";
 import { DrawingThumb } from "@/features/diagram/thumb";
 import { SHOW_PRICES } from "@/lib/flags";
+import { mrpFor } from "@/server/offers/pricelist";
 import { formatINR, percentOff } from "@/lib/money";
 import { jsonLd, SITE_URL } from "@/lib/seo";
 import { savedBike, savedPincode } from "@/lib/session";
@@ -41,6 +42,7 @@ export default async function PartPage({ params }: Props) {
   const ctx = bikeContext(saved);
   const fit = partFitment(part, ctx);
   const offers = offersFor(part);
+  const mrp = SHOW_PRICES ? undefined : mrpFor(part.partNo); // the real list price (paise), only for an exact, checked match
   const category = categoryById(part.categoryIds[0])!;
   const notes = notesFor(part.partNo);
   const onBike = bike ? occurrencesOn(part, bike.configId) : [];
@@ -165,7 +167,13 @@ export default async function PartPage({ params }: Props) {
             <ul className="space-y-3">
               {(SHOW_PRICES ? offers : offers.slice(0, 1)).map((o, i) => (
                 <li key={o.sellerId} className="card p-4">
-                  {!SHOW_PRICES && <p className="mb-3 text-sm text-dim">{s.buy.quoteNote}</p>}
+                  {!SHOW_PRICES && mrp !== undefined && (
+                    <p className="mb-2 flex flex-wrap items-baseline gap-x-2">
+                      <span className="text-2xl font-bold">{formatINR(mrp)}</span>
+                      <span className="text-sm text-dim">{s.buy.mrp}. {s.buy.taxes}</span>
+                    </p>
+                  )}
+                  {!SHOW_PRICES && <p className="mb-3 text-sm text-dim">{mrp !== undefined ? s.buy.quoteNotePriced : s.buy.quoteNote}</p>}
                   {SHOW_PRICES && <dl className="mb-3 grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1">
                     <dt className="text-sm text-dim">{s.buy.soldBy}</dt>
                     <dd className="text-right font-semibold">{o.sellerName}</dd>
@@ -188,6 +196,7 @@ export default async function PartPage({ params }: Props) {
                     bar={i === 0 ? (
                       <>
                         {SHOW_PRICES && <span className="block text-lg leading-tight font-bold">{formatINR(o.price)}</span>}
+                        {mrp !== undefined && <span className="block text-lg leading-tight font-bold"><span className="sr-only">{s.buy.mrp} </span>{formatINR(mrp)}</span>}
                         <FitChip state={fit.state} splitAttr={fit.splitAttr} />
                       </>
                     ) : undefined} />

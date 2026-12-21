@@ -20,7 +20,7 @@ export function AddResult({ state }: { state: AddState }) {
   return (
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-3 bottom-24 z-50 flex justify-center lg:bottom-6">
       {show && (
-        <div className="on-bar pointer-events-auto flex items-center gap-4 rounded-card bg-bar px-4 py-1 text-white shadow-card">
+        <div className="toast on-bar pointer-events-auto flex items-center gap-4 rounded-card bg-bar px-4 py-1 text-white shadow-card">
           <span>{state.status === "added" ? s.buy.added : state.status === "full" ? s.buy.full : s.buy.failed}</span>
           {state.status !== "failed" && (
             <Link href="/cart" className="inline-flex min-h-12 items-center font-semibold text-white underline">

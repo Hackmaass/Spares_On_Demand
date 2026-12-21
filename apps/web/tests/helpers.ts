@@ -31,6 +31,8 @@ export async function sendRequest(page: Page, context: BrowserContext, what: num
 
 /** No serious or critical accessibility violations, and nothing wider than the screen. */
 export async function sound(page: Page) {
+  // page and sheet fades are real: let them finish, so axe measures the colours people end up seeing
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))));
   // scan from the top: a sticky header or bottom bar over a scrolled row is not a small target
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();

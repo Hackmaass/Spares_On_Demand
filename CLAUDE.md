@@ -22,10 +22,10 @@ A **motorcycle spare parts marketplace** (India), **Royal Enfield first**: other
 Full detail: `docs/dev/02-ux-guidelines.md` §10.
 - **Use `/impeccable` for every UI surface.** The visual world is set: `DESIGN.md` + `.impeccable/design.json`, written by impeccable's documenter after the finish review. Don't hand-write DESIGN.md or pick colours/fonts outside that flow
 - Every later page inherits DESIGN.md (impeccable: new surface inside an established world)
-- Brief constraint to pass impeccable: *follow Boodmo's structure strictly (docs/dev/01 §4), light mode first, professional and premium, no animation, our own identity*
+- Brief constraint to pass impeccable: *follow Boodmo's structure strictly (docs/dev/01 §4), light mode first, professional and premium, purposeful fluid motion (decision 015), our own identity*
 - After scaffolding (M0), run `/impeccable hooks on` once so the design detector runs automatically after every UI edit. If `/impeccable hooks status` shows it off, turn it back on
 - Before merging UI: `/impeccable audit` + `impeccable detect` on changed files; `/impeccable polish` before launch; `/impeccable critique` on bike picker, product page and checkout
-- Supporting skills: `frontend-design` (intentional, non-template choices), `ui-ux-pro-max` (UX rule lookups `--domain ux` + pre-delivery checklist), `emil:mobile-native` for mobile feel. No animation (user, 2026-12-09), except the narrow gesture exception in `docs/decisions/009-photo-style-drawing-viewer.md`
+- Supporting skills: `frontend-design` (intentional, non-template choices), `ui-ux-pro-max` (UX rule lookups `--domain ux` + pre-delivery checklist), `emil:mobile-native` for mobile feel. Motion is allowed across the site (user, 2026-12-21: `docs/decisions/015-site-motion.md`): CSS-first, `transform`/`opacity` only, reduced-motion path, never on fitment, prices or part numbers. The logo intro plays on every full page load and when an order request is sent (015; the 009 gesture exception and 013 stand)
 - Page specs (sections, states, events) are in `docs/dev/04-page-specs.md`. Build every state: empty, loading, error, overlong text
 
 ## Engineering conventions
@@ -39,7 +39,7 @@ Full detail: `docs/dev/02-ux-guidelines.md` §10.
 
 ## Commands
 From the repo root (or `apps/web`): `pnpm dev` · `pnpm test` · `pnpm typecheck` · `pnpm lint` · `pnpm build` · `pnpm e2e` (uses installed Chrome, port 3123)
-Re-import the parts books: `python tools/import_catalogue.py "<folder>" [config-id ...]`; the two multi-bike books (UCE 2015, retired models) with `python tools/import_combined.py uce|retired "<pdf>"` (all CPU cores, see `docs/decisions/007-combined-parts-books.md`). Database: `pnpm db:generate` writes a migration from `src/server/db/schema.ts`, `pnpm db:migrate` applies it to `DATABASE_URL`. Local and E2E runs use `DATABASE_URL=pglite:<folder>` (in-process Postgres, never in production). Env names are in `apps/web/.env.example`. Orders are requests for a quote, not purchases: see `docs/decisions/005-order-requests.md`
+Re-import the price list (MRP): `python tools/import_pricelist.py "<xlsx>"` (decision 014). Re-import the parts books: `python tools/import_catalogue.py "<folder>" [config-id ...]`; the two multi-bike books (UCE 2015, retired models) with `python tools/import_combined.py uce|retired "<pdf>"` (all CPU cores, see `docs/decisions/007-combined-parts-books.md`). Database: `pnpm db:generate` writes a migration from `src/server/db/schema.ts`, `pnpm db:migrate` applies it to `DATABASE_URL`. Local and E2E runs use `DATABASE_URL=pglite:<folder>` (in-process Postgres, never in production). Env names are in `apps/web/.env.example`. Orders are requests for a quote, not purchases: see `docs/decisions/005-order-requests.md`
 
 ## Model use
 Main work runs on Sonnet. Hand low-priority work to the `light-work` agent (`.claude/agents/light-work.md`, runs on Haiku) without asking first:

@@ -7,6 +7,9 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 
 ---
 
+## 0. Boot and loading screens (every page)
+The logo assembles itself ([013](../decisions/013-boot-animation.md)). **Boot screen:** black, about 2.4 s, on every full page load (opening the site, a reload; not when moving between pages inside the site; decision [015](../decisions/015-site-motion.md)); tap, any key or "Skip intro" ends it; none with reduced motion; a `sod_boot` cookie suppresses it (tests only). **Sending screen:** while "Send order request" is being submitted on checkout, the logo assembles full-screen with "Opening WhatsApp…" until the browser leaves for WhatsApp (gone on form errors; ends itself after 6 s). **Loading screen** (`app/loading.tsx`): the mark alone in brand colours, starts after 0.3 s, ends assembled. States: finished by CSS alone with scripts off; at 320 px and in landscape it fits the screen.
+
 ## 1. Home
 **Job:** start a search or identify the bike in under 10 seconds.
 **Sections**
@@ -53,12 +56,13 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 ## 5. Category listing (`/c/[category]` and `/c/[category]/[configId]`)
 **Job:** browse a category for a bike. Same layout as search results, with a breadcrumb `Classic 350 › Brakes › Brake pads`, the subcategory chips row, and a short SEO intro (collapsed on mobile).
 **Logic:** without a bike in the URL or garage, show all parts with "Fits N bikes" chips and a sticky "Add your bike to filter" bar.
-**Performance accessories (2026-12-21, decision 012):** `/c/performance-accessories` is not a parts list. It shows third-party products by brand from `server/accessories`: the catalogue picture on a fixed 4:3 panel (a transparent cut-out where the catalogue has a studio shot, the catalogue photo where it shows the part only on a bike, a faint greyscale logo when it has no picture), name, finishes as small tags, the fits the brand's catalogue states (or "doesn't say which bikes"), and *Ask for price* (WhatsApp). A row of five brand links sits under the intro; each brand header carries its category icon and a product count. No prices, no fitment chip, no bike filter.
+**Performance accessories (2026-12-21, decision 012):** `/c/performance-accessories` is not a parts list. It shows third-party products by brand from `server/accessories`: the catalogue picture on a fixed 4:3 panel (a transparent cut-out where the catalogue has a studio shot, the catalogue photo where it shows the part only on a bike, a faint greyscale logo when it has no picture), name, finishes as small tags, the fits the brand's catalogue states (or "doesn't say which bikes"), and *Ask for price* (WhatsApp). A row of five brand links sits under the intro; each brand header carries its category icon and a product count. No prices, no fitment chip, no bike filter. **Search:** `/search` also matches accessories (`server/accessories/search.ts`: every word must match a name, brand, kind, finish or bike; rider words like silencer map to the catalogue's). They appear under the parts in a "Performance accessories" section with the brand on each card, and a link under the title jumps to it; with no parts match, the accessories are the whole result. Part numbers never match them.
 **Bike bar (2026-12-21, decision 011):** with a saved bike the page opens with "Parts for <bike>", a *Change* button (opens the bike sheet; choosing a bike there keeps the shopper on the category) and an *All bikes* / *Fits my bike only* link (`?all=1`).
 **Grouped (2026-12-17, see decision 008):** a category opens as a list of *places on the bike* (the drawing section names, A to Z, with part counts); one place opens that group's parts (`?g=`), A to Z, fasteners last. Search stays one ranked list. List rows are compact: name, masked number, fit chip, one outlined action. Add appears only when the fit is certain (FITS); with no bike or a doubtful fit the row says View part, and one bar asks for the bike.
 
 ## 6. Product (part) page (`/parts/[partSlug]`) ★
 **Job:** be sure it fits, then buy it from the best seller.
+**Price (2026-12-21, decision 014):** where the distributor's price list has this exact part number and the names agree, the buy box shows the MRP (`₹490`, "MRP. Incl. of all taxes") with the note "Prices may vary", and the mobile bar shows it too. Any other part shows "No price yet". List rows, cards and cart lines show the same MRP. Nothing else about price (no seller, delivery, saving) shows.
 **Sections (mobile order)**
 1. Breadcrumb (category path)
 2. **Fitment banner** for the active bike (Fits / Doesn't fit + "See parts that fit" / Check + inline answer chips / no bike + "Add your bike")
@@ -157,7 +161,7 @@ Name, city, ratings, dispatch performance, genuine-proof badge, return policy.
 **Job:** let a rider who has never met the shop see that it is real, then hand them back to the catalogue. Persuade mode inside the Redline world; no animation, no carousel.
 **Sections:** red hero (headline, the shop's own lead line, "Find parts for your bike" opens the bike sheet, "Call the shop", the shop-front photo) · photo mosaic (one large, two small, one wide) · how an order works (three steps, same truths as the home page) · black "Talk to us" band (call, WhatsApp, email; socials are in the footer).
 **Facts rule:** only what the shop has said itself (Facebook bio, phone, email). No follower counts, review counts, founding year or address until the owner supplies them; add them here and as `LocalBusiness` JSON-LD then.
-**Photos:** slots are in `src/server/about`; a slot without a file shows a placeholder. The page stays `noindex`, out of the sitemap and out of the footer until every slot has a file (`ABOUT_READY`). Blur number plates and faces first.
+**Photos:** slots are in `src/server/about`; a slot without a file shows a placeholder. The page is linked from the footer, in the sitemap and indexed (owner's call, 2026-12-21), with a "Photo coming soon" tile on each empty slot; the shot list for the owner shows only outside production. Blur number plates and faces first.
 **States:** placeholder (no file) · photo · overlong contact text wraps.
 
 ## 16. "Sell with us" landing

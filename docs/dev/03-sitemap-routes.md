@@ -25,7 +25,7 @@ Slug rule: readable slug + stable id where needed, so renames don't break links 
 | `/bike/[configId]/service-kit` | Service kit builder (`?km=15000`) | §8 | Operate | MVP |
 | `/kits/[kitSlug]` | Kit / bundle page | §8 | Operate | MVP |
 | `/garage` | My Garage | §9 | Operate | MVP |
-| `/about` | Who we are: shop photos, how an order works, contact. Photo slots live in `src/server/about`; `noindex`, out of the sitemap and the footer link until every slot has a file in `public/about/` | n/a | Persuade | MVP |
+| `/about` | Who we are: shop photos, how an order works, contact. Photo slots live in `src/server/about`; linked from the footer, in the sitemap and indexed like the rest of the site (production only); empty slots show "Photo coming soon" until a file is in `public/about/` (owner's call, 2026-12-21: no longer held back for photos) | n/a | Persuade | MVP |
 | `/garage/add` | Add-bike flow (plate / VIN / pick) | §9 | Operate | MVP (plate: phase 2) |
 | `/cart` | Cart | §10 | Operate | MVP |
 | `/checkout` | Checkout (address → delivery → payment, one page) | §11 | Operate | MVP |

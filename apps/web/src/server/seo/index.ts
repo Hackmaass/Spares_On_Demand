@@ -1,5 +1,4 @@
 // Every public page a search engine should know about. Private pages (cart, checkout, orders, garage, search, admin) are left out.
-import { ABOUT_READY } from "../about";
 import { CONFIGS } from "../bike";
 import { CATEGORIES, figuresFor, parts } from "../catalog";
 
@@ -7,7 +6,7 @@ export function sitemapPaths(): string[] {
   return [
     "/",
     "/categories",
-    ...(ABOUT_READY ? ["/about"] : []),
+    "/about",
     ...CATEGORIES.map((c) => `/c/${c.id}`),
     ...CONFIGS.flatMap((c) => [
       `/bike/${c.id}`,

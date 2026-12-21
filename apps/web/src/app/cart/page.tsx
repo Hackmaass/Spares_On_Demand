@@ -13,6 +13,7 @@ import { PRIVATE } from "@/lib/seo";
 import { s } from "@/lib/strings";
 import { bikeContext } from "@/server/bike";
 import { MAX_QTY, priceCart } from "@/server/cart";
+import { mrpFor } from "@/server/offers/pricelist";
 import { CATEGORIES } from "@/server/catalog";
 
 export const metadata: Metadata = { title: s.cart.title, ...PRIVATE };
@@ -60,6 +61,7 @@ export default async function Cart() {
                       <button className="btn btn-quiet w-12 px-0" aria-label={`${label}: ${part.name}`} disabled={disabled}><Icon aria-hidden="true" className="size-4" /></button>
                     </form>
                   );
+                  const mrp = SHOW_PRICES ? undefined : mrpFor(part.partNo);
                   return (
                     <li key={part.partNo} className="p-4">
                       <div className="flex justify-between gap-3">
@@ -71,6 +73,7 @@ export default async function Cart() {
                           </p>
                         </div>
                         {SHOW_PRICES && <p className="shrink-0 py-3 text-right font-bold">{formatINR(total)}</p>}
+                        {mrp !== undefined && <p className="shrink-0 py-3 text-right leading-tight font-bold">{formatINR(mrp * qty)}<span className="block text-xs font-normal text-dim">{s.buy.mrp}{qty > 1 ? `, ${formatINR(mrp)} each` : ""}</span></p>}
                       </div>
                       {fitment.state === "NO" && <p className="fit fit-NO mt-2"><CircleX aria-hidden="true" className="size-3.5 shrink-0" />{s.cart.warnNo}</p>}
                       {fitment.state === "CHECK" && <p className="mt-2 text-sm text-check">{s.cart.warnCheck}</p>}

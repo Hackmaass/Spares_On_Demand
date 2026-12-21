@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import Link from "next/link";
+import { BootScreen } from "@/components/boot/boot-screen";
 import { Header } from "@/components/header";
 import { LogoPart } from "@/components/logo";
 import { SocialLinks } from "@/components/social";
@@ -12,7 +13,6 @@ import { removeBike } from "@/app/actions";
 import { cartLines, noBikeChosen, savedBike } from "@/lib/session";
 import { s } from "@/lib/strings";
 import { describeBike, MODELS, pickerMakes } from "@/server/bike";
-import { ABOUT_READY } from "@/server/about";
 import { CATEGORIES } from "@/server/catalog";
 import "./globals.css";
 
@@ -36,8 +36,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const [saved, cart, anyBike] = await Promise.all([savedBike(), cartLines(), noBikeChosen()]);
   const bike = describeBike(saved);
   return (
-    <html lang="en-IN" className={archivo.variable}>
+    <html lang="en-IN" className={archivo.variable} data-scroll-behavior="smooth">
       <body className="flex min-h-dvh flex-col">
+        <BootScreen />
         <a href="#main" className="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50">{s.skip}</a>
         <p className="bg-bar px-4 py-1.5 text-center text-xs text-balance text-bar-dim">{SHOW_PRICES ? s.demo.bar : s.request.bar}</p>
         <Header count={cart.reduce((n, l) => n + l.q, 0)} bike={bike && { configId: bike.configId, label: bike.label, paint: bike.paint }} anyBike={anyBike} />
@@ -74,7 +75,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </ul>
             </nav>
             <div className="space-y-3">
-              {ABOUT_READY && <Link href="/about" className="flex min-h-12 w-fit items-center font-bold text-white underline underline-offset-4">{s.footer.about}</Link>}
+              <Link href="/about" className="flex min-h-12 w-fit items-center font-bold text-white underline underline-offset-4">{s.footer.about}</Link>
               <p>{s.footer.independent}</p>
               <p>{SHOW_PRICES ? s.footer.demo : s.request.footer}</p>
             </div>

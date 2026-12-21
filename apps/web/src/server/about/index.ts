@@ -9,6 +9,3 @@ export const ABOUT_PHOTOS: AboutPhoto[] = [
   { id: "shelves", tag: "In stock", alt: "Boxed parts on the shelves", ask: "Boxed parts on the shelves, labels readable" },
   { id: "team", tag: "The people", alt: "The people who run the shop", ask: "You or the team at work, with their OK" },
 ];
-
-/** The page is indexed, in the sitemap and linked from the footer only once every slot holds a real photo. */
-export const ABOUT_READY = ABOUT_PHOTOS.every((p) => !!p.src);

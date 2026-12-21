@@ -6,6 +6,7 @@ import { partFitment, qtyOn, type CategoryId, type Part } from "@/server/catalog
 import type { BikeContext } from "@/server/fitment";
 import { placeOf } from "@/server/catalog/list";
 import { bestOffer } from "@/server/offers";
+import { mrpFor } from "@/server/offers/pricelist";
 import { AddToCart } from "./add-to-cart";
 import { FitChip } from "./fit";
 import { CategoryIcon } from "./icons";
@@ -15,6 +16,7 @@ export const maskPartNo = (no: string) => (no.length > 6 ? `${no.slice(0, 3)}…
 /** Boodmo's listing card: picture, name, price with MRP and % off, masked part number. */
 export function PartCard({ part, bike, categoryId }: { part: Part; bike: BikeContext | null; categoryId?: CategoryId }) {
   const offer = bestOffer(part);
+  const mrp = SHOW_PRICES ? undefined : mrpFor(part.partNo); // the real list price; the demo prices above stay demo
   const fit = partFitment(part, bike);
   const configId = bike?.candidates[0];
   // an uncertain, wrong or unknown fit is never added from a list: the product page asks first
@@ -45,7 +47,13 @@ export function PartCard({ part, bike, categoryId }: { part: Part; bike: BikeCon
             <p className="text-xs text-dim">{s.demo.price}</p>
           </>
         )}
-        <div className={`w-full pt-1 ${SHOW_PRICES ? "" : "mt-auto"}`}>
+        {mrp !== undefined && (
+          <p className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
+            <span className="text-lg font-bold">{formatINR(mrp)}</span>
+            <span className="text-sm text-dim">{s.buy.mrp}</span>
+          </p>
+        )}
+        <div className={`w-full pt-1 ${SHOW_PRICES || mrp !== undefined ? "" : "mt-auto"}`}>
           {direct ? (
             <AddToCart partNo={part.partNo} sellerId={offer.sellerId} qty={qtyOn(part, configId)} name={part.name} compact />
           ) : (
@@ -60,6 +68,7 @@ export function PartCard({ part, bike, categoryId }: { part: Part; bike: BikeCon
 /** One line per part for long lists: name, number, fit, one quiet action. `place` says where it sits, when the list isn't grouped. */
 export function PartRow({ part, bike, place, anyBike = false }: { part: Part; bike: BikeContext | null; place?: string; anyBike?: boolean }) {
   const offer = bestOffer(part);
+  const mrp = SHOW_PRICES ? undefined : mrpFor(part.partNo);
   const fit = partFitment(part, bike);
   return (
     <li className="flex min-w-0 items-center gap-3 py-2">
@@ -74,6 +83,9 @@ export function PartRow({ part, bike, place, anyBike = false }: { part: Part; bi
         </p>
       </div>
       {SHOW_PRICES && <span className="font-bold">{formatINR(offer.price)}</span>}
+      {mrp !== undefined && (
+        <span className="shrink-0 text-right font-bold leading-tight">{formatINR(mrp)}<span className="block text-xs font-normal text-dim">{s.buy.mrp}</span></span>
+      )}
       {/* shopping without a bike is a choice (several bikes in one order): then Add is open, and the part page still shows the fit */}
       {fit.state === "FITS" || (anyBike && fit.state === "NOBIKE") ? (
         <AddToCart partNo={part.partNo} sellerId={offer.sellerId} qty={qtyOn(part, bike?.candidates[0])} name={part.name} compact quiet />

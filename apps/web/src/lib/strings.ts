@@ -38,9 +38,9 @@ export const s = {
   },
   // shown instead of the demo texts while NEXT_PUBLIC_PRICES is off (lib/flags.ts)
   request: {
-    bar: "No fixed prices yet. Send an order request and we reply with the price and when it can ship.",
-    summary: "Send your order request. We reply with the price and when it can ship.",
-    footer: "Prices are given when we reply to your order request.",
+    bar: "Prices may vary. Send an order request and we confirm the price and when it can ship.",
+    summary: "Send your order request. Prices may vary: we confirm the price and when it can ship when we reply.",
+    footer: "Prices shown are MRP and may vary. We confirm the price when we reply to your order request.",
   },
   picker: {
     title: "Select your bike",
@@ -62,6 +62,8 @@ export const s = {
     note: "Made by other brands, so these are not in the Royal Enfield parts books and we can't check fit against your bike. Fit is as each brand's catalogue states it. Ask us before you order.",
     askPrice: "Ask for price",
     brands: "Brands",
+    heading: "Performance accessories",
+    matches: (count: number) => `${count} performance ${count === 1 ? "accessory matches" : "accessories match"}`,
     finishes: "Finishes",
     listedFor: "Listed for",
     bikes: (count: number) => `Show all ${count} bikes`,
@@ -69,7 +71,7 @@ export const s = {
     products: (count: number) => `${count} ${count === 1 ? "product" : "products"}`,
   },
   homePage: {
-    title: "Royal Enfield spare parts, checked against your bike",
+    title: "One stop shop for all your biking needs on demand",
     categories: "Search by category",
     viewAll: "View all",
     models: "Shop by bike",
@@ -133,6 +135,7 @@ export const s = {
     gst: "Prices include GST",
     quoteTitle: "Request this part",
     quoteNote: "No price yet. Add it to your cart and send an order request. We reply with the price and when it can ship.",
+    quoteNotePriced: "Add it to your cart and send an order request. Prices may vary: we confirm the price and when it can ship when we reply.",
   },
   part: {
     number: "Part number",
@@ -374,6 +377,7 @@ export const s = {
   notFound: { title: "Page not found", body: "That page isn't here. Search for the part instead.", action: "Back to the shop" },
   error: { title: "Something went wrong", body: "The page failed to load. Your cart is safe.", retry: "Try again" },
   loading: "Loading",
+  boot: { skip: "Skip intro" },
   footer: {
     web: "www.sparesondemand.com",
     phone: "+91 80078 15854", // from the logo plate; the shop's Facebook page lists the same digits (checked 2026-12-17). Owner to confirm it is the number to publish

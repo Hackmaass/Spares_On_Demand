@@ -30,7 +30,7 @@ html { color-scheme: light; background: var(--color-ground); scroll-padding-top:
 html:has(:is(.sheet, .drawer):popover-open, dialog[open]) { overflow: hidden; }
 a, button, summary, label { touch-action: manipulation; }
 button, .btn, summary { -webkit-user-select: none; user-select: none; }
-/* the tap highlight is off, so this is what shows a finger landed. Instant: nothing moves */
+/* the tap highlight is off, so this is what shows a finger landed (the press motion is in the Motion block below) */
 :where(a[href], button, summary):active { opacity: 0.65; }
 body { color: var(--color-ink); font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
 ::selection { background: var(--color-accent); color: #fff; }
@@ -104,6 +104,76 @@ a { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
   .drawer::backdrop { background: rgb(0 0 0 / 0.55); }
 }
 
+/* ---- Motion (docs/decisions/015-site-motion.md) -------------------------------------------------------------------
+   Every effect shows a response, a place something came from, or keeps a change from jumping. transform, opacity and colour only,
+   the --ease-out curve, enter 200-350 ms and leave faster. Never on fitment chips, prices or part numbers; no scroll-reveal.
+   Unlayered on purpose, to beat the component and utility layers. Each part has its own reduced-motion rule in the last block. */
+:root { interpolate-size: allow-keywords; }
+
+/* colour and press feedback on every control. Press scales buttons a little and keeps the old dim, so a tap is felt on any control */
+:where(a, button, summary, .btn, .card, .field) {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: 0.15s, 0.15s, 0.15s, 0.2s, 0.12s, 0.12s;
+  transition-timing-function: ease-out, ease-out, ease-out, ease-out, ease-out, var(--ease-out);
+}
+:is(.btn, button.card):active:not(:disabled) { transform: scale(0.97); }
+@media (hover: hover) {
+  a.card:hover { box-shadow: 0 2px 4px rgb(0 0 0 / 0.08), 0 8px 20px rgb(0 0 0 / 0.1); }
+}
+
+/* sheets, menu drawer and the bike picker (native popovers): open from where they live, leave quicker.
+   The state without :popover-open is the way out, so the leave transition is the base one (fast) and the open one is slower. */
+.sheet, .drawer {
+  transition: translate 0.2s ease-in, opacity 0.15s ease-out, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+  translate: 0 100%; opacity: 0;
+}
+.drawer { translate: -100% 0; }
+/* the panel is solid, so it is fully opaque within 120 ms (page text never shows through it) while the slide takes 320 ms */
+.sheet:popover-open, .drawer:popover-open { translate: 0 0; opacity: 1; transition: translate 0.32s var(--ease-out), opacity 0.12s ease-out, display 0.32s allow-discrete, overlay 0.32s allow-discrete; }
+@starting-style { .sheet:popover-open { translate: 0 100%; opacity: 0; } .drawer:popover-open { translate: -100% 0; opacity: 0; } }
+.sheet::backdrop, .drawer::backdrop { background: rgb(0 0 0 / 0); transition: background-color 0.2s var(--ease-out), display 0.2s allow-discrete, overlay 0.2s allow-discrete; }
+.sheet:popover-open::backdrop, .drawer:popover-open::backdrop { background: rgb(0 0 0 / 0.55); transition-duration: 0.32s; }
+@starting-style { .sheet:popover-open::backdrop, .drawer:popover-open::backdrop { background: rgb(0 0 0 / 0); } }
+/* the bike picker is a centred dialog from sm: it fades and settles instead of sliding the whole screen */
+@media (min-width: 40rem) {
+  .sheet { translate: 0 1.25rem; }
+  @starting-style { .sheet:popover-open { translate: 0 1.25rem; opacity: 0; } }
+}
+
+/* the full-screen drawing viewer fades in */
+dialog { transition: opacity 0.2s ease-out, display 0.2s allow-discrete, overlay 0.2s allow-discrete; }
+@starting-style { dialog[open] { opacity: 0; } }
+
+/* the added-to-cart toast rises in; the header count nudges when the number goes up */
+.toast { transition: opacity 0.2s ease-out, translate 0.28s var(--ease-out); }
+@starting-style { .toast { opacity: 0; translate: 0 0.75rem; } }
+.cart-bump { animation: cart-bump 0.4s var(--ease-out); }
+@keyframes cart-bump { 40% { transform: scale(1.35); } }
+
+/* accordions open smoothly (Chromium and Safari 18+; elsewhere they open at once) */
+details::details-content { block-size: 0; overflow: clip; transition: block-size 0.25s var(--ease-out), content-visibility 0.25s allow-discrete; }
+details[open]::details-content { block-size: auto; }
+summary svg { transition: rotate 0.2s var(--ease-out); }
+details[open] > summary > svg { rotate: 180deg; }
+
+/* page changes: the new page fades in (app/template.tsx adds this class on client navigations only, never on the first load).
+   Opacity only: a transform here would drag the fixed buy bar along with the page */
+.page-fade { animation: page-fade 0.2s ease-out; }
+@keyframes page-fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* reduced motion: no movement (slides, scale, nudges, the page rise); opacity and colour changes stay so every response is still seen */
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn, button.card):active:not(:disabled) { transform: none; }
+  .sheet, .drawer { translate: 0 0; }
+  .sheet:popover-open, .drawer:popover-open { transition-duration: 0.15s; }
+  @starting-style { .sheet:popover-open, .drawer:popover-open, .toast { translate: 0 0; } }
+  .cart-bump { animation: none; }
+  details::details-content { transition: none; }
+  summary svg { transition: none; }
+}
+
 /* a notched phone held sideways: keep the page clear of the cut-out */
 header, main, footer { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
 
@@ -119,4 +189,88 @@ header, main, footer { padding-inline: env(safe-area-inset-left) env(safe-area-i
   html { scroll-padding-bottom: 6rem; }
   .buybar { position: fixed; inset-inline: 0; bottom: 0; z-index: 30; margin: 0; flex-wrap: nowrap; padding: 0.5rem max(0.75rem, env(safe-area-inset-right)) calc(0.5rem + env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left)); background: var(--color-surface); border-top: 3px solid var(--color-accent); box-shadow: 0 -4px 16px rgb(0 0 0 / 0.1); }
   body:has(.buybar) footer { padding-bottom: 6.5rem; }
+}
+
+/* Brand intro and loading mark (docs/decisions/013-boot-animation.md): the one place the site moves.
+   The logo's six parts start apart, draw their outline, slide together and fill. Everything else stays still.
+   --k scales the timeline (1 = intro, shorter for the loader); --t0 delays the start so a quick page never shows it. */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+
+/* the finished state is the base style; the keyframes only describe the way in, so "no animation" shows a finished logo */
+.asm { display: block; overflow: visible; --k: 1; --t0: 0s; }
+.asm-loader { --k: 0.55; --t0: 0.3s; width: min(70vw, 17rem); height: auto; }
+.asm-red { --fill: #fe0000; --stroke: #fe0000; }
+.asm-ink { --fill: #0b0b0b; --stroke: #0b0b0b; }
+.asm-boot .asm-part { --fill: url(#asm-metal); --stroke: #fff; }
+.asm-part {
+  fill: var(--fill);
+  stroke: var(--stroke);
+  stroke-width: 10;
+  stroke-opacity: 0;
+  stroke-dasharray: 1;
+  animation:
+    asm-stroke calc(1.5s * var(--k)) var(--ease-out) calc(var(--t0) + var(--i) * 0.04s * var(--k)) both,
+    asm-move calc(0.6s * var(--k)) var(--ease-out) calc(var(--t0) + 0.45s * var(--k) + var(--i) * 0.04s * var(--k)) both,
+    asm-fill calc(0.3s * var(--k)) ease-out calc(var(--t0) + 1.25s * var(--k)) both;
+}
+@keyframes asm-stroke {
+  0% { stroke-dashoffset: 1; stroke-opacity: 1; }
+  30% { stroke-dashoffset: 0; }
+  80% { stroke-dashoffset: 0; stroke-opacity: 1; }
+  100% { stroke-dashoffset: 0; stroke-opacity: 0; }
+}
+@keyframes asm-move { from { transform: translate(var(--x), var(--y)); } }
+@keyframes asm-fill { from { fill-opacity: 0; } }
+
+/* intro only: the screen, the camera push, leader tags, wordmark, brackets and one red scan line */
+.boot {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--color-bar); color: #fff; touch-action: manipulation;
+  animation: boot-out 0.3s ease-out 2.2s forwards;
+}
+.boot.is-skipped { animation: boot-skip 0.2s ease-out forwards; }
+@keyframes boot-out { to { opacity: 0; visibility: hidden; } }
+@keyframes boot-skip { to { opacity: 0; visibility: hidden; } }
+
+.asm-boot { width: min(calc(100vw - 2rem), 36rem, calc((100dvh - 8rem) * 1.598)); height: auto; animation: asm-push 1.3s var(--ease-out) 0.45s both; }
+@keyframes asm-push { from { transform: scale(0.7); } }
+
+.asm-tag { opacity: 0; fill: none; stroke: #fe0000; stroke-width: 8; animation: asm-tag 0.5s linear calc(0.15s + var(--i) * 0.03s) both; }
+.asm-tag line { stroke-dasharray: 22 18; }
+.asm-tag .asm-dot { fill: #fe0000; stroke: none; }
+@keyframes asm-tag { 0% { opacity: 0; } 30%, 70% { opacity: 1; } 100% { opacity: 0; } }
+
+.asm-word { fill: #fff; animation: asm-word 0.5s var(--ease-out) 1.25s both; }
+@keyframes asm-word { from { clip-path: inset(0 100% 0 0); opacity: 0; } }
+
+.asm-brackets { fill: none; stroke: #fff; stroke-opacity: 0.5; stroke-width: 10; transform-box: fill-box; transform-origin: center; animation: asm-brackets 0.4s var(--ease-out) 1.3s both; }
+@keyframes asm-brackets { from { opacity: 0; transform: scale(1.04); } }
+
+.boot-scan {
+  position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; opacity: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #fe0000 20%, #fe0000 80%, transparent); box-shadow: 0 0 18px 2px rgb(254 0 0 / 0.55);
+  animation: boot-scan 0.8s var(--ease-out) 0.5s both;
+}
+@keyframes boot-scan { 0% { opacity: 0; transform: scaleX(0.1); } 30% { opacity: 1; } 100% { opacity: 0; transform: scaleX(1); } }
+
+.boot-skip {
+  position: absolute; bottom: calc(1.25rem + env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; min-width: 3rem; min-height: 3rem; padding: 0 1rem;
+  color: var(--color-bar-dim); font-size: 0.875rem; text-decoration: underline; text-underline-offset: 4px; cursor: pointer;
+  animation: boot-fade 0.3s ease-out 0.5s both;
+}
+@keyframes boot-fade { from { opacity: 0; } }
+
+/* order sending (decision 015): the loader mark, at once, over the page. Fades in after a beat so an instant error never flashes it,
+   and always ends by itself so a phone coming back from WhatsApp is not stuck behind it */
+.sending { position: fixed; inset: 0; margin: 0; /* margin: the form's space-y would otherwise shave 1rem off the bottom */ z-index: 90; display: grid; place-items: center; padding: 1rem; background: var(--color-surface); color: var(--color-ink); pointer-events: auto;
+  animation: sending-in 0.2s ease-out 0.15s both, sending-out 0.3s ease-out 6s forwards; }
+.sending .asm-loader { --t0: 0.15s; }
+@keyframes sending-in { from { opacity: 0; } }
+@keyframes sending-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+
+/* reduced motion: no intro at all, and the loader is simply the finished mark */
+@media (prefers-reduced-motion: reduce) {
+  .boot { display: none; }
+  .asm, .asm-part, .asm-tag, .asm-word, .asm-brackets { animation: none; }
 }

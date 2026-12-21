@@ -1,5 +1,6 @@
 "use client";
 
+import { CartCount } from "@/components/cart-count";
 import { ChevronDown, Menu, Search, ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -38,7 +39,7 @@ export function Header({ count, bike, anyBike = false }: Props) {
           {!openSearch && <Link href="/search" className={`${icon} lg:hidden`} aria-label={s.header.searchLabel}><Search aria-hidden="true" /></Link>}
           <Link href="/cart" className={`${icon} relative`} aria-label={s.header.cartLabel(count)}>
             <ShoppingCart aria-hidden="true" />
-            {count > 0 && <span className="absolute top-1 right-0 min-w-5 rounded-full bg-accent px-1 text-center text-xs leading-5 font-bold text-white">{count}</span>}
+            <CartCount count={count} />
           </Link>
         </div>
       </div>
