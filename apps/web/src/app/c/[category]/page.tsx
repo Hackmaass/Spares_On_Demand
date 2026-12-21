@@ -26,7 +26,7 @@ export default async function Category({ params, searchParams }: Props) {
     <div className="shell">
       <Crumbs items={[{ label: s.nav.categories, href: "/categories" }, { label: category.name }]} />
       <h1 className="h1 mb-3">{bike ? `${category.name}: ${bike.label}` : category.name}</h1>
-      <Listing parts={parts} bike={bikeContext(saved)} query={query} path={`/c/${category.id}`} categoryId={category.id} grouped anyBike={await noBikeChosen()} />
+      <Listing parts={parts} bike={bikeContext(saved)} query={query} path={`/c/${category.id}`} categoryId={category.id} grouped bikeLabel={bike?.label} anyBike={await noBikeChosen()} />
     </div>
   );
 }

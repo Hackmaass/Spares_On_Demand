@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { CategoryGrid } from "@/components/category-grid";
 import { PartGrid } from "@/components/part-card";
-import { BikePicker } from "@/features/bike/picker";
+import { BikeIcon } from "@/components/icons";
 import { jsonLd, SITE_URL } from "@/lib/seo";
 import { savedBike } from "@/lib/session";
 import { s } from "@/lib/strings";
-import { bikeContext, describeBike, MODELS, pickerMakes } from "@/server/bike";
+import { bikeContext, describeBike, MAKES, MODELS } from "@/server/bike";
 import { CATEGORIES, serviceBasket } from "@/server/catalog";
 
 // tells Google the site is the business "Spares on Demand" and which profiles are the same business
@@ -22,28 +22,14 @@ export default async function Home() {
     <>
       {BRAND_LD.map((d) => <script key={d["@type"]} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(d) }} />)}
       <section className="hero">
-        <div className="shell grid gap-6 lg:grid-cols-[1fr_24rem] lg:items-center lg:gap-14">
-          <div>
-            <h1 className="display">{s.homePage.title}</h1>
-            <p className="mt-4 max-w-md text-lg">{bike ? s.picker.bodySaved : s.picker.body}</p>
-          </div>
-          <div className="hero-card p-4 md:p-5">
-            <BikePicker makes={pickerMakes()} idPrefix="home" initial={saved ?? undefined} />
-          </div>
+        <div className="shell">
+          <h1 className="display max-w-3xl">{s.homePage.title}</h1>
+          <p className="mt-4 max-w-md text-lg">{bike ? s.homePage.leadSaved : s.homePage.lead}</p>
         </div>
       </section>
 
       <div className="shell">
-        {bike && kit.length > 0 && (
-          <section className="pt-6 md:pt-2">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="h2">{s.homePage.forBike(bike.label)}</h2>
-              <Link href={`/bike/${bike.configId}/service-kit`} className="link inline-flex min-h-12 shrink-0 items-center text-sm font-semibold whitespace-nowrap">{s.homePage.viewAll}</Link>
-            </div>
-            <PartGrid parts={kit} bike={bikeContext(saved)} />
-          </section>
-        )}
-        <section className={bike && kit.length > 0 ? "pt-10" : "pt-6 md:pt-2"}>
+        <section className="pt-6 md:pt-2">
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="h2">{s.homePage.categories}</h2>
             <Link href="/categories" className="link inline-flex min-h-12 shrink-0 items-center text-sm font-semibold whitespace-nowrap">{s.homePage.viewAll}</Link>
@@ -51,18 +37,44 @@ export default async function Home() {
           <CategoryGrid items={CATEGORIES.map((c) => ({ id: c.id, name: c.name, href: `/c/${c.id}` }))} />
         </section>
 
+        <section className="pt-6">
+          <button type="button" popoverTarget="bike-sheet" className="card flex min-h-12 w-full cursor-pointer flex-wrap items-center gap-3 p-3 text-left sm:flex-nowrap">
+            <BikeIcon className="size-8 shrink-0" />
+            <span className="min-w-0 flex-1">
+              <span className="block font-bold [font-stretch:106%]">{s.homePage.findBike}</span>
+              <span className="block text-sm text-dim">{s.homePage.findBikeNote}</span>
+            </span>
+            <span className="btn btn-primary w-full shrink-0 sm:w-auto">{bike ? s.header.change : s.header.selectBike}</span>
+          </button>
+        </section>
+
+        {bike && kit.length > 0 && (
+          <section className="pt-10">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="h2">{s.homePage.forBike(bike.label)}</h2>
+              <Link href={`/bike/${bike.configId}/service-kit`} className="link inline-flex min-h-12 shrink-0 items-center text-sm font-semibold whitespace-nowrap">{s.homePage.viewAll}</Link>
+            </div>
+            <PartGrid parts={kit} bike={bikeContext(saved)} />
+          </section>
+        )}
         <section className="pt-10">
           <h2 className="h2 mb-3">{s.homePage.models}</h2>
-          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 lg:gap-3">
-            {MODELS.map((m) => (
-              <li key={m.id}>
-                <Link href={`/bike/${m.configs[0].id}`} className="card flex h-full min-h-24 flex-col justify-center p-3">
-                  <span className="font-bold [font-stretch:106%]">{m.name}</span>
-                  <span className="text-sm text-dim">{s.homePage.variants(m.configs.length)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {MAKES.filter((mk) => MODELS.some((m) => m.configs[0].makeId === mk.id)).map((mk) => (
+            <div key={mk.id} className="mb-4">
+              <h3 className="mb-2 text-lg font-extrabold [font-stretch:108%]">{mk.name}</h3>
+              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 lg:gap-3">
+                {MODELS.filter((m) => m.configs[0].makeId === mk.id).map((m) => (
+                  <li key={m.id}>
+                    <Link href={`/bike/${m.configs[0].id}`} className="card flex h-full min-h-24 flex-col justify-center p-3">
+                      <span className="font-bold [font-stretch:106%]">{m.name}</span>
+                      <span className="text-sm text-dim">{s.homePage.variants(m.configs.length)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <p className="text-dim">{s.homePage.comingSoon(MAKES.filter((mk) => !MODELS.some((m) => m.configs[0].makeId === mk.id)).map((mk) => mk.name).join(", "))}</p>
         </section>
       </div>
 
