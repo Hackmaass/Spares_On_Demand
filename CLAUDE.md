@@ -39,7 +39,7 @@ Full detail: `docs/dev/02-ux-guidelines.md` §10.
 
 ## Commands
 From the repo root (or `apps/web`): `pnpm dev` · `pnpm test` · `pnpm typecheck` · `pnpm lint` · `pnpm build` · `pnpm e2e` (uses installed Chrome, port 3123)
-Re-import the parts books: `python tools/import_catalogue.py "<folder>" [config-id ...]`; the two multi-bike books (UCE 2015, retired models) with `python tools/import_combined.py uce|retired "<pdf>"` (all CPU cores, see `docs/decisions/007-combined-parts-books.md`). Database: `pnpm db:generate` writes a migration from `src/server/db/schema.ts`, `pnpm db:migrate` applies it to `DATABASE_URL`. Local and E2E runs use `DATABASE_URL=pglite:<folder>` (in-process Postgres, never in production). Env names are in `apps/web/.env.example`. Orders are requests for a quote, not purchases: see `docs/decisions/005-order-requests.md`
+Re-import the price list (MRP): `python tools/import_pricelist.py "<xlsx>"` (decision 014). Re-import the parts books: `python tools/import_catalogue.py "<folder>" [config-id ...]`; the two multi-bike books (UCE 2015, retired models) with `python tools/import_combined.py uce|retired "<pdf>"` (all CPU cores, see `docs/decisions/007-combined-parts-books.md`). Database: `pnpm db:generate` writes a migration from `src/server/db/schema.ts`, `pnpm db:migrate` applies it to `DATABASE_URL`. Local and E2E runs use `DATABASE_URL=pglite:<folder>` (in-process Postgres, never in production). Env names are in `apps/web/.env.example`. Orders are requests for a quote, not purchases: see `docs/decisions/005-order-requests.md`
 
 ## Model use
 Main work runs on Sonnet. Hand low-priority work to the `light-work` agent (`.claude/agents/light-work.md`, runs on Haiku) without asking first:

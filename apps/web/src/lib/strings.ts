@@ -38,9 +38,9 @@ export const s = {
   },
   // shown instead of the demo texts while NEXT_PUBLIC_PRICES is off (lib/flags.ts)
   request: {
-    bar: "No fixed prices yet. Send an order request and we reply with the price and when it can ship.",
-    summary: "Send your order request. We reply with the price and when it can ship.",
-    footer: "Prices are given when we reply to your order request.",
+    bar: "Prices may vary. Send an order request and we confirm the price and when it can ship.",
+    summary: "Send your order request. Prices may vary: we confirm the price and when it can ship when we reply.",
+    footer: "Prices shown are MRP and may vary. We confirm the price when we reply to your order request.",
   },
   picker: {
     title: "Select your bike",
@@ -135,6 +135,7 @@ export const s = {
     gst: "Prices include GST",
     quoteTitle: "Request this part",
     quoteNote: "No price yet. Add it to your cart and send an order request. We reply with the price and when it can ship.",
+    quoteNotePriced: "Add it to your cart and send an order request. Prices may vary: we confirm the price and when it can ship when we reply.",
   },
   part: {
     number: "Part number",

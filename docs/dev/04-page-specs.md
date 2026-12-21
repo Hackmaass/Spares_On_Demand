@@ -62,6 +62,7 @@ The logo assembles itself ([013](../decisions/013-boot-animation.md)). **Boot sc
 
 ## 6. Product (part) page (`/parts/[partSlug]`) ★
 **Job:** be sure it fits, then buy it from the best seller.
+**Price (2026-12-21, decision 014):** where the distributor's price list has this exact part number and the names agree, the buy box shows the MRP (`₹490`, "MRP. Incl. of all taxes") with the note "Prices may vary", and the mobile bar shows it too. Any other part shows "No price yet". List rows, cards and cart lines show the same MRP. Nothing else about price (no seller, delivery, saving) shows.
 **Sections (mobile order)**
 1. Breadcrumb (category path)
 2. **Fitment banner** for the active bike (Fits / Doesn't fit + "See parts that fit" / Check + inline answer chips / no bike + "Add your bike")

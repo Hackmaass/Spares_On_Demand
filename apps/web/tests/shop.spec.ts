@@ -10,10 +10,10 @@ const saveBike = (context: BrowserContext, value: string) =>
 
 const added = (page: Page) => page.getByRole("status").filter({ hasText: "Added to cart" });
 
-test("no price, demo seller or delivery fee shows while we have no real prices", async ({ page, context }) => {
+test("only the real MRP shows: never a demo price, seller, discount or delivery fee", async ({ page, context }) => {
   await saveBike(context, GT);
   const body = page.locator("body");
-  const priced = /₹|Demo price|TEST-Seller|MRP|% off|Delivery ₹/;
+  const priced = /Demo price|TEST-Seller|% off|Delivery ₹/;
   for (const path of [FILTER, "/c/brakes", "/search?q=oil+filter", `${BIKE}/service-kit`, `${BIKE}/diagrams/clutch?h=14`]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -26,7 +26,46 @@ test("no price, demo seller or delivery fee shows while we have no real prices",
   await page.goto("/cart");
   await expect(body).not.toContainText(priced);
   await expect(page.getByRole("link", { name: "Send order request" }).first()).toBeVisible();
-  await expect(page.getByText("We reply with the price").first()).toBeVisible();
+  await expect(page.getByText("we confirm the price").first()).toBeVisible();
+});
+
+test("MRP shows for parts with an exact price list match, with a note that prices may vary; any other part still asks", async ({ page, context }) => {
+  await saveBike(context, GT);
+  // every page says prices may vary
+  await page.goto("/");
+  await expect(page.getByText("Prices may vary").first()).toBeVisible();
+
+  // 575139/F is in the price list at Rs 490
+  await page.goto(FILTER);
+  const buy = page.getByRole("region", { name: "Request this part" });
+  await expect(buy.getByText("₹490").first()).toBeVisible();
+  await expect(buy).toContainText("MRP");
+  await expect(buy).toContainText("Incl. of all taxes");
+  await expect(buy).toContainText("Prices may vary");
+  await expect(page.getByRole("button", { name: /^Add to cart/ }).first()).toBeVisible();
+  await sound(page);
+
+  // the same price on the list rows and in the cart, once per unit and times the quantity
+  await page.goto("/search?q=oil+filter");
+  const row = page.getByRole("listitem").filter({ has: page.getByRole("link", { name: /^Filter comp, engine oil$/i }) }).first();
+  await expect(row).toContainText("₹490");
+  await sound(page);
+  await page.goto(FILTER);
+  await page.getByRole("button", { name: /^Add to cart/ }).first().click();
+  await expect(added(page)).toBeVisible();
+  await page.goto("/cart");
+  await expect(page.getByRole("main")).toContainText("₹490");
+  await expect(page.getByRole("main")).toContainText("Prices may vary");
+  await sound(page);
+
+  // 586177/B: the list only has 586177/A, a different revision, so it gets no price
+  await page.goto("/search?q=586177%2FB");
+  await expect(page).toHaveURL(/\/parts\/586177-b-/);
+  await expect(page.getByRole("region", { name: "Request this part" })).toContainText("No price yet");
+  await expect(page.getByRole("main")).not.toContainText("₹");
+  // 143431 (Spacer RH) is the number the list gives to a LH spacer: left out
+  await page.goto("/search?q=143431");
+  await expect(page.getByRole("main")).not.toContainText("₹");
 });
 
 test("pick a bike, search a part number, buy it", async ({ page }) => {
@@ -325,7 +364,7 @@ test("performance accessories: a category with brand sections, the fits each cat
   expect(await links.count()).toBe(50);
   const bad = await links.evaluateAll((els) => els.filter((e) => !/^https:\/\/wa\.me\/\d+\?text=/.test((e as HTMLAnchorElement).href) || e.getBoundingClientRect().height < 48).length);
   expect(bad, "price links that are not wa.me or not 48 px tall").toBe(0);
-  await expect(page.locator("body")).not.toContainText(/₹|MRP|INR/);
+  await expect(page.locator("main")).not.toContainText(/₹|MRP|INR/);
 
   // 49 of the 50 products have a picture (cut-out or catalogue photo) and each really decodes (a wrong path or a failing optimiser would show here)
   const pictures = page.locator('main li img:not([src*="sod-logo"])');
