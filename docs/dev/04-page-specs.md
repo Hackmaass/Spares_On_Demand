@@ -7,6 +7,9 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 
 ---
 
+## 0. Boot and loading screens (every page)
+The logo assembles itself ([013](../decisions/013-boot-animation.md)). **Boot screen:** black, about 2.4 s, on the first page of a visit only (session cookie `sod_boot`); tap, any key or "Skip intro" ends it; none with reduced motion. **Loading screen** (`app/loading.tsx`): the mark alone in brand colours, starts after 0.3 s, ends assembled. States: finished by CSS alone with scripts off; at 320 px and in landscape it fits the screen.
+
 ## 1. Home
 **Job:** start a search or identify the bike in under 10 seconds.
 **Sections**

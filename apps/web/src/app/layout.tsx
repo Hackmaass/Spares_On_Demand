@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import Link from "next/link";
+import { BootScreen } from "@/components/boot/boot-screen";
 import { Header } from "@/components/header";
 import { LogoPart } from "@/components/logo";
 import { SocialLinks } from "@/components/social";
@@ -37,6 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en-IN" className={archivo.variable}>
       <body className="flex min-h-dvh flex-col">
+        <BootScreen />
         <a href="#main" className="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50">{s.skip}</a>
         <p className="bg-bar px-4 py-1.5 text-center text-xs text-balance text-bar-dim">{SHOW_PRICES ? s.demo.bar : s.request.bar}</p>
         <Header count={cart.reduce((n, l) => n + l.q, 0)} bike={bike && { configId: bike.configId, label: bike.label, paint: bike.paint }} anyBike={anyBike} />

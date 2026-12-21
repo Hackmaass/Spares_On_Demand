@@ -9,7 +9,7 @@ These are the **UX rules** for every surface. They are durable product decisions
 2. **Boodmo's layout and steps** (see [01 §4](01-reference-teardown.md)): same places, same names (My Garage, Compatibility, Offers from N sellers)
 3. **Calm, confident, quick.** Fewer badges and pop-ups than Boodmo or Sparify; every element earns its place
 4. **One thumb, slow network.** Mid-range Android on 4G is the main device
-5. **No decoration that is not information.** No animation, themed art or celebration effects; feedback is instant text and state
+5. **No decoration that is not information.** No animation (except the logo boot and loading screens, [013](../decisions/013-boot-animation.md)), themed art or celebration effects; feedback is instant text and state
 
 ## 2. Surface modes (impeccable vocabulary)
 
@@ -99,7 +99,7 @@ Rules:
 - Images: AVIF/WebP, responsive `srcset`, lazy below the fold, fixed aspect ratios
 
 ## 9. Motion
-None beyond the browser's own: no entrance animations, scroll effects or animated art (user, 2026-12-09). Sheets, drawer and toasts appear at once.
+None beyond the browser's own and the logo boot and loading screens ([013](../decisions/013-boot-animation.md), user 2026-12-21): no entrance animations, scroll effects or animated art (user, 2026-12-09). Sheets, drawer and toasts appear at once.
 
 ## Touch behaviour (2026-12-10)
 - Every tap shows an instant pressed state; hover styles apply to mouse only

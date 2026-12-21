@@ -376,6 +376,7 @@ export const s = {
   notFound: { title: "Page not found", body: "That page isn't here. Search for the part instead.", action: "Back to the shop" },
   error: { title: "Something went wrong", body: "The page failed to load. Your cart is safe.", retry: "Try again" },
   loading: "Loading",
+  boot: { skip: "Skip intro" },
   footer: {
     web: "www.sparesondemand.com",
     phone: "+91 80078 15854", // from the logo plate; the shop's Facebook page lists the same digits (checked 2026-12-17). Owner to confirm it is the number to publish
