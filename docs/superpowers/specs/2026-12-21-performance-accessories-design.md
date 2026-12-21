@@ -1,6 +1,6 @@
 # Performance accessories category (short design)
 
-Approved by the owner on 2026-12-21 ("yes go for it") after the design below was stated in chat.
+The owner approved the design as stated in chat on 2026-12-21 ("yes go for it"): a Performance accessories category grouped by brand, fits as the catalogue states, no prices or pictures, Ask for price. **The scope ruling below (Royal Enfield and universal products only) was NOT in what the owner approved; it is the assistant's provisional call and is put to the owner as a yes/no.**
 
 ## Intent
 Add a **Performance accessories** category filled from five brand catalogues the owner supplied (`Downloads/Spares On Demand/accesories`): Pro-Spec, Red Rooster Performance, Mototredz, Powertronic (Race Dynamics PowerTRONIC ECU) and RLZ Carbon. These are third-party products, not parts-book parts, so they have no part numbers and are not checked by the fitment engine.
@@ -15,7 +15,7 @@ Add a **Performance accessories** category filled from five brand catalogues the
 - Nothing here touches `src/server/fitment` or the parts data. No fitment chip, no "Fits" claim of our own: the page says fit is as the brand states it and not checked against the bike.
 - Not searchable and not narrowed by the saved bike in this pass.
 
-## Scope ruling (owner decides)
+## Scope ruling (provisional, the assistant's call; owner to confirm)
 Only products that fit **Royal Enfield** or are **universal** are listed now. Products for other makes wait until those makes' catalogues are uploaded (the owner's own rule for the 11 "coming soon" makes). Left out for now: Red Rooster exhausts for Triumph, Bajaj, Honda, Jawa/Yezdi, KTM, Yamaha, Xpulse; about 75 RLZ pages (Kawasaki, BMW, Ducati, KTM, Husqvarna, Bajaj, Yamaha, Aprilia); the non-Royal-Enfield rows of the Powertronic table.
 
 ## Data rules

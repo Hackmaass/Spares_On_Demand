@@ -18,7 +18,8 @@ Matches the owner's rule for the 11 "coming soon" makes: other makes' products w
 To add them later, append rows in `server/accessories/index.ts`; no schema or page change.
 
 ## Corrections made while reading the catalogues (owner to confirm)
-- Pro-Spec Easy Brake: "Enfiled Interspector" is listed as **Enfield Interceptor**.
+- Pro-Spec Easy Tags: its page lists three fits (Himalayan High, Himalayan Low Pre 2020, Interceptor). "High Way Footrest" is a separate mount sold in 22, 25 and 28 mm pipe sizes, so it is in the details line, not in the fits.
+- The RLZ forged carbon "special edition" heat shields are named "Heat Shield, forged carbon" so they differ from the standard ones.
 - Red Rooster: "Continental 650" and "GT650" are listed as **Continental GT 650**; "SUPER METEOR650" as Super Meteor 650.
 - Red Rooster pairings (which exhaust fits which bike) were read from the rendered pages, because the PDF text order is scrambled.
 - Powertronic rows split across a page break ("Classic 350 2021-" / "2025", "Meteor 350 2021-" / "2025") were rejoined as 2021-2025.

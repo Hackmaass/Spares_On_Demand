@@ -256,6 +256,7 @@ test("a category page shows which bike it is narrowed to, and offers all bikes",
   await expect(page).toHaveURL(/all=1/);
   await expect(page.locator("main").getByText("Parts for all bikes")).toBeVisible();
   await expect(page.locator("main").getByRole("link", { name: "Fits my bike only" }).first()).toBeVisible();
+  await expect(page).toHaveTitle(/.+/); // after a client navigation the title can lag the content, and axe would flag document-title
   await sound(page);
 });
 

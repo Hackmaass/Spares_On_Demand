@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACCESSORIES, ACCESSORY_CATEGORY, BRANDS, priceRequestUrl } from ".";
+import { ACCESSORIES, ACCESSORY_CATEGORY, BRANDS, accessoryLabel, priceRequestUrl } from ".";
 
 const text = (a: (typeof ACCESSORIES)[number]) => [a.name, a.kind, a.details, ...(a.finishes ?? []), ...a.fits].filter(Boolean).join(" ");
 
@@ -20,6 +20,15 @@ describe("performance accessories", () => {
     expect(ACCESSORIES.find((a) => a.id === "red-rooster-atlas")?.fits).toEqual(["Classic 650"]);
     expect(ACCESSORIES.find((a) => a.id === "powertronic-ecu")?.fits).toHaveLength(26);
     expect(ACCESSORIES.find((a) => a.id === "mototredz-fork-seal-cover")?.fits.join(" ")).toMatch(/Universal/);
+  });
+  it("gives every product its own price request, so the shop can tell them apart", () => {
+    const urls = ACCESSORIES.map((a) => priceRequestUrl("919999900000", a));
+    const dup = urls.filter((u, i) => urls.indexOf(u) !== i);
+    expect(dup).toEqual([]);
+    expect(new Set(ACCESSORIES.map((a) => accessoryLabel(a))).size).toBe(ACCESSORIES.length);
+  });
+  it("lists Easy Tags only for the bikes its page names", () => {
+    expect(ACCESSORIES.find((a) => a.id === "pro-spec-easy-tags")?.fits).toEqual(["Himalayan High (all versions)", "Himalayan Low (Pre 2020)", "Interceptor"]);
   });
   it("builds a WhatsApp price link that survives & and quotes", () => {
     const url = priceRequestUrl("919999900000", { id: "x", brandId: "rlz-carbon", name: `Heat Shield (LH & RH) "Special"`, fits: [] });

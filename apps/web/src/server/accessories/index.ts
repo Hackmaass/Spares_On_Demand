@@ -52,13 +52,13 @@ const rlz = (id: string, name: string, fits: string, details = CARBON): Accessor
 const RLZ: Accessory[] = [
   rlz("interceptor-650-fuel-tank-cover", "Fuel Tank Cover", "Interceptor 650 2018+"),
   rlz("interceptor-650-heat-shield", "Heat Shield (LH & RH)", "Interceptor 650 2019+"),
-  rlz("interceptor-650-heat-shield-forged", "Heat Shield (LH & RH)", "Interceptor 650", FORGED),
+  rlz("interceptor-650-heat-shield-forged", "Heat Shield (LH & RH), forged carbon", "Interceptor 650", FORGED),
   rlz("interceptor-650-heel-guard", "Heel Guard", "Interceptor 650"),
   rlz("interceptor-650-front-fender", "Front Fender", "Interceptor 650"),
   rlz("interceptor-650-manifold-covers", "Manifold Covers", "Interceptor 650"),
   rlz("interceptor-650-side-panels", "Side Panels", "Interceptor 650"),
   rlz("continental-gt-650-heat-shield", "Heat Shield", "Continental GT 650"),
-  rlz("continental-gt-650-heat-shield-forged", "Heat Shield", "Continental GT 650", FORGED),
+  rlz("continental-gt-650-heat-shield-forged", "Heat Shield, forged carbon", "Continental GT 650", FORGED),
   rlz("continental-gt-650-front-fender", "Front Fender", "Continental GT 650"),
   rlz("himalayan-exhaust-cat-pipe-guard", "Exhaust Cat Pipe Guard", "Royal Enfield Himalayan"),
   rlz("himalayan-front-fender", "Front Fender", "Royal Enfield Himalayan"),
@@ -73,10 +73,9 @@ const ps = (id: string, name: string, kind: string, fits: string[], details?: st
 const PROSPEC: Accessory[] = [
   ps("easy-clutch", "Easy Clutch", "Clutch lever assist", ["Short system: universal for all bikes", "Long system: Enfield 650 and a few more bikes, with OE cable length 1100 mm"]),
   ps("easy-ride", "Easy Ride", "Windshield extender", NOT_STATED),
-  ps("easy-tags", "Easy Tags", "Camera, bottle holder and helmet lock mounts", ["Himalayan High (all versions)", "Himalayan Low (pre 2020)", "Interceptor High Way footrest"], "Base unit available for 16, 19, 22, 25 and 28 mm pipe diameters."),
+  ps("easy-tags", "Easy Tags", "Camera, bottle holder and helmet lock mounts", ["Himalayan High (all versions)", "Himalayan Low (Pre 2020)", "Interceptor"], "Base unit for 16, 19, 22, 25 and 28 mm. High Way Footrest mount for 22, 25 and 28 mm pipe."),
   ps("easy-cruz", "Easy Cruz", "Friction throttle control, replaces bar end weights", NOT_STATED),
   ps("easy-park", "Easy Park", "Parking handle for adventure bikes", NOT_STATED, "Aluminium or steel."),
-  // the catalogue prints "Enfield Himalayan, Enfiled Interspector": read as Interceptor
   ps("easy-brake", "Easy Brake", "Braking comfort and modulation", ["Triumph Tiger 800/1200", "Enfield Himalayan", "Enfield Interceptor", "Bajaj Dominar & NS", "KTM 390 ADV", "BMW GS 310"]),
 ];
 
@@ -106,9 +105,13 @@ const POWERTRONIC: Accessory[] = [{
 
 export const ACCESSORIES: Accessory[] = [...REDROOSTER, ...RLZ, ...POWERTRONIC, ...PROSPEC, ...MOTOTREDZ];
 
-/** A prefilled WhatsApp message to the shop number: product name only, nothing about the buyer. */
-export function priceRequestUrl(shopNumber: string, a: Accessory): string {
+/** Brand, name and, when the catalogue names three bikes or fewer, those bikes: enough for the shop to tell products apart. */
+export function accessoryLabel(a: Accessory): string {
   const brand = BRANDS.find((b) => b.id === a.brandId)?.name ?? "";
-  const text = `I'd like a price for ${brand} ${a.name}.`.replace("  ", " ");
-  return `https://wa.me/${shopNumber.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+  return `${brand} ${a.name}${a.fits.length > 0 && a.fits.length <= 3 ? ` (${a.fits.join(", ")})` : ""}`.trim();
+}
+
+/** A prefilled WhatsApp message to the shop number: the product only, nothing about the buyer. */
+export function priceRequestUrl(shopNumber: string, a: Accessory): string {
+  return `https://wa.me/${shopNumber.replace(/\D/g, "")}?text=${encodeURIComponent(`I'd like a price for ${accessoryLabel(a)}.`)}`;
 }

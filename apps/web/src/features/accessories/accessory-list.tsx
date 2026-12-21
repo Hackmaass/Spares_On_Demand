@@ -1,5 +1,5 @@
 import { s } from "@/lib/strings";
-import { ACCESSORIES, BRANDS, priceRequestUrl } from "@/server/accessories";
+import { ACCESSORIES, accessoryLabel, BRANDS, priceRequestUrl } from "@/server/accessories";
 
 /** Performance accessories by brand. Fit is what each brand's catalogue states; no price, no brand pictures. */
 export function AccessoryList() {
@@ -31,7 +31,7 @@ export function AccessoryList() {
                   </div>
                 )}
                 {a.details && <p className="text-sm text-dim">{a.details}</p>}
-                <a href={priceRequestUrl(shop, a)} target="_blank" rel="noopener noreferrer" aria-label={`${s.accessories.askPrice}: ${brand.name} ${a.name}`} className="btn btn-primary mt-auto">{s.accessories.askPrice}</a>
+                <a href={priceRequestUrl(shop, a)} target="_blank" rel="noopener noreferrer" aria-label={`${s.accessories.askPrice}: ${accessoryLabel(a)}`} className="btn btn-outline mt-auto">{s.accessories.askPrice}</a>
               </li>
             ))}
           </ul>
