@@ -1,12 +1,12 @@
 import { Camera, Mail, MessageCircle, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
-import { INDEXABLE, PRIVATE } from "@/lib/seo";
+import { INDEXABLE } from "@/lib/seo";
 import { s } from "@/lib/strings";
-import { ABOUT_PHOTOS, ABOUT_READY, type AboutPhoto } from "@/server/about";
+import { ABOUT_PHOTOS, type AboutPhoto } from "@/server/about";
 
-// until every photo slot is filled this page stays out of search results
-export const metadata: Metadata = { title: s.about.title, description: s.about.description, ...(ABOUT_READY ? {} : PRIVATE) };
+// no robots rule of its own: it is indexed like the rest of the site (layout.tsx), only in production
+export const metadata: Metadata = { title: s.about.title, description: s.about.description };
 
 /** A photo with its black part-label tag, or a plain placeholder that says which shot goes here. */
 function Tile({ photo, className = "", priority = false, framed = true, sizes }: { photo: AboutPhoto; className?: string; priority?: boolean; framed?: boolean; sizes: string }) {

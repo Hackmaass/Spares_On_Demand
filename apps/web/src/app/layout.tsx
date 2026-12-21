@@ -12,7 +12,6 @@ import { removeBike } from "@/app/actions";
 import { cartLines, noBikeChosen, savedBike } from "@/lib/session";
 import { s } from "@/lib/strings";
 import { describeBike, MODELS, pickerMakes } from "@/server/bike";
-import { ABOUT_READY } from "@/server/about";
 import { CATEGORIES } from "@/server/catalog";
 import "./globals.css";
 
@@ -74,7 +73,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </ul>
             </nav>
             <div className="space-y-3">
-              {ABOUT_READY && <Link href="/about" className="flex min-h-12 w-fit items-center font-bold text-white underline underline-offset-4">{s.footer.about}</Link>}
+              <Link href="/about" className="flex min-h-12 w-fit items-center font-bold text-white underline underline-offset-4">{s.footer.about}</Link>
               <p>{s.footer.independent}</p>
               <p>{SHOW_PRICES ? s.footer.demo : s.request.footer}</p>
             </div>

@@ -364,6 +364,17 @@ test("search finds performance accessories, with the brand on each card and the 
   await expect(page.getByRole("region", { name: "Performance accessories" })).toHaveCount(0);
 });
 
+test("the footer links to the About page", async ({ page }) => {
+  await page.goto("/");
+  const link = page.locator("footer").getByRole("link", { name: "About us" });
+  await expect(link).toBeVisible();
+  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+  await link.click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await sound(page);
+});
+
 test("service kit, listings, every book, empty and error states", async ({ page, context }) => {
   await saveBike(context, GT);
   await page.goto(`${BIKE}/service-kit`);

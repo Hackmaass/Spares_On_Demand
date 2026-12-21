@@ -157,7 +157,7 @@ Name, city, ratings, dispatch performance, genuine-proof badge, return policy.
 **Job:** let a rider who has never met the shop see that it is real, then hand them back to the catalogue. Persuade mode inside the Redline world; no animation, no carousel.
 **Sections:** red hero (headline, the shop's own lead line, "Find parts for your bike" opens the bike sheet, "Call the shop", the shop-front photo) · photo mosaic (one large, two small, one wide) · how an order works (three steps, same truths as the home page) · black "Talk to us" band (call, WhatsApp, email; socials are in the footer).
 **Facts rule:** only what the shop has said itself (Facebook bio, phone, email). No follower counts, review counts, founding year or address until the owner supplies them; add them here and as `LocalBusiness` JSON-LD then.
-**Photos:** slots are in `src/server/about`; a slot without a file shows a placeholder. The page stays `noindex`, out of the sitemap and out of the footer until every slot has a file (`ABOUT_READY`). Blur number plates and faces first.
+**Photos:** slots are in `src/server/about`; a slot without a file shows a placeholder. The page is linked from the footer, in the sitemap and indexed (owner's call, 2026-12-21), with a "Photo coming soon" tile on each empty slot; the shot list for the owner shows only outside production. Blur number plates and faces first.
 **States:** placeholder (no file) · photo · overlong contact text wraps.
 
 ## 16. "Sell with us" landing
