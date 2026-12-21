@@ -26,7 +26,7 @@ These are the **UX rules** for every surface. They are durable product decisions
 - **Mobile:** menu button · logo · search icon (inner pages) · cart. Home and search pages show the full search row. The logo is the wordmark alone below 380px; from 380px the red bike mark joins it
 - **Desktop:** menu button · logo (bike mark plus wordmark) · search (wide, centred) · cart
 - **Your bike strip:** at every width a black line under the white header always shows the saved bike with *Change*, or "Select bike". Same component on phone and desktop
-- **Saved bike** opens the picker sheet (Model → Variant → Tank paint). It changes every result, so it is always visible
+- **Saved bike** opens the picker sheet (Make → Model → Variant → Tank paint). It changes every result, so it is always visible
 - **Menu** is a drawer: Home, Categories, Parts catalogue, Service kit, My Garage, Cart
 - Demo or policy bar: one line, true statements only
 
@@ -60,7 +60,7 @@ Rules:
 | Component | Notes |
 |---|---|
 | **Search box** | Autocomplete as you type (debounced ~150 ms), grouped: *Part numbers* · *Parts for your bike* · *Categories* · *Bikes*. Recognises part-number shape (`575139/F`, `RAN00033B`) and jumps straight to the product. Voice input (Web Speech API) where supported. Rotating example placeholder (static under reduced-motion) |
-| **Bike picker** | Chained selects: Model → Variant → Tank paint (optional). Each disabled until the one before is chosen. *Number plate* · *VIN* later |
+| **Bike picker** | Chained selects: Make → Model → Variant → Tank paint (optional). Starts on the saved bike's make, else Royal Enfield. A make with no catalogue shows "Catalogue coming soon" and no Search button. *Number plate* · *VIN* later |
 | **Part card** | Image (1:1, reserved space), origin badge, name, fitment chip, price + MRP + % off, dispatch promise, masked part no. Whole card tappable; "Add" button separate, ≥ 48 px |
 | **Offer row** | Seller, rating (when real), dispatch, price, Add. The best offer is the default; "N more sellers" expands |
 | **Diagram viewer** | Zoomable SVG/raster with hotspot numbers; tap hotspot ↔ highlight table row (both directions); rows show fitment + price + Add; pinch-zoom and pan on mobile; keyboard: arrows move between hotspots |

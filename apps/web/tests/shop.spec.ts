@@ -270,6 +270,20 @@ test("choosing a bike on a category page keeps you there, narrowed to that bike,
   await expect(sheet).toBeHidden();
 });
 
+test("every control in the bike sheet is a 48 px target, for a long make name and for a make with bikes", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("main").getByRole("button", { name: /Find parts for your bike/ }).click();
+  const sheet = page.locator("#bike-sheet");
+  for (const make of ["Harley-Davidson", "Royal Enfield"]) {
+    await sheet.getByLabel("Make").selectOption({ label: make });
+    if (make === "Royal Enfield") await sheet.getByLabel("Model").selectOption({ label: "Classic 350" });
+    const heights = await sheet.locator("select:visible, button:visible, a:visible").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+    expect(heights.length, make).toBeGreaterThanOrEqual(3);
+    expect(Math.min(...heights), make).toBeGreaterThanOrEqual(48);
+    await sound(page);
+  }
+});
+
 test("service kit, listings, every book, empty and error states", async ({ page, context }) => {
   await saveBike(context, GT);
   await page.goto(`${BIKE}/service-kit`);

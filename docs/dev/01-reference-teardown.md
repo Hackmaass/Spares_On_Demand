@@ -10,7 +10,7 @@ Researched 2026-12-07/08 in a browser. Functional teardown of Boodmo: [../01-boo
 |---|---|---|
 | Header | Logo left, search in the centre (on inner pages), Sign in, cart with count, hamburger | ✅ Layout. Users expect search in the header on every page |
 | Home hero | Large light-blue field, **one big search box** with rotating placeholder examples (`"Maruti Alto Oil Filter"`) + **voice-search mic** + search button. Under it: **"ADD CAR TO MY GARAGE"** | ✅ Search-first hero + "Add bike to My Garage". Voice search is a good fit for riders who don't know spellings |
-| Vehicle picker | Number plate box ("IND ____") **or** 4 chained dropdowns | ✅ Chained dropdowns: **Model → Variant → Tank paint** (paint only where the book names paints). Number plate later (needs a lookup provider) |
+| Vehicle picker | Number plate box ("IND ____") **or** 4 chained dropdowns | ✅ Chained dropdowns: **Make → Model → Variant → Tank paint** (paint only where the book names paints). Number plate later (needs a lookup provider) |
 | Offers carousel | Brand promo banners ("Free delivery 7–13 Dec") | ⚠️ Later. Needs real offers; no fake promos |
 | Category grid | Icon tiles: Maintenance, Filters, Lighting… "Load more" | ✅ |
 | Product card | Image, OEM badge, name, price + struck MRP + % off, brand, **masked part no. `165...070`**, dispatch time, fulfilment badge | ✅ Adds a **fitment chip** for the active bike |

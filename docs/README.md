@@ -1,6 +1,6 @@
 # Spares on Demand: planning docs
 
-A Royal Enfield-only spares marketplace. Web first, Android later. The model is Boodmo's catalogue-led marketplace, narrowed to one brand and deepened.
+A spares marketplace, Royal Enfield first (more makes as their catalogues arrive, decision 011). Web first, Android later. The model is Boodmo's catalogue-led marketplace, deepened one make at a time.
 
 | Doc | What it covers |
 |---|---|

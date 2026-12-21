@@ -32,7 +32,7 @@ Many users already know **Boodmo** (cars), and mechanics and regular buyers are 
 
 ## Product Purpose
 
-A marketplace for **Royal Enfield spare parts only**, at Boodmo's depth for one brand. The job: *"Get me the right part for my exact bike, genuine if possible, delivered, with no guessing."* Success means the shown fitment ("Fits / Doesn't fit / Check") is right, wrong-part returns stay low (target < 2%), and riders come back for each service.
+A marketplace for motorcycle spare parts, **Royal Enfield first** (other makes are listed as coming soon until their catalogue is imported; see `docs/decisions/011-multi-make.md`), at Boodmo's depth for each make we carry. The job: *"Get me the right part for my exact bike, genuine if possible, delivered, with no guessing."* Success means the shown fitment ("Fits / Doesn't fit / Check") is right, wrong-part returns stay low (target < 2%), and riders come back for each service.
 
 ## Positioning
 

@@ -1,6 +1,6 @@
 # Spares on Demand: agent guide
 
-A **Royal Enfield-only spare parts marketplace** (India). Web first, Android later. Modelled on Boodmo's catalogue-led marketplace. **Built and run by one person**, so keep everything simple, organised and automated.
+A **motorcycle spare parts marketplace** (India), **Royal Enfield first**: other makes are listed as "coming soon" until their parts book is imported (`docs/decisions/011-multi-make.md`). Web first, Android later. Modelled on Boodmo's catalogue-led marketplace. **Built and run by one person**, so keep everything simple, organised and automated.
 
 ## Read first
 - `PRODUCT.md`: product truth (users, positioning, constraints, stack). Every design skill reads it
