@@ -272,15 +272,14 @@ test("choosing a bike on a category page keeps you there, narrowed to that bike,
   await expect(sheet).toBeHidden();
 });
 
-test("every control in the bike sheet is a 48 px target, for a long make name and for a make with bikes", async ({ page }) => {
+test("every control in the home picker is a 48 px target, for a long make name and for a make with bikes", async ({ page }) => {
   await page.goto("/");
-  await page.locator("main").getByRole("button", { name: /Find parts for your bike/ }).click();
-  const sheet = page.locator("#bike-sheet");
+  const sheet = page.locator("main form").first();
   for (const make of ["Harley-Davidson", "Royal Enfield"]) {
     await sheet.getByLabel("Make").selectOption({ label: make });
     if (make === "Royal Enfield") await sheet.getByLabel("Model").selectOption({ label: "Classic 350" });
     const heights = await sheet.locator("select:visible, button:visible, a:visible").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
-    expect(heights.length, make).toBeGreaterThanOrEqual(3);
+    expect(heights.length, make).toBeGreaterThanOrEqual(make === "Royal Enfield" ? 3 : 1); // a coming-soon make shows just the Make select
     expect(Math.min(...heights), make).toBeGreaterThanOrEqual(48);
     await sound(page);
   }
