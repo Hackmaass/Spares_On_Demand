@@ -71,7 +71,7 @@ export const s = {
     products: (count: number) => `${count} ${count === 1 ? "product" : "products"}`,
   },
   homePage: {
-    title: "Royal Enfield spare parts, checked against your bike",
+    title: "One stop shop for all your biking needs on demand",
     categories: "Search by category",
     viewAll: "View all",
     models: "Shop by bike",

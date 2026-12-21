@@ -232,6 +232,7 @@ test("the bike sheet picks a make first and says when a make has no catalogue ye
 
 test("home opens with the bike picker in the red hero, then categories, then bikes grouped by make", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("One stop shop for all your biking needs on demand");
   const main = page.locator("main");
   const [make, model, first] = [await main.getByLabel("Make").boundingBox(), await main.getByLabel("Model").boundingBox(), await main.locator('a[href^="/c/"]').first().boundingBox()];
   expect(make!.y).toBeLessThan(model!.y);
