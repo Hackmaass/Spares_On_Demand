@@ -62,6 +62,8 @@ export const s = {
     note: "Made by other brands, so these are not in the Royal Enfield parts books and we can't check fit against your bike. Fit is as each brand's catalogue states it. Ask us before you order.",
     askPrice: "Ask for price",
     brands: "Brands",
+    heading: "Performance accessories",
+    matches: (count: number) => `${count} performance ${count === 1 ? "accessory matches" : "accessories match"}`,
     finishes: "Finishes",
     listedFor: "Listed for",
     bikes: (count: number) => `Show all ${count} bikes`,

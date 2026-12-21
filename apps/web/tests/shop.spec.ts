@@ -339,6 +339,31 @@ test("performance accessories: a category with brand sections, the fits each cat
   await sound(page);
 });
 
+test("search finds performance accessories, with the brand on each card and the same Ask for price link", async ({ page }) => {
+  // only accessories match: a brand-new product name no parts book has
+  await page.goto("/search?q=Atlas");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Results for “Atlas”");
+  const section = page.getByRole("region", { name: "Performance accessories" });
+  await expect(section.getByRole("heading", { level: 3, name: "Atlas", exact: true })).toBeVisible();
+  await expect(section.getByText("Red Rooster Performance").first()).toBeVisible();
+  await expect(section.getByRole("link", { name: /Ask for price: Red Rooster Performance Atlas \(Classic 650\)/ })).toHaveAttribute("href", /^https:\/\/wa\.me\/\d+\?text=/);
+  await sound(page);
+
+  // the category's own name lists everything
+  await page.goto("/search?q=performance+accessories");
+  await expect(page.getByRole("region", { name: "Performance accessories" }).getByRole("link", { name: /Ask for price/ })).toHaveCount(50);
+
+  // parts and accessories can both match: the parts stay first and a link jumps to the accessories
+  await page.goto("/search?q=exhaust");
+  await expect(page.getByRole("link", { name: /performance accessories match/i })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Performance accessories" })).toBeVisible();
+
+  // nothing matches: still the empty message, not an empty accessories section
+  await page.goto("/search?q=zzzzqq");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("No parts found for “zzzzqq”");
+  await expect(page.getByRole("region", { name: "Performance accessories" })).toHaveCount(0);
+});
+
 test("service kit, listings, every book, empty and error states", async ({ page, context }) => {
   await saveBike(context, GT);
   await page.goto(`${BIKE}/service-kit`);
