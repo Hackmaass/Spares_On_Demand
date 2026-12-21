@@ -325,6 +325,15 @@ test("performance accessories: a category with brand sections, the fits each cat
   const bad = await links.evaluateAll((els) => els.filter((e) => !/^https:\/\/wa\.me\/\d+\?text=/.test((e as HTMLAnchorElement).href) || e.getBoundingClientRect().height < 48).length);
   expect(bad, "price links that are not wa.me or not 48 px tall").toBe(0);
   await expect(page.locator("body")).not.toContainText(/₹|MRP|INR/);
+
+  // 31 of the 50 products have a cut-out picture, and each one really decodes (a wrong path or a failing optimiser would show here)
+  const pictures = page.locator("main li img");
+  expect(await pictures.count()).toBe(31);
+  for (let i = 0; i < 31; i++) {
+    const img = pictures.nth(i);
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth), { message: `picture ${i}` }).toBeGreaterThan(0);
+  }
   await sound(page);
 });
 

@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ACCESSORIES, ACCESSORY_CATEGORY, BRANDS, accessoryLabel, priceRequestUrl } from ".";
 
@@ -20,6 +22,21 @@ describe("performance accessories", () => {
     expect(ACCESSORIES.find((a) => a.id === "red-rooster-atlas")?.fits).toEqual(["Classic 650"]);
     expect(ACCESSORIES.find((a) => a.id === "powertronic-ecu")?.fits).toHaveLength(26);
     expect(ACCESSORIES.find((a) => a.id === "mototredz-fork-seal-cover")?.fits.join(" ")).toMatch(/Universal/);
+  });
+  it("points every picture at a file that exists, and only on a product that is in the list", () => {
+    const withPicture = ACCESSORIES.filter((a) => a.image);
+    expect(withPicture).toHaveLength(31);
+    for (const a of withPicture) {
+      expect(a.image!.src, a.id).toBe(`/accessories/${a.id}.png`);
+      expect(existsSync(join(process.cwd(), "public", a.image!.src)), a.id).toBe(true);
+      expect(a.image!.width, a.id).toBeGreaterThan(100);
+      expect(a.image!.height, a.id).toBeGreaterThan(100);
+    }
+  });
+  it("shows no picture for products the catalogues only show on a bike", () => {
+    for (const id of ["rlz-carbon-himalayan-side-panels", "rlz-carbon-interceptor-650-manifold-covers", "powertronic-ecu", "pro-spec-easy-park", "mototredz-fuel-cap-shield"]) {
+      expect(ACCESSORIES.find((a) => a.id === id)?.image, id).toBeUndefined();
+    }
   });
   it("gives every product its own price request, so the shop can tell them apart", () => {
     const urls = ACCESSORIES.map((a) => priceRequestUrl("919999900000", a));

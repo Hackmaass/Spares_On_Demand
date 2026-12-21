@@ -1,6 +1,6 @@
 # Performance accessories category (short design)
 
-The owner approved the design as stated in chat on 2026-12-21 ("yes go for it"): a Performance accessories category grouped by brand, fits as the catalogue states, no prices or pictures, Ask for price. **The scope ruling below (Royal Enfield and universal products only) was NOT in what the owner approved; it is the assistant's provisional call and is put to the owner as a yes/no.**
+The owner approved the design as stated in chat on 2026-12-21 ("yes go for it"): a Performance accessories category grouped by brand, fits as the catalogue states, no prices, Ask for price. (Pictures were left out at first; the owner asked for them later the same day: decision 012.) **The scope ruling below (Royal Enfield and universal products only) was NOT in what the owner approved; it is the assistant's provisional call and is put to the owner as a yes/no.**
 
 ## Intent
 Add a **Performance accessories** category filled from five brand catalogues the owner supplied (`Downloads/Spares On Demand/accesories`): Pro-Spec, Red Rooster Performance, Mototredz, Powertronic (Race Dynamics PowerTRONIC ECU) and RLZ Carbon. These are third-party products, not parts-book parts, so they have no part numbers and are not checked by the fitment engine.

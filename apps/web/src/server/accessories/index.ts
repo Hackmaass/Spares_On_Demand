@@ -1,13 +1,17 @@
 // Performance accessories: third-party products from five brand catalogues (owner's folder "accesories", 2026-12-21).
 // Not parts-book parts: no part numbers, and the fitment engine does not see them. Every "fits" line is what the
 // catalogue states; an empty list means the catalogue does not say, and the page tells the buyer to ask.
-// No prices (the shop quotes) and no brand pictures (permission pending). Only Royal Enfield and universal products
-// are listed for now; other makes' products wait for those makes' catalogues (docs/decisions/012-performance-accessories.md).
+// No prices (the shop quotes). Pictures are the brands' own catalogue photos, cut out by tools/import_accessory_images.py
+// (owner's call, 2026-12-21); a product gets one only when its catalogue shows it on a plain background. Only Royal
+// Enfield and universal products are listed for now; other makes' products wait for those makes' catalogues (docs/decisions/012-performance-accessories.md).
+
+import pictures from "./images.json";
 
 export const ACCESSORY_CATEGORY = "performance-accessories";
 
 export type Brand = { id: string; name: string; kind: string };
-export type Accessory = { id: string; brandId: string; name: string; kind?: string; finishes?: string[]; fits: string[]; details?: string };
+export type AccessoryImage = { src: string; width: number; height: number };
+export type Accessory = { id: string; brandId: string; name: string; kind?: string; finishes?: string[]; fits: string[]; details?: string; image?: AccessoryImage };
 
 export const BRANDS: Brand[] = [
   { id: "red-rooster", name: "Red Rooster Performance", kind: "Exhaust systems" },
@@ -103,7 +107,12 @@ const POWERTRONIC: Accessory[] = [{
   ],
 }];
 
-export const ACCESSORIES: Accessory[] = [...REDROOSTER, ...RLZ, ...POWERTRONIC, ...PROSPEC, ...MOTOTREDZ];
+const PICTURES: Record<string, { file: string; width: number; height: number }> = pictures;
+
+export const ACCESSORIES: Accessory[] = [...REDROOSTER, ...RLZ, ...POWERTRONIC, ...PROSPEC, ...MOTOTREDZ].map((a) => {
+  const p = PICTURES[a.id];
+  return p ? { ...a, image: { src: p.file, width: p.width, height: p.height } } : a;
+});
 
 /** Brand, name and, when the catalogue names three bikes or fewer, those bikes: enough for the shop to tell products apart. */
 export function accessoryLabel(a: Accessory): string {

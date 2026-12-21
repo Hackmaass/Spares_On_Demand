@@ -1,0 +1,157 @@
+{
+ "red-rooster-atlas": {
+  "file": "/accessories/red-rooster-atlas.png",
+  "width": 313,
+  "height": 203
+ },
+ "red-rooster-atlas-pro": {
+  "file": "/accessories/red-rooster-atlas-pro.png",
+  "width": 270,
+  "height": 202
+ },
+ "red-rooster-orion": {
+  "file": "/accessories/red-rooster-orion.png",
+  "width": 297,
+  "height": 216
+ },
+ "red-rooster-header-pipe-himalayan-scram-411": {
+  "file": "/accessories/red-rooster-header-pipe-himalayan-scram-411.png",
+  "width": 248,
+  "height": 148
+ },
+ "red-rooster-header-pipe-650": {
+  "file": "/accessories/red-rooster-header-pipe-650.png",
+  "width": 300,
+  "height": 140
+ },
+ "red-rooster-stellar-header-pipe": {
+  "file": "/accessories/red-rooster-stellar-header-pipe.png",
+  "width": 294,
+  "height": 140
+ },
+ "red-rooster-super-meteor-header-pipe": {
+  "file": "/accessories/red-rooster-super-meteor-header-pipe.png",
+  "width": 214,
+  "height": 171
+ },
+ "red-rooster-vertex-pro": {
+  "file": "/accessories/red-rooster-vertex-pro.png",
+  "width": 305,
+  "height": 233
+ },
+ "red-rooster-stellar-pro": {
+  "file": "/accessories/red-rooster-stellar-pro.png",
+  "width": 280,
+  "height": 205
+ },
+ "red-rooster-stellar-x": {
+  "file": "/accessories/red-rooster-stellar-x.png",
+  "width": 318,
+  "height": 208
+ },
+ "red-rooster-stellar": {
+  "file": "/accessories/red-rooster-stellar.png",
+  "width": 310,
+  "height": 161
+ },
+ "red-rooster-rumbler-ace": {
+  "file": "/accessories/red-rooster-rumbler-ace.png",
+  "width": 327,
+  "height": 160
+ },
+ "red-rooster-astral-pro": {
+  "file": "/accessories/red-rooster-astral-pro.png",
+  "width": 286,
+  "height": 155
+ },
+ "red-rooster-astral": {
+  "file": "/accessories/red-rooster-astral.png",
+  "width": 246,
+  "height": 141
+ },
+ "red-rooster-rumbler-max": {
+  "file": "/accessories/red-rooster-rumbler-max.png",
+  "width": 326,
+  "height": 130
+ },
+ "red-rooster-polestar": {
+  "file": "/accessories/red-rooster-polestar.png",
+  "width": 382,
+  "height": 174
+ },
+ "red-rooster-polestar-pro": {
+  "file": "/accessories/red-rooster-polestar-pro.png",
+  "width": 371,
+  "height": 172
+ },
+ "red-rooster-rumbler": {
+  "file": "/accessories/red-rooster-rumbler.png",
+  "width": 362,
+  "height": 171
+ },
+ "red-rooster-rumbler-gt": {
+  "file": "/accessories/red-rooster-rumbler-gt.png",
+  "width": 360,
+  "height": 176
+ },
+ "red-rooster-vertex": {
+  "file": "/accessories/red-rooster-vertex.png",
+  "width": 250,
+  "height": 167
+ },
+ "rlz-carbon-interceptor-650-fuel-tank-cover": {
+  "file": "/accessories/rlz-carbon-interceptor-650-fuel-tank-cover.png",
+  "width": 640,
+  "height": 888
+ },
+ "rlz-carbon-interceptor-650-heat-shield": {
+  "file": "/accessories/rlz-carbon-interceptor-650-heat-shield.png",
+  "width": 760,
+  "height": 556
+ },
+ "rlz-carbon-interceptor-650-heel-guard": {
+  "file": "/accessories/rlz-carbon-interceptor-650-heel-guard.png",
+  "width": 261,
+  "height": 453
+ },
+ "rlz-carbon-interceptor-650-front-fender": {
+  "file": "/accessories/rlz-carbon-interceptor-650-front-fender.png",
+  "width": 885,
+  "height": 239
+ },
+ "rlz-carbon-interceptor-650-side-panels": {
+  "file": "/accessories/rlz-carbon-interceptor-650-side-panels.png",
+  "width": 874,
+  "height": 575
+ },
+ "rlz-carbon-continental-gt-650-heat-shield": {
+  "file": "/accessories/rlz-carbon-continental-gt-650-heat-shield.png",
+  "width": 760,
+  "height": 556
+ },
+ "rlz-carbon-continental-gt-650-front-fender": {
+  "file": "/accessories/rlz-carbon-continental-gt-650-front-fender.png",
+  "width": 885,
+  "height": 239
+ },
+ "pro-spec-easy-clutch": {
+  "file": "/accessories/pro-spec-easy-clutch.png",
+  "width": 857,
+  "height": 421
+ },
+ "pro-spec-easy-tags": {
+  "file": "/accessories/pro-spec-easy-tags.png",
+  "width": 194,
+  "height": 310
+ },
+ "mototredz-mono-rear-shock-cover": {
+  "file": "/accessories/mototredz-mono-rear-shock-cover.png",
+  "width": 744,
+  "height": 727
+ },
+ "mototredz-tank-traction-pads": {
+  "file": "/accessories/mototredz-tank-traction-pads.png",
+  "width": 576,
+  "height": 329
+ }
+}

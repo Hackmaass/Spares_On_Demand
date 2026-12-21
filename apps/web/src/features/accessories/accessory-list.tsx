@@ -1,4 +1,5 @@
 import { ChevronDown, MessageCircle } from "lucide-react";
+import Image from "next/image";
 import { CategoryIcon } from "@/components/icons";
 import { s } from "@/lib/strings";
 import { ACCESSORIES, accessoryLabel, BRANDS, priceRequestUrl } from "@/server/accessories";
@@ -31,6 +32,14 @@ export function AccessoryList() {
             <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {items.map((a) => (
                 <li key={a.id} className="card flex flex-col p-4">
+                  {/* fixed ratio so a loading picture never moves the card; alt is empty because the heading below names the product */}
+                  <div className="relative mb-3 aspect-[4/3] bg-ground">
+                    {a.image ? (
+                      <Image src={a.image.src} alt="" fill sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, (min-width: 768px) 45vw, 92vw" className="object-contain p-3" />
+                    ) : (
+                      <div className="grid size-full place-items-center"><CategoryIcon id={BRAND_ICON[brand.id]} className="size-10 text-line" /></div>
+                    )}
+                  </div>
                   <h3 className="text-lg font-extrabold break-words [font-stretch:108%]">{a.name}</h3>
                   {a.kind && <p className="mt-0.5 text-sm text-pretty text-dim">{a.kind}</p>}
                   <dl className="mt-3 grid gap-3 border-t border-line pt-3 text-sm">
