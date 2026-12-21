@@ -286,6 +286,17 @@ test("every control in the bike sheet is a 48 px target, for a long make name an
   }
 });
 
+test("saving the bike that is already saved still closes the sheet", async ({ page, context }) => {
+  await saveBike(context, GT);
+  await page.goto("/c/engine");
+  await page.locator("main").getByRole("button", { name: "Change" }).click();
+  const sheet = page.locator("#bike-sheet");
+  await expect(sheet.getByLabel("Variant")).toHaveValue(GT);
+  await sheet.getByRole("button", { name: "Search parts" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Engine: Continental GT 650/);
+  await expect(sheet).toBeHidden();
+});
+
 test("service kit, listings, every book, empty and error states", async ({ page, context }) => {
   await saveBike(context, GT);
   await page.goto(`${BIKE}/service-kit`);
