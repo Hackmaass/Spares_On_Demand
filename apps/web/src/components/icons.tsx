@@ -17,6 +17,7 @@ const GLYPH: Record<CategoryId | "bike", React.ReactNode> = {
   "controls": <><path d="M3 9 H21 V19 H3 Z" /><path d="M8 9 V19 M12 9 V19 M16 9 V19" /><path d="M21 14 H29" /><path d="M12 19 V22 C12 26.5 19 27 27 24" /></>,
   "body": <><path d="M3 18 C3 14 6 13 11 13 H17 C20 13 21 11 24 10 C27 9 29 11 29 14 V17 L27 19 H6 Z" /><path d="M9 19 V26 M24 19 V26 M6 26 H27" /></>,
   "accessories": <><g transform="rotate(-45 16.75 16)"><path d="M3 14 H17.82 A6.5 6.5 0 0 1 30 13.5 H25 V18.5 H30 A6.5 6.5 0 0 1 17.82 18 H3 Z" /></g></>,
+  "performance-accessories": <><path d="M4 25 A12 12 0 0 1 28 25 Z" /><path d="M16 25 L23 15" /><path d="M16 13 V16 M8 17 L10 19 M24 17 L22 19" /></>,
   "bike": <><circle cx="6.5" cy="22" r="4.5" /><circle cx="25.5" cy="22" r="4.5" /><path d="M6.5 22 L11 14 H18 L25.5 22" /><path d="M11 14 L14 22 H18" /><path d="M4 12 H12 L17 11 H22 L24.5 14 L26 9 H29" /><path d="M22 11 L25.5 22" /></>,
 };
 

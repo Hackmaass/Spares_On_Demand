@@ -10,10 +10,10 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 ## 1. Home
 **Job:** start a search or identify the bike in under 10 seconds.
 **Sections**
-1. **Red hero** (swept lower edge): headline plus the **Select your bike** card: Model → Variant → Tank paint → *Search parts* (opens the bike page). Search sits in the header above. With a bike saved the subline changes to "Change your bike below, or search for a part"
-1a. With a saved bike that has a service basket (today the 650 twins): *Service parts for your bike*, four part cards with fitment chips. No "popular" claim: there is no sales data
-2. Search by category: icon tiles, *View all*
-3. Shop by bike: one tile per model, with its variant count
+1. **Red hero** (swept lower edge): headline plus the **Select your bike** card at the very top: Make → Model → Variant → Tank paint → *Search parts* (opens the bike page). Search sits in the header above. With a bike saved the subline changes to "Change your bike below, or search for a part". Owner's call 2026-12-21: the bike choice stays in the hero, not lower on the page
+2. Search by category: icon tiles, *View all*, directly under the hero
+2a. With a saved bike that has a service basket (today the 650 twins): *Service parts for your bike*, four part cards with fitment chips. No "popular" claim: there is no sales data
+3. Shop by bike: one heading per make that has bikes, one tile per model with its variant count; then one line naming the makes still coming soon
 4. How the shop works: three true statements, in a black band with a slanted top edge
 5. Later, when real data exists: popular parts, open-order strip
 **Data:** `GET /home` (models, categories, kits, popular), `GET /me/garage`
@@ -53,6 +53,8 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 ## 5. Category listing (`/c/[category]` and `/c/[category]/[configId]`)
 **Job:** browse a category for a bike. Same layout as search results, with a breadcrumb `Classic 350 › Brakes › Brake pads`, the subcategory chips row, and a short SEO intro (collapsed on mobile).
 **Logic:** without a bike in the URL or garage, show all parts with "Fits N bikes" chips and a sticky "Add your bike to filter" bar.
+**Performance accessories (2026-12-21, decision 012):** `/c/performance-accessories` is not a parts list. It shows third-party products by brand from `server/accessories`: the catalogue picture on a fixed 4:3 panel (a transparent cut-out where the catalogue has a studio shot, the catalogue photo where it shows the part only on a bike, a faint greyscale logo when it has no picture), name, finishes as small tags, the fits the brand's catalogue states (or "doesn't say which bikes"), and *Ask for price* (WhatsApp). A row of five brand links sits under the intro; each brand header carries its category icon and a product count. No prices, no fitment chip, no bike filter.
+**Bike bar (2026-12-21, decision 011):** with a saved bike the page opens with "Parts for <bike>", a *Change* button (opens the bike sheet; choosing a bike there keeps the shopper on the category) and an *All bikes* / *Fits my bike only* link (`?all=1`).
 **Grouped (2026-12-17, see decision 008):** a category opens as a list of *places on the bike* (the drawing section names, A to Z, with part counts); one place opens that group's parts (`?g=`), A to Z, fasteners last. Search stays one ranked list. List rows are compact: name, masked number, fit chip, one outlined action. Add appears only when the fit is certain (FITS); with no bike or a doubtful fit the row says View part, and one bar asks for the bike.
 
 ## 6. Product (part) page (`/parts/[partSlug]`) ★

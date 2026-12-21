@@ -1,0 +1,296 @@
+{
+ "red-rooster-atlas": {
+  "file": "/accessories/red-rooster-atlas.png",
+  "kind": "cutout",
+  "width": 313,
+  "height": 203
+ },
+ "red-rooster-atlas-pro": {
+  "file": "/accessories/red-rooster-atlas-pro.png",
+  "kind": "cutout",
+  "width": 270,
+  "height": 202
+ },
+ "red-rooster-orion": {
+  "file": "/accessories/red-rooster-orion.png",
+  "kind": "cutout",
+  "width": 297,
+  "height": 216
+ },
+ "red-rooster-header-pipe-himalayan-scram-411": {
+  "file": "/accessories/red-rooster-header-pipe-himalayan-scram-411.png",
+  "kind": "cutout",
+  "width": 248,
+  "height": 148
+ },
+ "red-rooster-header-pipe-650": {
+  "file": "/accessories/red-rooster-header-pipe-650.png",
+  "kind": "cutout",
+  "width": 300,
+  "height": 140
+ },
+ "red-rooster-stellar-header-pipe": {
+  "file": "/accessories/red-rooster-stellar-header-pipe.png",
+  "kind": "cutout",
+  "width": 294,
+  "height": 140
+ },
+ "red-rooster-super-meteor-header-pipe": {
+  "file": "/accessories/red-rooster-super-meteor-header-pipe.png",
+  "kind": "cutout",
+  "width": 214,
+  "height": 171
+ },
+ "red-rooster-vertex-pro": {
+  "file": "/accessories/red-rooster-vertex-pro.png",
+  "kind": "cutout",
+  "width": 305,
+  "height": 233
+ },
+ "red-rooster-stellar-pro": {
+  "file": "/accessories/red-rooster-stellar-pro.png",
+  "kind": "cutout",
+  "width": 280,
+  "height": 205
+ },
+ "red-rooster-stellar-x": {
+  "file": "/accessories/red-rooster-stellar-x.png",
+  "kind": "cutout",
+  "width": 318,
+  "height": 208
+ },
+ "red-rooster-stellar": {
+  "file": "/accessories/red-rooster-stellar.png",
+  "kind": "cutout",
+  "width": 310,
+  "height": 161
+ },
+ "red-rooster-rumbler-ace": {
+  "file": "/accessories/red-rooster-rumbler-ace.png",
+  "kind": "cutout",
+  "width": 327,
+  "height": 160
+ },
+ "red-rooster-astral-pro": {
+  "file": "/accessories/red-rooster-astral-pro.png",
+  "kind": "cutout",
+  "width": 286,
+  "height": 155
+ },
+ "red-rooster-astral": {
+  "file": "/accessories/red-rooster-astral.png",
+  "kind": "cutout",
+  "width": 246,
+  "height": 141
+ },
+ "red-rooster-rumbler-max": {
+  "file": "/accessories/red-rooster-rumbler-max.png",
+  "kind": "cutout",
+  "width": 326,
+  "height": 130
+ },
+ "red-rooster-polestar": {
+  "file": "/accessories/red-rooster-polestar.png",
+  "kind": "cutout",
+  "width": 382,
+  "height": 174
+ },
+ "red-rooster-polestar-pro": {
+  "file": "/accessories/red-rooster-polestar-pro.png",
+  "kind": "cutout",
+  "width": 371,
+  "height": 172
+ },
+ "red-rooster-rumbler": {
+  "file": "/accessories/red-rooster-rumbler.png",
+  "kind": "cutout",
+  "width": 362,
+  "height": 171
+ },
+ "red-rooster-rumbler-gt": {
+  "file": "/accessories/red-rooster-rumbler-gt.png",
+  "kind": "cutout",
+  "width": 360,
+  "height": 176
+ },
+ "red-rooster-vertex": {
+  "file": "/accessories/red-rooster-vertex.png",
+  "kind": "cutout",
+  "width": 250,
+  "height": 167
+ },
+ "rlz-carbon-interceptor-650-fuel-tank-cover": {
+  "file": "/accessories/rlz-carbon-interceptor-650-fuel-tank-cover.png",
+  "kind": "cutout",
+  "width": 640,
+  "height": 888
+ },
+ "rlz-carbon-interceptor-650-heat-shield": {
+  "file": "/accessories/rlz-carbon-interceptor-650-heat-shield.png",
+  "kind": "cutout",
+  "width": 760,
+  "height": 556
+ },
+ "rlz-carbon-interceptor-650-heel-guard": {
+  "file": "/accessories/rlz-carbon-interceptor-650-heel-guard.png",
+  "kind": "cutout",
+  "width": 261,
+  "height": 453
+ },
+ "rlz-carbon-interceptor-650-front-fender": {
+  "file": "/accessories/rlz-carbon-interceptor-650-front-fender.png",
+  "kind": "cutout",
+  "width": 885,
+  "height": 239
+ },
+ "rlz-carbon-interceptor-650-side-panels": {
+  "file": "/accessories/rlz-carbon-interceptor-650-side-panels.png",
+  "kind": "cutout",
+  "width": 874,
+  "height": 575
+ },
+ "rlz-carbon-continental-gt-650-heat-shield": {
+  "file": "/accessories/rlz-carbon-continental-gt-650-heat-shield.png",
+  "kind": "cutout",
+  "width": 760,
+  "height": 556
+ },
+ "rlz-carbon-continental-gt-650-front-fender": {
+  "file": "/accessories/rlz-carbon-continental-gt-650-front-fender.png",
+  "kind": "cutout",
+  "width": 885,
+  "height": 239
+ },
+ "pro-spec-easy-clutch": {
+  "file": "/accessories/pro-spec-easy-clutch.png",
+  "kind": "cutout",
+  "width": 857,
+  "height": 421
+ },
+ "pro-spec-easy-tags": {
+  "file": "/accessories/pro-spec-easy-tags.png",
+  "kind": "cutout",
+  "width": 194,
+  "height": 310
+ },
+ "mototredz-mono-rear-shock-cover": {
+  "file": "/accessories/mototredz-mono-rear-shock-cover.png",
+  "kind": "cutout",
+  "width": 744,
+  "height": 727
+ },
+ "pro-spec-easy-ride": {
+  "file": "/accessories/pro-spec-easy-ride.png",
+  "kind": "cutout",
+  "width": 759,
+  "height": 340
+ },
+ "mototredz-fork-seal-cover": {
+  "file": "/accessories/mototredz-fork-seal-cover.png",
+  "kind": "cutout",
+  "width": 595,
+  "height": 820
+ },
+ "mototredz-speedo-screen-protector": {
+  "file": "/accessories/mototredz-speedo-screen-protector.png",
+  "kind": "cutout",
+  "width": 681,
+  "height": 634
+ },
+ "mototredz-tank-traction-pads": {
+  "file": "/accessories/mototredz-tank-traction-pads.png",
+  "kind": "cutout",
+  "width": 576,
+  "height": 329
+ },
+ "rlz-carbon-interceptor-650-heat-shield-forged": {
+  "file": "/accessories/rlz-carbon-interceptor-650-heat-shield-forged.jpg",
+  "kind": "photo",
+  "width": 900,
+  "height": 507
+ },
+ "rlz-carbon-continental-gt-650-heat-shield-forged": {
+  "file": "/accessories/rlz-carbon-continental-gt-650-heat-shield-forged.jpg",
+  "kind": "photo",
+  "width": 900,
+  "height": 507
+ },
+ "rlz-carbon-interceptor-650-manifold-covers": {
+  "file": "/accessories/rlz-carbon-interceptor-650-manifold-covers.jpg",
+  "kind": "photo",
+  "width": 900,
+  "height": 568
+ },
+ "rlz-carbon-himalayan-exhaust-cat-pipe-guard": {
+  "file": "/accessories/rlz-carbon-himalayan-exhaust-cat-pipe-guard.jpg",
+  "kind": "photo",
+  "width": 900,
+  "height": 600
+ },
+ "rlz-carbon-himalayan-front-fender": {
+  "file": "/accessories/rlz-carbon-himalayan-front-fender.jpg",
+  "kind": "photo",
+  "width": 900,
+  "height": 600
+ },
+ "rlz-carbon-himalayan-exhaust-guard": {
+  "file": "/accessories/rlz-carbon-himalayan-exhaust-guard.jpg",
+  "kind": "photo",
+  "width": 900,
+  "height": 600
+ },
+ "rlz-carbon-himalayan-bend-pipe-guard": {
+  "file": "/accessories/rlz-carbon-himalayan-bend-pipe-guard.jpg",
+  "kind": "photo",
+  "width": 900,
+  "height": 600
+ },
+ "rlz-carbon-himalayan-side-panels": {
+  "file": "/accessories/rlz-carbon-himalayan-side-panels.jpg",
+  "kind": "photo",
+  "width": 900,
+  "height": 600
+ },
+ "rlz-carbon-himalayan-rear-fender": {
+  "file": "/accessories/rlz-carbon-himalayan-rear-fender.jpg",
+  "kind": "photo",
+  "width": 900,
+  "height": 600
+ },
+ "powertronic-ecu": {
+  "file": "/accessories/powertronic-ecu.jpg",
+  "kind": "photo",
+  "width": 900,
+  "height": 613
+ },
+ "pro-spec-easy-cruz": {
+  "file": "/accessories/pro-spec-easy-cruz.jpg",
+  "kind": "photo",
+  "width": 805,
+  "height": 552
+ },
+ "pro-spec-easy-park": {
+  "file": "/accessories/pro-spec-easy-park.jpg",
+  "kind": "photo",
+  "width": 627,
+  "height": 519
+ },
+ "mototredz-speedo-protection-casing": {
+  "file": "/accessories/mototredz-speedo-protection-casing.jpg",
+  "kind": "photo",
+  "width": 900,
+  "height": 629
+ },
+ "mototredz-tank-pads-universal": {
+  "file": "/accessories/mototredz-tank-pads-universal.jpg",
+  "kind": "photo",
+  "width": 773,
+  "height": 900
+ },
+ "mototredz-fuel-cap-shield": {
+  "file": "/accessories/mototredz-fuel-cap-shield.jpg",
+  "kind": "photo",
+  "width": 879,
+  "height": 872
+ }
+}

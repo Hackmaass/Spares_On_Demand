@@ -1,9 +1,10 @@
 // The saved bike ("My Garage"): one cookie, "configId.paintId".
 import { paintsFor } from "../catalog";
 import type { BikeContext } from "../fitment";
-import { bikeLabel, configById, MODELS, type Config } from "./registry";
+import { bikeLabel, configById, MAKES, MODELS, type Config } from "./registry";
 
 export * from "./registry";
+export { safeNext } from "./next";
 
 export type SavedBike = { configId: string; colourId?: string };
 
@@ -29,7 +30,15 @@ export function describeBike(b: SavedBike | null): GarageBike | null {
   return { ...b, config, label: bikeLabel(config), paint: paintsFor(config.id).find((p) => p.id === b.colourId)?.name };
 }
 
-/** Everything the chained Model -> Variant -> Paint selects need, as plain data for the client. */
-export const pickerModels = () =>
-  MODELS.map((m) => ({ id: m.id, name: m.name, variants: m.configs.map((c) => ({ id: c.id, name: c.variant, paints: paintsFor(c.id) })) }));
-export type PickerModel = ReturnType<typeof pickerModels>[number];
+const modelsOf = (makeId: string) =>
+  MODELS.filter((m) => m.configs[0].makeId === makeId)
+    .map((m) => ({ id: m.id, name: m.name, variants: m.configs.map((c) => ({ id: c.id, name: c.variant, paints: paintsFor(c.id) })) }));
+export type PickerModel = ReturnType<typeof modelsOf>[number];
+
+/** Everything the chained Make -> Model -> Variant -> Paint selects need, as plain data for the client. `soon`: no parts book yet. */
+export const pickerMakes = () =>
+  MAKES.map((m) => {
+    const models = modelsOf(m.id);
+    return { id: m.id, name: m.name, soon: models.length === 0, models };
+  });
+export type PickerMake = ReturnType<typeof pickerMakes>[number];

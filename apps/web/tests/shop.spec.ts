@@ -205,6 +205,140 @@ test("the menu and the bike sheet open from any page", async ({ page }) => {
   await sound(page);
 });
 
+test("the bike sheet picks a make first and says when a make has no catalogue yet", async ({ page }) => {
+  await page.goto(FILTER);
+  await page.getByRole("button", { name: "Check compatibility" }).click();
+  const sheet = page.locator("#bike-sheet");
+  const make = sheet.getByLabel("Make");
+  await expect(make).toHaveValue("royal-enfield");
+  await expect(make.locator("option")).toHaveCount(12);
+
+  await make.selectOption({ label: "Kawasaki" });
+  await expect(sheet.getByText("Catalogue coming soon")).toBeVisible();
+  // a keyboard or screen-reader user lands on the Make select and must hear why nothing follows it
+  await expect(make).toHaveAccessibleDescription(/Catalogue coming soon/);
+  await expect(sheet.getByLabel("Model")).toHaveCount(0);
+  await expect(sheet.getByRole("button", { name: "Search parts" })).toHaveCount(0);
+  await sound(page);
+
+  await make.selectOption({ label: "Royal Enfield" });
+  await sheet.getByLabel("Model").selectOption({ label: "Continental GT 650" });
+  await expect(sheet.getByLabel("Variant")).not.toHaveValue("");
+  await make.selectOption({ label: "Kawasaki" });
+  await make.selectOption({ label: "Royal Enfield" });
+  await expect(sheet.getByLabel("Model")).toHaveValue("");
+  await expect(sheet.getByLabel("Variant")).toBeDisabled();
+});
+
+test("home opens with the bike picker in the red hero, then categories, then bikes grouped by make", async ({ page }) => {
+  await page.goto("/");
+  const main = page.locator("main");
+  const [make, model, first] = [await main.getByLabel("Make").boundingBox(), await main.getByLabel("Model").boundingBox(), await main.locator('a[href^="/c/"]').first().boundingBox()];
+  expect(make!.y).toBeLessThan(model!.y);
+  expect(model!.y).toBeLessThan(first!.y);
+  await expect(main.getByRole("button", { name: "Search parts" })).toBeVisible();
+  await expect(main.getByRole("button", { name: /Find parts for your bike/ })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 3, name: "Royal Enfield" })).toBeVisible();
+  await expect(page.getByText(/^Coming soon: Kawasaki, Bajaj/)).toBeVisible();
+  await sound(page);
+});
+
+test("a category page shows which bike it is narrowed to, and offers all bikes", async ({ page, context }) => {
+  await saveBike(context, GT);
+  await page.goto("/c/engine");
+  const bar = page.locator("main").getByText("Parts for Continental GT 650 · BS6");
+  await expect(bar).toBeVisible();
+  await page.locator("main").getByRole("button", { name: "Change" }).click();
+  await expect(page.locator("#bike-sheet").getByLabel("Model")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.locator("main").getByRole("link", { name: "All bikes" }).first().click();
+  await expect(page).toHaveURL(/all=1/);
+  await expect(page.locator("main").getByText("Parts for all bikes")).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "Fits my bike only" }).first()).toBeVisible();
+  await expect(page).toHaveTitle(/.+/); // after a client navigation the title can lag the content, and axe would flag document-title
+  await sound(page);
+});
+
+test("choosing a bike on a category page keeps you there, narrowed to that bike, with the sheet closed", async ({ page }) => {
+  await page.goto("/c/engine");
+  await page.locator("main").getByRole("button", { name: "Select bike" }).click();
+  const sheet = page.locator("#bike-sheet");
+  await sheet.getByLabel("Model").selectOption({ label: "Continental GT 650" });
+  await sheet.getByLabel("Variant").selectOption({ label: "BS6" });
+  await sheet.getByRole("button", { name: "Search parts" }).click();
+  // the category heading with the bike, not just the URL: the URL already matches before the redirect lands
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Engine: Continental GT 650/);
+  await expect(page).toHaveURL(/\/c\/engine$/);
+  await expect(sheet).toBeHidden();
+});
+
+test("every control in the home picker is a 48 px target, for a long make name and for a make with bikes", async ({ page }) => {
+  await page.goto("/");
+  const sheet = page.locator("main form").first();
+  for (const make of ["Harley-Davidson", "Royal Enfield"]) {
+    await sheet.getByLabel("Make").selectOption({ label: make });
+    if (make === "Royal Enfield") await sheet.getByLabel("Model").selectOption({ label: "Classic 350" });
+    const heights = await sheet.locator("select:visible, button:visible, a:visible").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+    expect(heights.length, make).toBeGreaterThanOrEqual(make === "Royal Enfield" ? 3 : 1); // a coming-soon make shows just the Make select
+    expect(Math.min(...heights), make).toBeGreaterThanOrEqual(48);
+    await sound(page);
+  }
+});
+
+test("saving the bike that is already saved still closes the sheet", async ({ page, context }) => {
+  await saveBike(context, GT);
+  await page.goto("/c/engine");
+  await page.locator("main").getByRole("button", { name: "Change" }).click();
+  const sheet = page.locator("#bike-sheet");
+  await expect(sheet.getByLabel("Variant")).toHaveValue(GT);
+  await sheet.getByRole("button", { name: "Search parts" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Engine: Continental GT 650/);
+  await expect(sheet).toBeHidden();
+});
+
+test("performance accessories: a category with brand sections, the fits each catalogue states, and an Ask for price link", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("main").getByRole("link", { name: "Performance accessories" })).toBeVisible();
+  await page.goto("/categories");
+  await expect(page.locator("main").getByRole("link", { name: /Performance accessories/ })).toBeVisible();
+
+  await page.goto("/c/performance-accessories");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Performance accessories");
+  for (const brand of ["Red Rooster Performance", "RLZ Carbon", "Powertronic", "Pro-Spec", "Mototredz"]) {
+    await expect(page.getByRole("heading", { level: 2, name: brand })).toBeVisible();
+  }
+  // five brand links at the top: a 50-card page needs a way to jump, and every target is 48 px
+  const jump = page.getByRole("navigation", { name: "Brands" }).getByRole("link");
+  await expect(jump).toHaveCount(5);
+  expect(await jump.evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height < 48).length)).toBe(0);
+  await jump.filter({ hasText: "Powertronic" }).click();
+  await expect(page).toHaveURL(/#brand-powertronic$/);
+  await expect(page.getByRole("heading", { level: 2, name: "Powertronic" })).toBeInViewport();
+  await expect(page.getByText("20 products")).toBeVisible();
+  const card = (name: string) => page.locator("li").filter({ has: page.getByRole("heading", { level: 3, name, exact: true }) }).first();
+  await expect(card("Atlas")).toContainText("Classic 650");
+  await expect(card("Easy Ride")).toContainText("doesn't say which bikes");
+  await expect(card("PowerTRONIC ECU")).toContainText("Interceptor 650 2018-2020");
+
+  const links = page.getByRole("link", { name: /Ask for price/ });
+  expect(await links.count()).toBe(50);
+  const bad = await links.evaluateAll((els) => els.filter((e) => !/^https:\/\/wa\.me\/\d+\?text=/.test((e as HTMLAnchorElement).href) || e.getBoundingClientRect().height < 48).length);
+  expect(bad, "price links that are not wa.me or not 48 px tall").toBe(0);
+  await expect(page.locator("body")).not.toContainText(/₹|MRP|INR/);
+
+  // 49 of the 50 products have a picture (cut-out or catalogue photo) and each really decodes (a wrong path or a failing optimiser would show here)
+  const pictures = page.locator('main li img:not([src*="sod-logo"])');
+  expect(await pictures.count()).toBe(49);
+  for (let i = 0; i < 49; i++) {
+    const img = pictures.nth(i);
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth), { message: `picture ${i}` }).toBeGreaterThan(0);
+  }
+  // the one product its catalogue has no picture of shows the logo, not a blank
+  await expect(card("Easy Brake").locator('img[src*="sod-logo"]')).toHaveCount(1);
+  await sound(page);
+});
+
 test("service kit, listings, every book, empty and error states", async ({ page, context }) => {
   await saveBike(context, GT);
   await page.goto(`${BIKE}/service-kit`);

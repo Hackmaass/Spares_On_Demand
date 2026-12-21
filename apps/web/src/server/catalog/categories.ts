@@ -13,6 +13,7 @@ export const CATEGORIES = [
   { id: "controls", name: "Handlebar, cables & footrests" },
   { id: "body", name: "Frame, body & seat" },
   { id: "accessories", name: "Accessories, tools & kits" },
+  { id: "performance-accessories", name: "Performance accessories" },
 ] as const;
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"];

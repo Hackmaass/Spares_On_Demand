@@ -11,8 +11,8 @@ import { PartRows } from "./part-card";
 export type ListQuery = { q?: string; all?: string; sort?: string; page?: string; cat?: string; g?: string };
 
 /** Sort and filters live in the URL, so a list can be shared and Back works. */
-export function Listing({ parts, bike, query, path, categoryFilter = false, categoryId, grouped = false, anyBike = false }: {
-  parts: Part[]; bike: BikeContext | null; query: ListQuery; path: string; categoryFilter?: boolean; categoryId?: CategoryId; grouped?: boolean; anyBike?: boolean;
+export function Listing({ parts, bike, query, path, categoryFilter = false, categoryId, grouped = false, anyBike = false, bikeLabel }: {
+  parts: Part[]; bike: BikeContext | null; query: ListQuery; path: string; categoryFilter?: boolean; categoryId?: CategoryId; grouped?: boolean; anyBike?: boolean; /** category pages: names the bike the list is narrowed to */ bikeLabel?: string;
 }) {
   const showAll = query.all === "1";
   const category = categoryFilter ? CATEGORIES.find((c) => c.id === query.cat) : undefined;
@@ -84,6 +84,14 @@ export function Listing({ parts, bike, query, path, categoryFilter = false, cate
             <span className="min-w-0 flex-1 font-semibold">{anyBike ? s.bike.anyNote : s.fit.nobike}</span>
             <span className={`btn shrink-0 ${anyBike ? "btn-quiet" : "btn-primary"}`}>{s.header.selectBike}</span>
           </button>
+        )}
+        {bike && categoryId && bikeLabel && (
+          <div className="card mb-3 flex flex-wrap items-center gap-x-3 px-3 py-2 text-sm">
+            <BikeIcon className="size-6 shrink-0" />
+            <span className="min-w-0 flex-1 font-semibold break-words">{showAll ? s.list.bikeBarAll : s.list.bikeBar(bikeLabel)}</span>
+            <button type="button" popoverTarget="bike-sheet" className="btn btn-quiet shrink-0">{s.list.change}</button>
+            <Link href={href({ all: showAll ? undefined : "1" })} className="link flex min-h-12 basis-full items-center">{showAll ? s.list.fitsOnly : s.list.allBikes}</Link>
+          </div>
         )}
         {open && <Link href={href({ g: undefined, page: undefined })} className="link mb-2 inline-flex min-h-12 items-center">{s.list.allIn(categoryId ? CATEGORIES.find((c) => c.id === categoryId)!.name : "")}</Link>}
         {open && <h2 className="h2 mb-1">{open.title}</h2>}

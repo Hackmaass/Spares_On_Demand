@@ -6,7 +6,7 @@ import { signIn } from "@/auth";
 import { COOKIE, cartLines, deviceId, savedBike } from "@/lib/session";
 import { s } from "@/lib/strings";
 import { requireAdmin } from "@/lib/user";
-import { bikeContext, configById, describeBike, parseSavedBike, serialiseBike } from "@/server/bike";
+import { bikeContext, configById, describeBike, parseSavedBike, safeNext, serialiseBike } from "@/server/bike";
 import { addLine, setQty, type CartLine } from "@/server/cart";
 import { checkOrderForm, linesFromCart, ORDER_STATUSES, orderNumber, orderWhatsAppUrl, whatsAppFormSchema, type OrderFieldErrors } from "@/server/orders";
 import { partByNumber } from "@/server/catalog";
@@ -26,6 +26,9 @@ export async function saveBike(form: FormData) {
   const bike = parseSavedBike(`${configId}.${String(form.get("colour") ?? "")}`)!;
   (await cookies()).set(COOKIE.bike, serialiseBike(bike), options);
   if (form.get("go") === "bike") redirect(`/bike/${configId}`);
+  // chosen from a category page: stay there so the list narrows to this bike
+  const back = safeNext(form.get("next"));
+  if (back) redirect(back);
 }
 
 /** "Shop without a bike": remembered, so the site stops asking for one. parseSavedBike reads "none" as no bike. */

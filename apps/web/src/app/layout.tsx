@@ -11,7 +11,7 @@ import { INDEXABLE, SITE_URL } from "@/lib/seo";
 import { removeBike } from "@/app/actions";
 import { cartLines, noBikeChosen, savedBike } from "@/lib/session";
 import { s } from "@/lib/strings";
-import { describeBike, MODELS, pickerModels } from "@/server/bike";
+import { describeBike, MODELS, pickerMakes } from "@/server/bike";
 import { ABOUT_READY } from "@/server/about";
 import { CATEGORIES } from "@/server/catalog";
 import "./globals.css";
@@ -46,7 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <p className="h2">{s.picker.title}</p>
             <button type="button" popoverTarget="bike-sheet" popoverTargetAction="hide" className="grid size-12 cursor-pointer place-items-center" aria-label={s.close}><X aria-hidden="true" /></button>
           </div>
-          <BikePicker models={pickerModels()} idPrefix="sheet" initial={saved ?? undefined} />
+          <BikePicker makes={pickerMakes()} idPrefix="sheet" initial={saved ?? undefined} />
           {!anyBike && (
             <form action={removeBike} className="mt-3 border-t border-line pt-3">
               <button className="btn btn-quiet w-full">{s.bike.shopWithout}</button>

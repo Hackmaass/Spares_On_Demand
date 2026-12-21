@@ -1,10 +1,27 @@
 // One entry per parts book we hold. Only what the book's own name states: no specs from memory, no years.
-// Add a bike only together with its imported book (tools/import_catalogue.py, same id).
+// Add a bike only together with its imported book (tools/import_catalogue.py, same id). A new make's first bike
+// sets its makeId (add a helper like `bike` for that make); the make itself is already listed in MAKES.
 
-export type Config = { id: string; modelId: string; model: string; variant: string; emission?: "BS3" | "BS6"; abs?: string; /** folder under private/diagrams when several bikes of one combined book share its drawings */ drawings?: string };
+/** Makes in picker order. A make with no bikes below is listed as "coming soon" until its parts book is imported. */
+export const MAKES = [
+  { id: "royal-enfield", name: "Royal Enfield" },
+  { id: "kawasaki", name: "Kawasaki" },
+  { id: "bajaj", name: "Bajaj" },
+  { id: "triumph", name: "Triumph" },
+  { id: "jawa", name: "Jawa" },
+  { id: "yezdi", name: "Yezdi" },
+  { id: "husqvarna", name: "Husqvarna" },
+  { id: "ktm", name: "KTM" },
+  { id: "honda", name: "Honda" },
+  { id: "suzuki", name: "Suzuki" },
+  { id: "harley-davidson", name: "Harley-Davidson" },
+  { id: "yamaha", name: "Yamaha" },
+];
+
+export type Config = { id: string; makeId: string; modelId: string; model: string; variant: string; emission?: "BS3" | "BS6"; abs?: string; /** folder under private/diagrams when several bikes of one combined book share its drawings */ drawings?: string };
 
 const bike = (modelId: string, model: string, id: string, variant: string, emission?: Config["emission"], abs?: string): Config =>
-  ({ id, modelId, model, variant, emission, abs });
+  ({ id, makeId: "royal-enfield", modelId, model, variant, emission, abs });
 // the UCE 2015 and retired-models books list several bikes in columns; each book's drawings are shared by its bikes
 const uce = (modelId: string, model: string, id: string, variant: string): Config => ({ ...bike(modelId, model, id, variant), drawings: "uce-2015" });
 const retired = (modelId: string, model: string, id: string, variant: string): Config => ({ ...bike(modelId, model, id, variant), drawings: "retired-2025" });
@@ -51,4 +68,5 @@ export const MODELS = [...new Map(CONFIGS.map((c) => [c.modelId, { id: c.modelId
 }));
 
 export const configById = (id: string | undefined) => CONFIGS.find((c) => c.id === id);
+export const makeOf = (c: Config) => MAKES.find((m) => m.id === c.makeId)!;
 export const bikeLabel = (c: Config) => `${c.model} · ${c.variant}`;
