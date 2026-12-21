@@ -7,7 +7,7 @@ import { BikePicker } from "@/features/bike/picker";
 import { noBikeChosen, savedBike } from "@/lib/session";
 import { PRIVATE } from "@/lib/seo";
 import { s } from "@/lib/strings";
-import { describeBike, pickerModels } from "@/server/bike";
+import { describeBike, pickerMakes } from "@/server/bike";
 
 export const metadata: Metadata = { title: s.bike.garageTitle, ...PRIVATE };
 
@@ -34,7 +34,7 @@ export default async function Garage() {
       )}
       <section className="card p-4">
         <h2 className="h2 mb-3">{bike ? s.bike.change : s.picker.title}</h2>
-        <BikePicker key={saved?.configId ?? "none"} models={pickerModels()} idPrefix="garage" initial={saved ?? undefined} />
+        <BikePicker key={saved?.configId ?? "none"} makes={pickerMakes()} idPrefix="garage" initial={saved ?? undefined} />
       </section>
       {!anyBike && (
         <form action={removeBike} className="mt-4">

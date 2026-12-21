@@ -205,6 +205,29 @@ test("the menu and the bike sheet open from any page", async ({ page }) => {
   await sound(page);
 });
 
+test("the bike sheet picks a make first and says when a make has no catalogue yet", async ({ page }) => {
+  await page.goto(FILTER);
+  await page.getByRole("button", { name: "Check compatibility" }).click();
+  const sheet = page.locator("#bike-sheet");
+  const make = sheet.getByLabel("Make");
+  await expect(make).toHaveValue("royal-enfield");
+  await expect(make.locator("option")).toHaveCount(12);
+
+  await make.selectOption({ label: "Kawasaki" });
+  await expect(sheet.getByText("Catalogue coming soon")).toBeVisible();
+  await expect(sheet.getByLabel("Model")).toHaveCount(0);
+  await expect(sheet.getByRole("button", { name: "Search parts" })).toHaveCount(0);
+  await sound(page);
+
+  await make.selectOption({ label: "Royal Enfield" });
+  await sheet.getByLabel("Model").selectOption({ label: "Continental GT 650" });
+  await expect(sheet.getByLabel("Variant")).not.toHaveValue("");
+  await make.selectOption({ label: "Kawasaki" });
+  await make.selectOption({ label: "Royal Enfield" });
+  await expect(sheet.getByLabel("Model")).toHaveValue("");
+  await expect(sheet.getByLabel("Variant")).toBeDisabled();
+});
+
 test("service kit, listings, every book, empty and error states", async ({ page, context }) => {
   await saveBike(context, GT);
   await page.goto(`${BIKE}/service-kit`);

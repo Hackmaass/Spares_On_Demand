@@ -5,7 +5,7 @@ import { BikePicker } from "@/features/bike/picker";
 import { jsonLd, SITE_URL } from "@/lib/seo";
 import { savedBike } from "@/lib/session";
 import { s } from "@/lib/strings";
-import { bikeContext, describeBike, MODELS, pickerModels } from "@/server/bike";
+import { bikeContext, describeBike, MODELS, pickerMakes } from "@/server/bike";
 import { CATEGORIES, serviceBasket } from "@/server/catalog";
 
 // tells Google the site is the business "Spares on Demand" and which profiles are the same business
@@ -28,7 +28,7 @@ export default async function Home() {
             <p className="mt-4 max-w-md text-lg">{bike ? s.picker.bodySaved : s.picker.body}</p>
           </div>
           <div className="hero-card p-4 md:p-5">
-            <BikePicker models={pickerModels()} idPrefix="home" initial={saved ?? undefined} />
+            <BikePicker makes={pickerMakes()} idPrefix="home" initial={saved ?? undefined} />
           </div>
         </div>
       </section>

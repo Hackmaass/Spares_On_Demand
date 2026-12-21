@@ -44,8 +44,11 @@ export const s = {
   },
   picker: {
     title: "Select your bike",
-    body: "Pick the model and variant to see which parts fit.",
+    body: "Pick the make, model and variant to see which parts fit.",
     bodySaved: "Change your bike below, or search for a part.",
+    make: "Make",
+    soon: "Catalogue coming soon",
+    soonNote: (make: string) => `We don't list ${make} parts yet. Check back soon.`,
     model: "Model",
     chooseModel: "Choose model",
     variant: "Variant",
