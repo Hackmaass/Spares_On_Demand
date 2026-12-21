@@ -1,19 +1,19 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { s } from "@/lib/strings";
-import { BOOT_COOKIE } from "./cookie";
 
 /**
  * The intro's frame. The CSS timeline ends it by itself (so a blocked script never strands anyone on it);
- * this only adds the extras: a tap or any key skips it, it is removed once finished, and it is not shown again this visit.
+ * this only adds the extras: a tap or any key skips it and it is removed once finished. `data-armed` marks that skipping is live.
  */
 export function BootOverlay({ children }: { children: ReactNode }) {
   const [skipped, setSkipped] = useState(false);
   const [gone, setGone] = useState(false);
+  const frame = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    document.cookie = `${BOOT_COOKIE}=1; path=/; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+    frame.current?.setAttribute("data-armed", "");
     const skip = () => setSkipped(true);
     window.addEventListener("keydown", skip, { once: true });
     return () => window.removeEventListener("keydown", skip);
@@ -23,6 +23,7 @@ export function BootOverlay({ children }: { children: ReactNode }) {
   return (
     <div
       data-boot
+      ref={frame}
       className={`boot on-bar${skipped ? " is-skipped" : ""}`}
       onPointerDown={() => setSkipped(true)}
       // the overlay's own fade ends it; the logo's parts also fire this as they finish, so only react to the overlay itself

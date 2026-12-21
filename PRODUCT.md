@@ -60,7 +60,7 @@ Boodmo covers cars and has no two-wheelers or RE. Shopify-style RE shops (e.g. s
 
 - Brand name: **Spares on Demand** (confirmed by user 2026-12-08)
 - Must **not** imitate Royal Enfield's own branding (logo, wordmark, trade dress). We are an independent marketplace; "Royal Enfield" appears only as plain text to say what a part fits
-- **Look (user, 2026-12-09):** light mode first; professional and premium; no animation or themed art (one exception, user 2026-12-21: the logo assembling as boot and loading screen, decision 013). An earlier arcade/pixel direction was rejected as "a toy market"
+- **Look (user, 2026-12-09):** light mode first; professional and premium; no themed art; purposeful, fluid motion allowed (user, 2026-12-21, decision 015), including the logo assembling as boot, loading and order-sending screen (013). An earlier arcade/pixel direction was rejected as "a toy market"
 - No logo, voice guide or brand assets exist yet
 
 ## Evidence on Hand

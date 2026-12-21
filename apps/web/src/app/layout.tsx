@@ -36,7 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const [saved, cart, anyBike] = await Promise.all([savedBike(), cartLines(), noBikeChosen()]);
   const bike = describeBike(saved);
   return (
-    <html lang="en-IN" className={archivo.variable}>
+    <html lang="en-IN" className={archivo.variable} data-scroll-behavior="smooth">
       <body className="flex min-h-dvh flex-col">
         <BootScreen />
         <a href="#main" className="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50">{s.skip}</a>

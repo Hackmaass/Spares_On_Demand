@@ -1,7 +1,7 @@
 # 02 — UX guidelines and design workflow
 
 These are the **UX rules** for every surface. They are durable product decisions.
-**Direction (user, 2026-12-09):** light mode, professional and premium, Boodmo's layout ([01 §4](01-reference-teardown.md)), no animation. The tokens are recorded in `DESIGN.md` from the built result. See §10.
+**Direction (user, 2026-12-09):** light mode, professional and premium, Boodmo's layout ([01 §4](01-reference-teardown.md)), purposeful motion since 2026-12-21 ([015](../decisions/015-site-motion.md)). The tokens are recorded in `DESIGN.md` from the built result. See §10.
 
 ## 1. Experience goals
 
@@ -9,7 +9,7 @@ These are the **UX rules** for every surface. They are durable product decisions
 2. **Boodmo's layout and steps** (see [01 §4](01-reference-teardown.md)): same places, same names (My Garage, Compatibility, Offers from N sellers)
 3. **Calm, confident, quick.** Fewer badges and pop-ups than Boodmo or Sparify; every element earns its place
 4. **One thumb, slow network.** Mid-range Android on 4G is the main device
-5. **No decoration that is not information.** No animation (except the logo boot and loading screens, [013](../decisions/013-boot-animation.md)), themed art or celebration effects; feedback is instant text and state
+5. **No decoration that is not information.** Motion only where it explains something ([015](../decisions/015-site-motion.md)); no themed art or celebration effects; feedback is text and state, with motion that supports it
 
 ## 2. Surface modes (impeccable vocabulary)
 
@@ -99,7 +99,7 @@ Rules:
 - Images: AVIF/WebP, responsive `srcset`, lazy below the fold, fixed aspect ratios
 
 ## 9. Motion
-None beyond the browser's own and the logo boot and loading screens ([013](../decisions/013-boot-animation.md), user 2026-12-21): no entrance animations, scroll effects or animated art (user, 2026-12-09). Sheets, drawer and toasts appear at once.
+Decision [015](../decisions/015-site-motion.md) (user, 2026-12-21). Sheets, the drawer, the lightbox and toasts slide and fade (enter 200-350 ms, exit faster); buttons and cards give press and hover feedback; accordions open smoothly; the cart count nudges when something is added. `transform`, `opacity` and colour only, the `--ease-out` curve, no bounce. Never on fitment chips, prices or part numbers; no scroll-reveal. Reduced motion removes movement and keeps opacity and colour. The logo intro ([013](../decisions/013-boot-animation.md)) plays on every full page load and as the sending screen when an order request is sent.
 
 ## Touch behaviour (2026-12-10)
 - Every tap shows an instant pressed state; hover styles apply to mouse only

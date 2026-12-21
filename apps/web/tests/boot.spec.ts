@@ -5,10 +5,10 @@ import { sound } from "./helpers";
 test.use({ storageState: { cookies: [], origins: [] } });
 
 const overlay = "[data-boot]";
-// the intro's cookie is set in the same effect that arms tap and key skipping, so once it exists skipping is live
-const armed = (page: import("@playwright/test").Page) => page.waitForFunction(() => document.cookie.includes("sod_boot"));
+// the overlay is marked armed in the effect that attaches tap and key skipping, so once it is, skipping is live
+const armed = (page: import("@playwright/test").Page) => page.locator(`${overlay}[data-armed]`).waitFor();
 
-test("boot screen: plays on the first page of a visit, leaves by itself, and does not come back", async ({ page }) => {
+test("boot screen: plays on every full page load and leaves by itself", async ({ page }) => {
   await page.goto("/categories");
   const boot = page.locator(overlay);
   await expect(boot).toBeVisible();
@@ -28,9 +28,25 @@ test("boot screen: plays on the first page of a visit, leaves by itself, and doe
   await expect(boot).toBeHidden({ timeout: 6000 });
   await sound(page);
 
-  // later pages and reloads of the same visit start straight on the page
+  // every open plays it: a reload, a new address typed in
   await page.reload();
+  await expect(page.locator(overlay)).toBeVisible();
+  await page.goto("/");
+  await expect(page.locator(overlay)).toBeVisible();
+});
+
+test("boot screen: moving between pages inside the site does not replay it", async ({ page }) => {
+  await page.goto("/");
+  await armed(page);
+  await page.locator(overlay).click({ position: { x: 40, y: 200 } });
+  await expect(page.locator(overlay)).toBeHidden({ timeout: 1500 });
+  await page.locator('main a[href^="/c/"]').first().click();
+  await expect(page).toHaveURL(/\/c\//);
   await expect(page.locator(overlay)).toHaveCount(0);
+});
+
+test("boot screen: a visitor with the skip cookie (the test suite) gets none", async ({ page, context }) => {
+  await context.addCookies([{ name: "sod_boot", value: "1", url: "http://localhost:3123" }]);
   await page.goto("/");
   await expect(page.locator(overlay)).toHaveCount(0);
 });
@@ -43,8 +59,7 @@ test("boot screen: a tap skips it and goes no further, and so does any key", asy
   await expect(page.locator(overlay)).toBeHidden({ timeout: 1500 });
   await expect(page).toHaveURL(/\/$/);
 
-  // a fresh visit: any key skips
-  await page.context().clearCookies();
+  // the next open: any key skips
   await page.goto("/");
   await expect(page.locator(overlay)).toBeVisible();
   await armed(page);

@@ -1,2 +1,2 @@
-/** Set when the intro has started. A session cookie with no personal data: the intro plays on the first page of a visit, not on every page. */
+/** If present, the intro is skipped. The site never sets it (decision 015: the intro plays on every open); the test suite does. No personal data. */
 export const BOOT_COOKIE = "sod_boot";

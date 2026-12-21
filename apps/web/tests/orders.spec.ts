@@ -53,6 +53,32 @@ test("send an order: errors first, then WhatsApp with the name, address and part
   await expect(page.getByText("575139/F").first()).toBeVisible();
 });
 
+test("sending an order plays the logo screen until WhatsApp opens, and not when the form has errors", async ({ page, context }) => {
+  await fillCart(context, [[FILTER_PART, 1]]);
+  await page.goto("/checkout");
+  await send(page).click();
+  await expect(page.getByText("Enter the full name")).toBeVisible();
+  await expect(page.locator("[data-sending]")).toHaveCount(0);
+
+  await fill(page);
+  // hold the form's own request, not the WhatsApp page: while a navigation is pending the browser answers no checks, so the screen could not be inspected
+  await page.route("**/checkout", async (route) => { if (route.request().method() === "POST") await new Promise((r) => setTimeout(r, 2500)); await route.continue(); });
+  await page.route("https://wa.me/**", (route) => route.fulfill({ contentType: "text/html", body: "<title>WhatsApp</title>" }));
+  await send(page).click();
+  const sending = page.locator("[data-sending]");
+  await expect(sending).toBeVisible();
+  await expect(sending.getByRole("status")).toContainText("Opening WhatsApp");
+  await expect(sending.locator("svg[aria-hidden='true'] .asm-part")).toHaveCount(6);
+  // it fades up to solid, with the text in the page's ink colour (white on white would be a blank screen)
+  await expect(sending).toHaveCSS("opacity", "1");
+  await expect(sending.getByRole("status").locator("p")).toHaveCSS("color", "rgb(11, 11, 11)");
+  // and it covers the whole screen: nothing of the page shows at the edges
+  const box = await sending.boundingBox();
+  expect(box!.height).toBe(page.viewportSize()!.height);
+  expect(box!.width).toBe(page.viewportSize()!.width);
+  await page.waitForURL(/^https:\/\/wa\.me\//);
+});
+
 test.skip("a sixth open request is refused with a plain message", async ({ page, context }) => {
   for (let qty = 1; qty <= 5; qty++) {
     await fillCart(context, [[FILTER_PART, qty]]);

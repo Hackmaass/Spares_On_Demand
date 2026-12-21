@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { placeOrder, type CheckoutState } from "@/app/actions";
+import { SendingScreen } from "@/components/boot/sending-screen";
 import { s } from "@/lib/strings";
 import type { OrderField } from "@/server/orders";
 
@@ -53,6 +54,7 @@ export function CheckoutForm() {
 
   return (
     <form ref={form} action={action} noValidate className="space-y-4">
+      {pending && <SendingScreen />}
       <p role="alert" className="font-semibold text-accent-strong">{failed ? s.checkout.fix : ""}</p>
       <fieldset className="card grid grid-cols-2 gap-3 p-4">
         <legend className="sr-only">{s.checkout.address}</legend>
