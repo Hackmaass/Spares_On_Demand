@@ -53,9 +53,10 @@ export function CheckoutForm() {
   };
 
   return (
-    <form ref={form} action={action} noValidate className="space-y-4">
+    <form ref={form} action={action} noValidate className="relative space-y-4">
       {pending && <SendingScreen />}
-      <p role="alert" className="font-semibold text-accent-strong">{failed ? s.checkout.fix : ""}</p>
+      {/* always mounted, so the message is announced; out of the flow while empty, so the card lines up with the one beside it */}
+      <p role="alert" className={failed ? "font-semibold text-accent-strong" : "absolute"}>{failed ? s.checkout.fix : ""}</p>
       <fieldset className="card grid grid-cols-2 gap-3 p-4">
         <legend className="sr-only">{s.checkout.address}</legend>
         <p aria-hidden="true" className="h2 col-span-2">{s.checkout.address}</p>

@@ -25,15 +25,17 @@ These are the **UX rules** for every surface. They are durable product decisions
 ### Header (all customer pages)
 - **Mobile:** menu button · logo · search icon (inner pages) · cart. Home and search pages show the full search row. The logo is the wordmark alone below 380px; from 380px the red bike mark joins it
 - **Desktop:** menu button · logo (bike mark plus wordmark) · search (wide, centred) · cart
-- **Your bike strip:** at every width a black line under the white header always shows the saved bike with *Change*, or "Select bike". Same component on phone and desktop
+- **Your bike strip:** at every width a black line under the white header always shows the saved bike with *Change*, or "Select bike". Same component on phone and desktop. From 1024 px the same strip also links Categories, Parts drawings, Service kit (if the bike has one) and My Garage (decision 016)
 - **Saved bike** opens the picker sheet (Make → Model → Variant → Tank paint). It changes every result, so it is always visible
-- **Menu** is a drawer: Home, Categories, Parts catalogue, Service kit, My Garage, Cart
+- **Menu** is a drawer: Home, Categories, Parts drawings, Service kit, My Garage, Cart, About us
 - Demo or policy bar: one line, true statements only
 
 ### No bottom tab bar
 Boodmo's mobile web has none. The bottom of the screen belongs to the one action of the page: Add to cart, Checkout, or Sort \| Filters.
 
 ### Footer
+
+Link groups fold on phones and are open, in two columns, from 768 px (decision 016).
 Policies, help, contact, sitemap links by model ("Classic 350 parts", "Interceptor 650 parts"). This is an SEO surface.
 
 ### Floating help
@@ -95,7 +97,8 @@ Rules:
 - WCAG 2.2 AA: contrast 4.5:1 text / 3:1 UI, visible focus, full keyboard path, labelled icon buttons, alt text on part images ("Oil filter 575139/F, top view")
 - Touch targets ≥ 48 × 48 px with 8 px gaps (workshop hands)
 - `prefers-reduced-motion` respected everywhere
-- Budgets on a mid-range Android, 4G: **LCP < 2.5 s, INP < 200 ms, CLS < 0.1**, JS per route ≤ 170 KB gzip
+- Budgets on a mid-range Android, 4G: **LCP < 2.5 s, INP < 200 ms, CLS < 0.1**, JS per route ≤ 170 KB gzip. Last measured 2026-12-22: [018](../decisions/018-performance.md)
+- Fonts are cut to what the site uses. A new weight, width or character outside the ranges in `tools/subset_font.py` needs that script run again
 - Images: AVIF/WebP, responsive `srcset`, lazy below the fold, fixed aspect ratios
 
 ## 9. Motion

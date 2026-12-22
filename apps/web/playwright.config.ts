@@ -8,13 +8,14 @@ export default defineConfig({
   workers: 2,
   use: {
     baseURL: "http://localhost:3123",
-    channel: "chrome",
     trace: "retain-on-failure",
     // the boot screen plays once per visit and would sit over every test; tests/boot.spec.ts opts out and starts as a first-time visitor
     storageState: { cookies: [{ name: "sod_boot", value: "1", domain: "localhost", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" }], origins: [] },
   },
   projects: [
     { name: "phone", use: { ...devices["Pixel 7"], channel: "chrome", viewport: { width: 360, height: 740 } } },
+    // Safari's engine: once per machine, `pnpm exec playwright install webkit`
+    { name: "iphone", use: { ...devices["iPhone 13"] } },
     { name: "desktop", use: { viewport: { width: 1366, height: 800 }, channel: "chrome" } },
   ],
   webServer: {

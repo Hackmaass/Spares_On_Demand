@@ -8,5 +8,6 @@ const SIZE = { mark: [2961, 1326], word: [2594, 378], full: [2961, 1563] } as co
 /** One part of the logo. Give a height in className (e.g. `h-8`); width follows. Only one of a lockup's parts carries the name. */
 export function LogoPart({ part, className = "", named = false }: { part: keyof typeof SRC; className?: string; named?: boolean }) {
   const [w, h] = SIZE[part];
-  return <Image src={SRC[part]} width={w} height={h} alt={named ? s.brand : ""} loading="eager" unoptimized className={`w-auto ${className}`} />;
+  // the full logo sits in the menu and the footer: not worth the first screen's bandwidth
+  return <Image src={SRC[part]} width={w} height={h} alt={named ? s.brand : ""} loading="eager" fetchPriority={part === "full" ? "low" : undefined} unoptimized className={`w-auto ${className}`} />;
 }

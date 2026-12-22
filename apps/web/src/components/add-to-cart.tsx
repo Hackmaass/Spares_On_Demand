@@ -1,12 +1,51 @@
 "use client";
 
-import { Minus, Plus } from "lucide-react";
+import { Check, Minus, Plus } from "lucide-react";
 import Link from "next/link";
-import { useActionState, useEffect, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { addToCart, type AddState } from "@/app/actions";
 import { s } from "@/lib/strings";
 
 const IDLE: AddState = { status: "idle", at: 0 };
+
+/** A red dot goes from the pressed button to the cart in the header: where the part went. */
+function flyToCart(from: Element | null | undefined) {
+  const cart = document.querySelector("header [data-cart]");
+  if (!from || !cart || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const a = from.getBoundingClientRect();
+  const b = cart.getBoundingClientRect();
+  const x = b.left + b.width / 2 - (a.left + a.width / 2);
+  const y = b.top + b.height / 2 - (a.top + a.height / 2);
+  const dot = document.createElement("span");
+  dot.className = "fly-dot";
+  dot.setAttribute("aria-hidden", "true");
+  dot.style.left = `${a.left + a.width / 2}px`;
+  dot.style.top = `${a.top + a.height / 2}px`;
+  document.body.append(dot);
+  const flight = dot.animate(
+    [{ transform: "scale(0.6)", opacity: 0 }, { transform: `translate(${x * 0.15}px, ${y * 0.15 - 24}px)`, opacity: 1, offset: 0.25 }, { transform: `translate(${x}px, ${y}px) scale(0.5)`, opacity: 1 }],
+    { duration: 480, easing: "cubic-bezier(0.77, 0, 0.175, 1)" },
+  );
+  flight.onfinish = flight.oncancel = () => dot.remove();
+}
+
+/** What an add button shows: its label, a spinner while the server answers, then a tick for a moment. The width never changes. */
+export function useAdded(state: AddState) {
+  const button = useRef<HTMLButtonElement>(null);
+  const [seen, setSeen] = useState(0);
+  useEffect(() => {
+    if (state.status !== "added") return;
+    // of the form's two buttons (page and phone bar), the one on screen
+    flyToCart(button.current?.checkVisibility() ? button.current : button.current?.form?.querySelector(".buybar button"));
+    const timer = setTimeout(() => setSeen(state.at), 1600);
+    return () => clearTimeout(timer);
+  }, [state]);
+  return { button, done: state.status === "added" && seen !== state.at };
+}
+
+export function AddLabel({ done, children }: { done: boolean; children: ReactNode }) {
+  return <><span>{children}</span><Check aria-hidden="true" className="btn-tick size-5" strokeWidth={3} data-on={done || undefined} /></>;
+}
 
 /** The result toast is a live region that stays mounted, so screen readers hear it. */
 export function AddResult({ state }: { state: AddState }) {
@@ -16,11 +55,11 @@ export function AddResult({ state }: { state: AddState }) {
     const timer = setTimeout(() => setHiddenAt(state.at), 4000);
     return () => clearTimeout(timer);
   }, [state.at]);
-  const show = state.status !== "idle" && hiddenAt !== state.at;
+  if (state.status === "idle") return <div role="status" aria-live="polite" />;
   return (
-    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-3 bottom-24 z-50 flex justify-center lg:bottom-6">
-      {show && (
-        <div className="toast on-bar pointer-events-auto flex items-center gap-4 rounded-card bg-bar px-4 py-1 text-white shadow-card">
+    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-3 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-50 flex justify-center lg:bottom-6">
+      {/* stays in place while it fades out; a new key for each add, so it is announced and comes in again */}
+        <div key={state.at} data-gone={hiddenAt === state.at || undefined} className="toast on-bar pointer-events-auto flex items-center gap-4 rounded-card bg-bar px-4 py-1 text-white shadow-card">
           <span>{state.status === "added" ? s.buy.added : state.status === "full" ? s.buy.full : s.buy.failed}</span>
           {state.status !== "failed" && (
             <Link href="/cart" className="inline-flex min-h-12 items-center font-semibold text-white underline">
@@ -28,7 +67,6 @@ export function AddResult({ state }: { state: AddState }) {
             </Link>
           )}
         </div>
-      )}
     </div>
   );
 }
@@ -54,6 +92,8 @@ export function AddToCart({ partNo, sellerId, qty = 1, name, withQty = false, bu
 }) {
   const [state, action, pending] = useActionState(addToCart, IDLE);
   const [count, setCount] = useState(Math.min(10, qty));
+  const { button, done } = useAdded(state);
+  const busy = pending || undefined;
   return (
     <form action={action} id={`buy-${sellerId}-${partNo}`} className="scroll-mt-28">
       <input type="hidden" name="item" value={`${partNo}|${sellerId}`} />
@@ -66,8 +106,8 @@ export function AddToCart({ partNo, sellerId, qty = 1, name, withQty = false, bu
       )}
       <div className="flex flex-wrap items-center gap-2">
         {withQty && <div className={buyNow ? "basis-full" : "max-sm:basis-full"}><Stepper count={count} onChange={setCount} /></div>}
-        <button className={`btn ${quiet ? "btn-quiet" : "btn-primary"} whitespace-nowrap ${compact ? "px-3" : ""} ${buyNow ? "flex-1" : ""}`} disabled={pending} aria-label={`${s.buy.add}: ${name}`}>
-          {pending ? s.buy.adding : compact ? s.buy.addShort : s.buy.add}
+        <button ref={button} aria-busy={busy} data-done={done || undefined} className={`btn ${quiet ? "btn-quiet" : "btn-primary"} whitespace-nowrap ${compact ? "px-3" : ""} ${buyNow ? "flex-1" : ""}`} disabled={pending} aria-label={`${s.buy.add}: ${name}`}>
+          <AddLabel done={done}>{compact ? s.buy.addShort : s.buy.add}</AddLabel>
         </button>
         {buyNow && (
           <button className="btn btn-outline flex-1 whitespace-nowrap" name="buy" value="1" disabled={pending} aria-label={`${s.buy.buyNow}: ${name}`}>
@@ -77,11 +117,11 @@ export function AddToCart({ partNo, sellerId, qty = 1, name, withQty = false, bu
       </div>
       {bar && (
         <div className="buybar flex items-center gap-3 lg:hidden">
-          <div className="mr-auto min-w-0">{bar}</div>
+          <div className="mr-auto min-w-0 whitespace-nowrap">{bar}</div>
           {confirm ? (
-            <a href={`#buy-${sellerId}-${partNo}`} className="btn btn-outline">{s.fit.review}</a>
+            <a href={`#buy-${sellerId}-${partNo}`} className="btn btn-outline px-3 tracking-normal min-[360px]:whitespace-nowrap">{s.fit.review}</a>
           ) : (
-            <button className="btn btn-primary" disabled={pending} aria-label={`${s.buy.add}: ${name}`}>{pending ? s.buy.adding : s.buy.add}</button>
+            <button className="btn btn-primary" disabled={pending} aria-busy={busy} data-done={done || undefined} aria-label={`${s.buy.add}: ${name}`}><AddLabel done={done}>{s.buy.add}</AddLabel></button>
           )}
         </div>
       )}

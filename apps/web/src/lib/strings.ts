@@ -15,7 +15,7 @@ export const s = {
   nav: {
     menu: "Menu",
     categories: "Categories",
-    catalogue: "Parts catalogue",
+    shop: "Shop",
     service: "Service kit",
     garage: "My Garage",
     cart: "Cart",
@@ -38,14 +38,14 @@ export const s = {
   },
   // shown instead of the demo texts while NEXT_PUBLIC_PRICES is off (lib/flags.ts)
   request: {
-    bar: "Prices may vary. Send an order request and we confirm the price and when it can ship.",
+    bar: "Prices may vary. We confirm before you pay.",
     summary: "Send your order request. Prices may vary: we confirm the price and when it can ship when we reply.",
     footer: "Prices shown are MRP and may vary. We confirm the price when we reply to your order request.",
   },
   picker: {
     title: "Select your bike",
     body: "Pick the make, model and variant to see which parts fit.",
-    bodySaved: "Change your bike below, or search for a part.",
+    bodySaved: "Your bike is saved, so every part shows whether it fits.",
     make: "Make",
     soon: "Catalogue coming soon",
     soonNote: (make: string) => `We don't list ${make} parts yet. Check back soon.`,
@@ -63,6 +63,7 @@ export const s = {
     askPrice: "Ask for price",
     brands: "Brands",
     heading: "Performance accessories",
+    teaser: "Exhausts, carbon parts, covers and more from five brands",
     matches: (count: number) => `${count} performance ${count === 1 ? "accessory matches" : "accessories match"}`,
     finishes: "Finishes",
     listedFor: "Listed for",
@@ -108,7 +109,6 @@ export const s = {
     add: "Add to cart",
     addShort: "Add",
     buyNow: "Request now",
-    adding: "Adding…",
     added: "Added to cart",
     full: "Cart is full. Check out these items first.",
     failed: "Couldn't add that. Try again.",
@@ -119,6 +119,11 @@ export const s = {
     more: "One more",
     taxes: "Incl. of all taxes",
     mrp: "MRP",
+    vary: "Prices may vary",
+    each: (price: string) => `${price} each`,
+    askPrice: "Ask price on WhatsApp",
+    askPriceShort: "Price on WhatsApp",
+    askText: (name: string, partNo: string) => `I'd like a price for ${name}, part number ${partNo}.`,
     off: (percent: number) => `${percent}% off`,
     soldBy: "Sold by",
     price: "Price",
@@ -134,12 +139,11 @@ export const s = {
     deliveryTerms: (fee: string, free: string) => `Delivery ${fee} per seller, free above ${free} (demo terms)`,
     gst: "Prices include GST",
     quoteTitle: "Request this part",
-    quoteNote: "No price yet. Add it to your cart and send an order request. We reply with the price and when it can ship.",
-    quoteNotePriced: "Add it to your cart and send an order request. Prices may vary: we confirm the price and when it can ship when we reply.",
+    quoteNote: "No price yet. Ask us on WhatsApp, or add it to your cart and send an order request. We reply with the price and when it can ship.",
+    quoteNotePriced: "Add it to your cart and send an order request. We confirm the price and when it can ship when we reply.",
   },
   part: {
     number: "Part number",
-    category: "Category",
     copy: "Copy",
     copied: "Copied",
     masked: "P/N",
@@ -148,9 +152,6 @@ export const s = {
     superseded: (a: string, b: string) => `${a} may be superseded by ${b}.`,
     alternate: (a: string, b: string) => `${a} may be alternated with ${b}.`,
     unconfirmed: "We have not confirmed that the other number fits the same way, so check before you swap.",
-    spec: "Specification",
-    qty: "Quantity on your bike",
-    remarks: "Remarks",
     where: "Where it sits",
     key: (k: string) => `Key ${k}`,
     viewDrawing: drawn("View in drawing", "View in table"),
@@ -165,7 +166,6 @@ export const s = {
     yours: "Your bike",
     choose: "Select",
     source: (ref: string) => `Source: ${ref} parts catalogue.`,
-    noPhoto: "No photo yet",
   },
   list: {
     results: (q: string) => `Results for “${q}”`,
@@ -184,6 +184,9 @@ export const s = {
     previous: "Previous",
     next: "Next",
     page: (a: number, b: number) => `Page ${a} of ${b}`,
+    pickBike: "Select your bike to see only the parts that fit",
+    askUs: "Ask us on WhatsApp",
+    askText: (q: string) => `Hello, I am looking for this part: ${q}`,
     inGroup: (count: number) => n(count, "part"),
     allIn: (name: string) => `All ${name.toLowerCase()} parts`,
     pickGroup: "Choose where on the bike the part sits.",
@@ -195,7 +198,7 @@ export const s = {
     startBody: "Type a part number like 575139/F, or a name like “clutch cable”.",
   },
   bike: {
-    spec: { model: "Model", variant: "Variant", emission: "Emission", abs: "ABS", sections: "Sections", parts: "Part numbers" },
+    spec: { emission: "Emission", abs: "ABS", sections: "Sections", parts: "Part numbers" },
     // non-breaking before each dot, so a line never starts with "·"
     title: (label: string) => `${label.replaceAll(" ·", "\u00a0·")} spare parts`,
     save: "Save to My Garage",
@@ -276,6 +279,7 @@ export const s = {
     total: "Total",
     saved: (v: string) => `You save ${v} on MRP`,
     checkout: "Send order request",
+    failed: "Couldn't save that. Try again.",
     warnNo: "This does not fit your saved bike. You can still request it.",
     warnCheck: "Check this against your bike before ordering.",
     noBike: "Select your bike to check these parts fit.",
@@ -380,7 +384,7 @@ export const s = {
   boot: { skip: "Skip intro" },
   footer: {
     web: "www.sparesondemand.com",
-    phone: "+91 80078 15854", // from the logo plate; the shop's Facebook page lists the same digits (checked 2026-12-17). Owner to confirm it is the number to publish
+    phone: "+91 80078 15854", // from the logo plate; the shop's Facebook page lists the same digits (checked 2026-12-17); the owner confirmed it on 2026-12-22
     phoneHref: "tel:+918007815854",
     whatsapp: "918007815854", // the same number, digits only, where orders are sent; ORDER_WHATSAPP overrides it
     independent: "Spares on Demand is an independent parts shop. “Royal Enfield” and model names are used only to say what a part fits. We are not affiliated with or endorsed by Royal Enfield.",

@@ -1,3 +1,4 @@
+import { MessageCircle } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CategoryGrid } from "@/components/category-grid";
@@ -6,6 +7,7 @@ import { Listing, type ListQuery } from "@/components/listing";
 import { AccessoryGrid } from "@/features/accessories/accessory-list";
 import { noBikeChosen, savedBike } from "@/lib/session";
 import { PRIVATE } from "@/lib/seo";
+import { shopWhatsAppUrl } from "@/lib/shop";
 import { s } from "@/lib/strings";
 import { bikeContext } from "@/server/bike";
 import { searchAccessories } from "@/server/accessories/search";
@@ -40,6 +42,11 @@ export default async function Search({ searchParams }: { searchParams: Promise<L
       ) : accessories.length === 0 && (
         <>
           <p className="mb-4 max-w-prose text-dim">{q ? s.list.emptyBody : s.list.startBody}</p>
+          {q && (
+            <a href={shopWhatsAppUrl(s.list.askText(q))} target="_blank" rel="noopener noreferrer" className="btn btn-primary mb-6">
+              <MessageCircle aria-hidden="true" className="size-5" />{s.list.askUs}
+            </a>
+          )}
           <CategoryGrid items={CATEGORIES.map((c) => ({ id: c.id, name: c.name, href: `/c/${c.id}` }))} />
         </>
       )}

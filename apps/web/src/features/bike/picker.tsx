@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { saveBike } from "@/app/actions";
+import { SubmitButton } from "@/components/submit-button";
 import { s } from "@/lib/strings";
 import type { PickerMake } from "@/server/bike";
 
@@ -69,7 +70,7 @@ export function BikePicker({ makes, idPrefix, initial }: { makes: PickerMake[]; 
             </div>
           )}
           {/* never disabled: the required selects tell the buyer what is missing */}
-          <button className="btn btn-primary w-full">{s.picker.submit}</button>
+          <SubmitButton className="btn-primary w-full">{s.picker.submit}</SubmitButton>
         </>
       )}
     </form>

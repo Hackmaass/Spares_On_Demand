@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { BikeIcon } from "@/components/icons";
 import { CategoryGrid } from "@/components/category-grid";
 import { PartGrid } from "@/components/part-card";
 import { BikePicker } from "@/features/bike/picker";
@@ -28,7 +30,26 @@ export default async function Home() {
             <p className="mt-4 max-w-md text-lg">{bike ? s.picker.bodySaved : s.picker.body}</p>
           </div>
           <div className="hero-card p-4 md:p-5">
-            <BikePicker makes={pickerMakes()} idPrefix="home" initial={saved ?? undefined} />
+            {bike ? (
+              // the bike is known: say which one and lead to its parts, instead of the same four questions again
+              <>
+                <div className="flex items-center gap-4">
+                  <BikeIcon className="size-12 shrink-0 text-accent" />
+                  <p className="min-w-0 flex-1">
+                    <span className="block text-sm text-dim">{s.header.yourBike}</span>
+                    <span className="block text-xl leading-tight font-extrabold break-words [font-stretch:108%]">{bike.label}</span>
+                    {bike.paint && <span className="block text-sm text-dim">{bike.paint}</span>}
+                  </p>
+                </div>
+                <Link href={`/bike/${bike.configId}`} className="btn btn-primary mt-4 w-full">{s.bike.shop}</Link>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  <Link href={`/bike/${bike.configId}/diagrams`} className="btn btn-quiet">{s.diagrams.title}</Link>
+                  <button type="button" popoverTarget="bike-sheet" className="btn btn-quiet">{s.bike.change}</button>
+                </div>
+              </>
+            ) : (
+              <BikePicker makes={pickerMakes()} idPrefix="home" />
+            )}
           </div>
         </div>
       </section>
@@ -56,12 +77,15 @@ export default async function Home() {
           {MAKES.filter((mk) => MODELS.some((m) => m.configs[0].makeId === mk.id)).map((mk) => (
             <div key={mk.id} className="mb-4">
               <h3 className="mb-2 text-lg font-extrabold [font-stretch:108%]">{mk.name}</h3>
-              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 lg:gap-3">
+              <ul className="rise grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 lg:gap-3">
                 {MODELS.filter((m) => m.configs[0].makeId === mk.id).map((m) => (
                   <li key={m.id}>
-                    <Link href={`/bike/${m.configs[0].id}`} className="card flex h-full min-h-24 flex-col justify-center p-3">
-                      <span className="font-bold [font-stretch:106%]">{m.name}</span>
-                      <span className="text-sm text-dim">{s.homePage.variants(m.configs.length)}</span>
+                    <Link href={`/bike/${m.configs[0].id}`} className="card flex h-full min-h-16 items-center justify-between gap-2 px-3 py-2.5">
+                      <span className="min-w-0">
+                        <span className="block leading-tight font-bold break-words [font-stretch:106%]">{m.name}</span>
+                        <span className="text-sm text-dim">{s.homePage.variants(m.configs.length)}</span>
+                      </span>
+                      <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-dim" />
                     </Link>
                   </li>
                 ))}

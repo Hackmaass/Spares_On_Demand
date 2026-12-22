@@ -15,6 +15,8 @@ The owner asked for animation on the whole website and more fluidity in the whol
 - **Logo intro on every open.** The boot screen now plays on every full page load (opening the site, a reload, arriving from a search result), not once per visit. Moving between pages inside the site does not reload the layout, so it does not replay. It is skipped by tap, any key or Skip intro, exactly as before. The `sod_boot` cookie is no longer set by the site; if present it still suppresses the intro (the test suite sets it). **Trade-off:** it holds up every first view by up to 2.4 s unless skipped, including a part page reached from Google. If that costs visitors, limit it to the home page.
 - **Logo animation when an order request is sent.** From the moment "Send order request" is pressed on checkout until the browser leaves for WhatsApp, a full-screen sending screen plays the logo assembling with "Opening WhatsApp…". If the form has errors it goes away and the page shows them. It always ends by itself after a few seconds, so nobody is stranded on it when the phone returns from WhatsApp.
 
+**Extended by [017](017-fluid-navigation.md) (2026-12-22):** navigation, cart and add-to-cart motion.
+
 ## Not done
 - `DESIGN.md` still carries the old "Still Surface Rule"; regenerate it with impeccable's documenter once the motion is settled, not by hand.
 - Not tested on a real iPhone.

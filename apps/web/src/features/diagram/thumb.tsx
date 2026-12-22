@@ -10,7 +10,7 @@ export function DrawingThumb({ configId, figure, keyNo }: { configId: string; fi
   const url = drawing && drawingUrl(configId, drawing.file);
   if (!url) return <NoDrawing />;
   return (
-    <div className="card relative max-w-xl overflow-hidden">
+    <div className="card relative overflow-hidden">
       {/* eslint-disable-next-line @next/next/no-img-element -- local-only file, not for the image optimiser */}
       <img src={url} alt={s.diagrams.thumbAlt(figure.title, keyNo)} width={drawing.width} height={drawing.height} loading="lazy" className="h-auto w-full" />
       {drawing.callouts.filter((c) => c.key === keyNo).map((m, i) => (

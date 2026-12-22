@@ -12,5 +12,5 @@ export function CartCount({ count }: { count: number }) {
   }, [count]);
   if (count <= 0) return null;
   // a new key restarts the one-shot animation
-  return <span key={bumps} className={`absolute top-1 right-0 min-w-5 rounded-full bg-accent px-1 text-center text-xs leading-5 font-bold text-white${bumps ? " cart-bump" : ""}`}>{count}</span>;
+  return <span key={bumps} className={`absolute -top-2.5 -right-2.5 min-w-5 rounded-full bg-accent px-1 text-center text-xs leading-5 font-bold text-white${bumps ? " cart-bump" : ""}`}>{count}</span>;
 }

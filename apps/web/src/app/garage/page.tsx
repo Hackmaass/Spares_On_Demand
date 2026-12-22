@@ -22,11 +22,11 @@ export default async function Garage() {
       {bike ? (
         <div className="card mb-4 flex flex-wrap items-center gap-3 p-4">
           <BikeIcon className="size-9 text-accent" />
-          <p className="min-w-0 flex-1 font-semibold">
+          <p className="min-w-0 flex-1 basis-40 text-lg leading-tight font-extrabold break-words [font-stretch:108%]">
             {bike.label}
             {bike.paint && <span className="block text-sm font-normal text-dim">{s.bike.paint}: {bike.paint}</span>}
           </p>
-          <Link href={`/bike/${bike.configId}`} className="btn btn-primary">{s.bike.shop}</Link>
+          <Link href={`/bike/${bike.configId}`} className="btn btn-primary max-sm:flex-1">{s.bike.shop}</Link>
           <form action={removeBike}><button className="btn btn-quiet">{s.bike.remove}</button></form>
         </div>
       ) : (

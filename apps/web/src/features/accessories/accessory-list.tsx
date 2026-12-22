@@ -17,7 +17,7 @@ export function AccessoryList() {
       <nav aria-label={s.accessories.brands} className="mb-8 flex flex-wrap gap-2">
         {BRANDS.map((brand) => <a key={brand.id} href={`#brand-${brand.id}`} className="btn btn-quiet">{brand.name}</a>)}
       </nav>
-      {BRANDS.map((brand) => {
+      {BRANDS.map((brand, i) => {
         const items = ACCESSORIES.filter((a) => a.brandId === brand.id);
         return (
           <section key={brand.id} id={`brand-${brand.id}`} aria-labelledby={`brand-${brand.id}-title`} className="mb-10 scroll-mt-4">
@@ -29,7 +29,7 @@ export function AccessoryList() {
               </div>
               <p className="shrink-0 text-sm text-dim">{s.accessories.products(items.length)}</p>
             </header>
-            <AccessoryGrid items={items} />
+            <AccessoryGrid items={items} first={i === 0} />
           </section>
         );
       })}
@@ -38,7 +38,7 @@ export function AccessoryList() {
 }
 
 /** One product card. `showBrand` adds the brand above the name, for lists that mix brands (search). */
-function AccessoryCard({ a, showBrand = false }: { a: Accessory; showBrand?: boolean }) {
+function AccessoryCard({ a, showBrand = false, first = false }: { a: Accessory; showBrand?: boolean; first?: boolean }) {
   const shop = process.env.ORDER_WHATSAPP || s.footer.whatsapp;
   const brandName = showBrand ? BRANDS.find((b) => b.id === a.brandId)?.name : undefined;
   return (
@@ -46,7 +46,7 @@ function AccessoryCard({ a, showBrand = false }: { a: Accessory; showBrand?: boo
       {/* fixed ratio so a loading picture never moves the card; alt is empty because the heading below names the product */}
       <div className="relative mb-3 aspect-[4/3] bg-ground">
         {a.image ? (
-          <Image src={a.image.src} alt="" fill sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, (min-width: 768px) 45vw, 92vw" className={a.image.kind === "photo" ? "object-cover" : "object-contain p-3"} />
+          <Image src={a.image.src} alt="" fill loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, (min-width: 768px) 45vw, 92vw" className={a.image.kind === "photo" ? "object-cover" : "object-contain p-3"} />
         ) : (
           // the catalogue has no picture of this product: a faint logo keeps the grid even
           <div className="grid size-full place-items-center"><LogoPart part="full" className="h-16 opacity-20 grayscale" /></div>
@@ -93,10 +93,11 @@ function AccessoryCard({ a, showBrand = false }: { a: Accessory; showBrand?: boo
   );
 }
 
-export function AccessoryGrid({ items, showBrand = false }: { items: Accessory[]; showBrand?: boolean }) {
+/** `first`: this grid opens the page, so its first picture loads straight away. */
+export function AccessoryGrid({ items, showBrand = false, first = false }: { items: Accessory[]; showBrand?: boolean; first?: boolean }) {
   return (
     <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {items.map((a) => <AccessoryCard key={a.id} a={a} showBrand={showBrand} />)}
+      {items.map((a, i) => <AccessoryCard key={a.id} a={a} showBrand={showBrand} first={first && i === 0} />)}
     </ul>
   );
 }

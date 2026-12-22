@@ -63,6 +63,8 @@ test("MRP shows for parts with an exact price list match, with a note that price
   await expect(page).toHaveURL(/\/parts\/586177-b-/);
   await expect(page.getByRole("region", { name: "Request this part" })).toContainText("No price yet");
   await expect(page.getByRole("main")).not.toContainText("₹");
+  // instead, the shop is asked on WhatsApp, with the part already named
+  await expect(page.getByRole("link", { name: "Ask price on WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/919999900000\?text=.*586177%2FB/);
   // 143431 (Spacer RH) is the number the list gives to a LH spacer: left out
   await page.goto("/search?q=143431");
   await expect(page.getByRole("main")).not.toContainText("₹");
@@ -183,12 +185,13 @@ test("find a part on a drawing and add it", async ({ page, context, isMobile }) 
 test("on a phone, an open sheet holds the page and checkout jumps to the first error", async ({ page, context, isMobile }) => {
   test.skip(!isMobile, "phone only");
   await saveBike(context, GT);
-  await page.goto("/c/brakes");
-  // a category opens as a list of places on the bike; pick one to see its parts
+  await page.goto("/search?q=oil+filter"); // category pages have no filter sheet: their one choice is in the bike bar
   await page.getByRole("button", { name: "Filters" }).click();
   await expect(page.locator("html")).toHaveCSS("overflow", "hidden");
   await page.keyboard.press("Escape");
   await expect(page.locator("html")).not.toHaveCSS("overflow", "hidden");
+  // a category opens as a list of places on the bike; pick one to see its parts
+  await page.goto("/c/engine");
   await page.locator("main").getByRole("link", { name: /\d+ parts?$/ }).first().click();
   await page.locator("main").getByRole("button", { name: /^Add to cart/ }).first().click();
   await expect(added(page)).toBeVisible();
@@ -404,6 +407,36 @@ test("search finds performance accessories, with the brand on each card and the 
   await expect(page.getByRole("region", { name: "Performance accessories" })).toHaveCount(0);
 });
 
+test("with a bike saved, home shows that bike in the hero instead of asking for it again", async ({ page, context }) => {
+  await saveBike(context, GT);
+  await page.goto("/");
+  const main = page.locator("main");
+  await expect(main.getByLabel("Model")).toHaveCount(0);
+  await expect(main.getByRole("link", { name: "Shop parts" })).toHaveAttribute("href", BIKE);
+  await sound(page);
+  await main.getByRole("button", { name: "Change bike" }).click();
+  await expect(page.locator("#bike-sheet").getByLabel("Model")).toBeVisible();
+});
+
+test("a category with one place on this bike opens it, and a tap anywhere on a row opens the part", async ({ page, context }) => {
+  await saveBike(context, GT);
+  await page.goto("/c/brakes");
+  await expect(page.getByRole("heading", { level: 2, name: "ABS" })).toBeVisible();
+  const row = page.locator("main .tap-row").first();
+  // the row's own button still adds, without opening the part
+  await row.getByRole("button", { name: /^Add to cart/ }).click();
+  await expect(added(page)).toBeVisible();
+  await expect(page).toHaveURL(/\/c\/brakes$/);
+  const box = (await row.boundingBox())!;
+  await row.click({ position: { x: 20, y: box.height - 5 } });
+  await expect(page).toHaveURL(/\/parts\//);
+});
+
+test("a search with no match offers to ask on WhatsApp, with the words already typed", async ({ page }) => {
+  await page.goto("/search?q=zzzzqq");
+  await expect(page.getByRole("link", { name: "Ask us on WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/\d+\?text=.*zzzzqq$/);
+});
+
 test("the footer links to the About page", async ({ page }) => {
   await page.goto("/");
   const link = page.locator("footer").getByRole("link", { name: "About us" });
@@ -431,6 +464,9 @@ test("service kit, listings, every book, empty and error states", async ({ page,
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await sound(page);
   }
+  const drawing = await page.request.get(`/api/drawings/${GT}/clutch-1.png`);
+  expect(drawing.headers()["cache-control"]).toContain("public");
+  expect(drawing.headers()["x-content-type-options"]).toBe("nosniff");
   expect((await page.request.get(`/api/drawings/${GT}/..%2F..%2F..%2Fpackage.json`)).status()).toBe(404);
   expect((await page.request.get("/api/drawings/..%2F../package.json")).status()).toBe(404);
 });

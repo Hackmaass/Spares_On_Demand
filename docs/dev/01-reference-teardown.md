@@ -61,7 +61,7 @@ Follow Boodmo's layout and catalogue buying steps strictly, in **light mode**, w
 |---|---|
 | Header | Menu (drawer), logo, search, cart. Search row open on home and search; an icon on inner pages. Saved bike always visible |
 | Home | Select-your-bike card → search by category (View all) → shop by bike → how the shop works |
-| Listing | Breadcrumb, result count, cards (picture, name, price, MRP, % off, masked part no.), **Sort \| Filters** bar at the bottom (sidebar on desktop) |
+| Listing | Breadcrumb, result count, cards (picture, name, price, MRP, % off, masked part no.), **Sort \| Filters** bar at the bottom (sidebar on desktop) on search. Category pages filter by the bike bar only (decision 016) |
 | Product | Part number \| category grid → fitment → **Check compatibility** → Deliver to → delivery and GST box → **Offers from N sellers** with Add to cart \| Buy now → specification → where it sits → compatible bikes |
 | Bike page | Spec grid → variant and paint → **Spare parts catalogue** with a filter box and category tiles |
 | Catalogue | Section list with a filter box → drawing with numbered hotspots and the parts table |

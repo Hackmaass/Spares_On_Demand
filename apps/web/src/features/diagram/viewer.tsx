@@ -122,7 +122,7 @@ export function Viewer({ title, rows, drawings, containing, inCart, initial }: {
   return (
     <div className={drawing ? "grid gap-4 xl:grid-cols-[3fr_2fr]" : ""}>
       {drawing && (
-        <div className="min-w-0 xl:sticky xl:top-24 xl:self-start">
+        <div className="min-w-0 xl:sticky xl:top-[8.5rem] xl:self-start">
           <div className="mb-2 flex flex-wrap items-center gap-1">
             {drawings.length > 1 && drawings.map((d, i) => (
               <button key={d.url} type="button" className="btn btn-quiet w-12 px-0 aria-pressed:border-accent aria-pressed:text-accent" aria-pressed={i === page} aria-label={`${title} ${i + 1}`} onClick={() => setPage(i)}>{i + 1}</button>
@@ -132,7 +132,7 @@ export function Viewer({ title, rows, drawings, containing, inCart, initial }: {
           {/* the whole drawing, no scrolling inside it. Tap it to open it full screen, like a photo. */}
           <div className="card relative mx-auto overflow-hidden" style={{ maxWidth: `min(100%, calc(75dvh * ${drawing.width} / ${drawing.height}))` }}>
             {/* eslint-disable-next-line @next/next/no-img-element -- local-only file, not for the image optimiser */}
-            <img src={drawing.url} alt={s.diagrams.alt(title)} width={drawing.width} height={drawing.height} className="block h-auto w-full" />
+            <img src={drawing.url} fetchPriority="high" alt={s.diagrams.alt(title)} width={drawing.width} height={drawing.height} className="block h-auto w-full" />
             <button type="button" className="absolute inset-0 cursor-zoom-in" aria-label={s.diagrams.open} onClick={() => setOpen(true)} />
             <span aria-hidden="true" className="pointer-events-none absolute right-2 bottom-2 flex items-center gap-1 rounded-card bg-bar px-2 py-1 text-sm font-semibold text-white">
               <Maximize2 className="size-4" />{s.diagrams.enlarge}
@@ -171,7 +171,7 @@ export function Viewer({ title, rows, drawings, containing, inCart, initial }: {
             </button>
             <div className="min-w-0 flex-1 basis-44">
               {r.slug ? (
-                <Link href={`/parts/${r.slug}`} className="inline-flex min-h-12 min-w-12 items-center font-semibold break-words hover:text-accent">{r.name}</Link>
+                <Link href={`/parts/${r.slug}`} className="-my-3 block w-fit min-w-12 py-3 font-semibold break-words hover:text-accent">{r.name}</Link>
               ) : (
                 <span className="font-semibold">{r.name}</span>
               )}

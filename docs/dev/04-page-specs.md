@@ -8,13 +8,13 @@ Before building any page: run the design workflow in [02 §10](02-ux-guidelines.
 ---
 
 ## 0. Boot and loading screens (every page)
-The logo assembles itself ([013](../decisions/013-boot-animation.md)). **Boot screen:** black, about 2.4 s, on every full page load (opening the site, a reload; not when moving between pages inside the site; decision [015](../decisions/015-site-motion.md)); tap, any key or "Skip intro" ends it; none with reduced motion; a `sod_boot` cookie suppresses it (tests only). **Sending screen:** while "Send order request" is being submitted on checkout, the logo assembles full-screen with "Opening WhatsApp…" until the browser leaves for WhatsApp (gone on form errors; ends itself after 6 s). **Loading screen** (`app/loading.tsx`): the mark alone in brand colours, starts after 0.3 s, ends assembled. States: finished by CSS alone with scripts off; at 320 px and in landscape it fits the screen.
+The logo assembles itself ([013](../decisions/013-boot-animation.md)). **Boot screen:** black, about 2.4 s, on every full page load (opening the site, a reload; not when moving between pages inside the site; decision [015](../decisions/015-site-motion.md)); tap, any key or "Skip intro" ends it; none with reduced motion; a `sod_boot` cookie suppresses it (tests only). **Sending screen:** while "Send order request" is being submitted on checkout, the logo assembles full-screen with "Opening WhatsApp…" until the browser leaves for WhatsApp (gone on form errors; ends itself after 6 s). **Loading mark** (decision [017](../decisions/017-fluid-navigation.md)): between pages the current page stays, with a red line at the top; after 0.7 s the mark alone, in brand colours, assembles over it (in the first two seconds after a full load, only the line: decision [018](../decisions/018-performance.md)). States: finished by CSS alone with scripts off; at 320 px and in landscape it fits the screen.
 
 ## 1. Home
 **Job:** start a search or identify the bike in under 10 seconds.
 **Sections**
-1. **Red hero** (swept lower edge): headline plus the **Select your bike** card at the very top: Make → Model → Variant → Tank paint → *Search parts* (opens the bike page). Search sits in the header above. With a bike saved the subline changes to "Change your bike below, or search for a part". Owner's call 2026-12-21: the bike choice stays in the hero, not lower on the page
-2. Search by category: icon tiles, *View all*, directly under the hero
+1. **Red hero** (swept lower edge): headline plus the **Select your bike** card at the very top: Make → Model → Variant → Tank paint → *Search parts* (opens the bike page). Search sits in the header above. With a bike saved the card shows that bike instead of the form: its name, *Shop parts*, *Parts drawings* and *Change bike* (opens the bike sheet) (decision [016](../decisions/016-ui-polish.md)). Owner's call 2026-12-21: the bike choice stays in the hero, not lower on the page
+2. Search by category: icon tiles, *View all*, directly under the hero. Performance accessories closes the grid as one full-width tile with real product pictures (everywhere the tiles show)
 2a. With a saved bike that has a service basket (today the 650 twins): *Service parts for your bike*, four part cards with fitment chips. No "popular" claim: there is no sales data
 3. Shop by bike: one heading per make that has bikes, one tile per model with its variant count; then one line naming the makes still coming soon
 4. How the shop works: three true statements, in a black band with a slanted top edge
@@ -31,7 +31,7 @@ The logo assembles itself ([013](../decisions/013-boot-animation.md)). **Boot sc
 - Superseded number → product page of the current revision with a banner "575139/D is replaced by 575139/F"
 - With a bike: default filter "Fits my bike"; a toggle shows all with fitment chips
 - Without a bike: no fit chip on each card; one line above the list ("Select your bike to check if this fits", opens the bike sheet) says it once. A card's Add to cart is the red primary button; *View part* (when fit is wrong or unconfirmed) is the quiet one
-- Zero results: did-you-mean, synonym suggestion, category guess, "Ask us on WhatsApp", and log the query to `/admin/search`
+- Zero results: *Ask us on WhatsApp* with the query filled in, then the category tiles (built). Later: did-you-mean, synonym suggestion, category guess, and log the query to `/admin/search`
 **Data:** `GET /search?q&bike&filters&sort&page`
 **Events:** `search_results_viewed {q, count, zero}`, `search_result_clicked {rank}`
 
@@ -57,12 +57,12 @@ The logo assembles itself ([013](../decisions/013-boot-animation.md)). **Boot sc
 **Job:** browse a category for a bike. Same layout as search results, with a breadcrumb `Classic 350 › Brakes › Brake pads`, the subcategory chips row, and a short SEO intro (collapsed on mobile).
 **Logic:** without a bike in the URL or garage, show all parts with "Fits N bikes" chips and a sticky "Add your bike to filter" bar.
 **Performance accessories (2026-12-21, decision 012):** `/c/performance-accessories` is not a parts list. It shows third-party products by brand from `server/accessories`: the catalogue picture on a fixed 4:3 panel (a transparent cut-out where the catalogue has a studio shot, the catalogue photo where it shows the part only on a bike, a faint greyscale logo when it has no picture), name, finishes as small tags, the fits the brand's catalogue states (or "doesn't say which bikes"), and *Ask for price* (WhatsApp). A row of five brand links sits under the intro; each brand header carries its category icon and a product count. No prices, no fitment chip, no bike filter. **Search:** `/search` also matches accessories (`server/accessories/search.ts`: every word must match a name, brand, kind, finish or bike; rider words like silencer map to the catalogue's). They appear under the parts in a "Performance accessories" section with the brand on each card, and a link under the title jumps to it; with no parts match, the accessories are the whole result. Part numbers never match them.
-**Bike bar (2026-12-21, decision 011):** with a saved bike the page opens with "Parts for <bike>", a *Change* button (opens the bike sheet; choosing a bike there keeps the shopper on the category) and an *All bikes* / *Fits my bike only* link (`?all=1`).
-**Grouped (2026-12-17, see decision 008):** a category opens as a list of *places on the bike* (the drawing section names, A to Z, with part counts); one place opens that group's parts (`?g=`), A to Z, fasteners last. Search stays one ranked list. List rows are compact: name, masked number, fit chip, one outlined action. Add appears only when the fit is certain (FITS); with no bike or a doubtful fit the row says View part, and one bar asks for the bike.
+**Bike bar (2026-12-21, decision 011):** with a saved bike the page opens with "Parts for <bike>", a *Change* button (opens the bike sheet; choosing a bike there keeps the shopper on the category) and an *All bikes* / *Fits my bike only* link (`?all=1`). That bar is the page's only filter: category pages have no filter panel or Filters bar (search keeps both).
+**Grouped (2026-12-17, see decision 008):** a category opens as a list of *places on the bike* (the drawing section names, A to Z, with part counts); one place opens that group's parts (`?g=`), a category with a single place on this bike opens it straight away, A to Z, fasteners last. Search stays one ranked list. List rows are compact: name, masked number, fit chip, one outlined action. Add appears only when the fit is certain (FITS); with no bike or a doubtful fit the row says View part, and one bar asks for the bike.
 
 ## 6. Product (part) page (`/parts/[partSlug]`) ★
 **Job:** be sure it fits, then buy it from the best seller.
-**Price (2026-12-21, decision 014):** where the distributor's price list has this exact part number and the names agree, the buy box shows the MRP (`₹490`, "MRP. Incl. of all taxes") with the note "Prices may vary", and the mobile bar shows it too. Any other part shows "No price yet". List rows, cards and cart lines show the same MRP. Nothing else about price (no seller, delivery, saving) shows.
+**Price (2026-12-21, decision 014):** where the distributor's price list has this exact part number and the names agree, the buy box shows the MRP (`₹490`, "MRP. Incl. of all taxes") with the note "Prices may vary", and the mobile bar shows it too. Any other part shows "No price yet". List rows, cards and cart lines show the same MRP. Nothing else about price (no seller, delivery, saving) shows. Every price carries "Prices may vary" under it; a part without one shows *Price on WhatsApp* on lists and in the cart, and *Ask price on WhatsApp* here (decision [017](../decisions/017-fluid-navigation.md)).
 **Sections (mobile order)**
 1. Breadcrumb (category path)
 2. **Fitment banner** for the active bike (Fits / Doesn't fit + "See parts that fit" / Check + inline answer chips / no bike + "Add your bike")
@@ -79,7 +79,7 @@ The logo assembles itself ([013](../decisions/013-boot-animation.md)). **Boot sc
 13. Reviews (phase 2), Q&A (phase 2)
 14. Trust row: return policy, GST invoice, genuine-proof note for "Genuine RE"
 **Sticky bottom bar (mobile):** price, fit chip and Add to cart; the offer card keeps quantity and Buy now. With Check or Doesn't fit, the bar shows only *Check before adding*, which leads to the sentence to tick.
-**Desktop:** the offers sit under the picture, in the first screen. **Phone:** the picture box is hidden until real photos exist.
+**Desktop:** two columns: part, fit, drawing on the left; the buying box on the right, sticky, in the first screen. **Phone:** the same order in one column. There is no picture box until real photos exist; the drawing in "Where it sits" is the picture and opens the viewer. No separate specification card: it only repeated the title.
 **Uncertain or wrong fit:** when the state is Check or Doesn't fit, the buyer must tick a sentence ("I have checked this is the version on my bike" / "I am buying this for a different bike") before Add to cart or Buy now works. Listings and drawing rows never add such a part directly; they open this page.
 **Logic:** fitment computed server-side per request (bike from cookie/garage) and **not cached across users**. Out of stock everywhere → "Notify me" + alternatives up top. Superseded part page → banner + redirect option to the current revision.
 **Data:** `GET /parts/:slug?bike=`, `GET /parts/:id/offers?pincode=`, `GET /parts/:id/related`
@@ -100,6 +100,8 @@ The logo assembles itself ([013](../decisions/013-boot-animation.md)). **Boot sc
 **Events:** `diagram_opened`, `hotspot_clicked`, `add_to_cart {source:'diagram'}`
 
 ## 8. Service kit and kits
+
+**Built:** on phones the *Add N items* button stays in a bar at the bottom of the screen (decision 016).
 **Job:** one click for everything a service needs.
 - Input: odometer (km) or the service number from the RE schedule
 - Output: lines by role (oil + qty, oil filter, air filter, plug, drain washer, chain lube…), each resolved to the best part for this config, with Genuine/Aftermarket toggles per line, checkboxes, total, "Add N items to cart"

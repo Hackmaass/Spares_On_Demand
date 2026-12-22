@@ -6,6 +6,7 @@ import { s } from "@/lib/strings";
 import { CATEGORIES, type CategoryId, type Part } from "@/server/catalog";
 import { groupParts, listParts, SORTS, visibleParts } from "@/server/catalog/list";
 import type { BikeContext } from "@/server/fitment";
+import { PageEnter } from "./page-enter";
 import { PartRows } from "./part-card";
 
 export type ListQuery = { q?: string; all?: string; sort?: string; page?: string; cat?: string; g?: string };
@@ -20,7 +21,9 @@ export function Listing({ parts, bike, query, path, categoryFilter = false, cate
   // grouped: a list of where the parts sit on the bike, and one group's parts once opened (a group is small, so no paging)
   const configId = bike && !showAll ? bike.candidates[0] : undefined;
   const groups = grouped ? groupParts(visibleParts(within, bike, showAll), configId, categoryId) : [];
-  const open = groups.find((g) => g.title === query.g);
+  // a category with a single place on this bike opens it: a list of one is a tap that decides nothing
+  const only = groups.length === 1;
+  const open = groups.find((g) => g.title === query.g) ?? (only ? groups[0] : undefined);
   const choosing = grouped && !open;
   // the only sorts besides relevance are by price
   const r = listParts(open ? open.parts : within, bike, { showAll, sort: SHOW_PRICES ? query.sort : undefined, page: query.page });
@@ -62,11 +65,13 @@ export function Listing({ parts, bike, query, path, categoryFilter = false, cate
       )}
     </>
   );
-  const hasFilters = !!bike || categoryFilter;
+  // a category page has its one choice (my bike or all bikes) in the bike bar, so a panel would only repeat it
+  const hasFilters = !categoryId && (!!bike || categoryFilter);
+  const panel = SHOW_PRICES || hasFilters;
 
   return (
-    <div className="lg:grid lg:grid-cols-[15rem_1fr] lg:items-start lg:gap-6">
-      <aside className="card hidden p-2 lg:block">
+    <div className={panel ? "lg:grid lg:grid-cols-[15rem_1fr] lg:items-start lg:gap-6" : ""}>
+      {panel && <aside className="card hidden p-2 lg:block">
         {SHOW_PRICES && (
           <>
             <p className="px-3 py-2 font-semibold">{s.list.sort}</p>
@@ -75,35 +80,35 @@ export function Listing({ parts, bike, query, path, categoryFilter = false, cate
         )}
         {hasFilters && <p className={`px-3 py-2 font-semibold ${SHOW_PRICES ? "mt-2 border-t border-line" : ""}`}>{s.list.filters}</p>}
         {filters}
-      </aside>
+      </aside>}
 
       <div className="min-w-0">
+      <PageEnter key={href({})} list>
         {!bike && (
           <button type="button" popoverTarget="bike-sheet" className="card mb-3 flex min-h-12 w-full cursor-pointer items-center gap-3 px-3 py-2 text-left text-sm">
-            <BikeIcon className="size-6 shrink-0" />
-            <span className="min-w-0 flex-1 font-semibold">{anyBike ? s.bike.anyNote : s.fit.nobike}</span>
+            <BikeIcon className="size-6 shrink-0 max-sm:hidden" />
+            <span className="min-w-0 flex-1 font-semibold">{anyBike ? s.bike.anyNote : s.list.pickBike}</span>
             <span className={`btn shrink-0 ${anyBike ? "btn-quiet" : "btn-primary"}`}>{s.header.selectBike}</span>
           </button>
         )}
         {bike && categoryId && bikeLabel && (
-          <div className="card mb-3 flex flex-wrap items-center gap-x-3 px-3 py-2 text-sm">
-            <BikeIcon className="size-6 shrink-0" />
-            <span className="min-w-0 flex-1 font-semibold break-words">{showAll ? s.list.bikeBarAll : s.list.bikeBar(bikeLabel)}</span>
+          <div className="card mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 text-sm">
+            <span className="flex min-w-0 flex-1 basis-60 items-center gap-3 font-semibold break-words"><BikeIcon className="size-6 shrink-0" />{showAll ? s.list.bikeBarAll : s.list.bikeBar(bikeLabel)}</span>
+            <Link href={href({ all: showAll ? undefined : "1", g: undefined })} className="link flex min-h-12 items-center max-sm:order-1">{showAll ? s.list.fitsOnly : s.list.allBikes}</Link>
             <button type="button" popoverTarget="bike-sheet" className="btn btn-quiet shrink-0">{s.list.change}</button>
-            <Link href={href({ all: showAll ? undefined : "1" })} className="link flex min-h-12 basis-full items-center">{showAll ? s.list.fitsOnly : s.list.allBikes}</Link>
           </div>
         )}
-        {open && <Link href={href({ g: undefined, page: undefined })} className="link mb-2 inline-flex min-h-12 items-center">{s.list.allIn(categoryId ? CATEGORIES.find((c) => c.id === categoryId)!.name : "")}</Link>}
+        {open && !only && <Link href={href({ g: undefined, page: undefined })} className="link mb-2 inline-flex min-h-12 items-center">{s.list.allIn(categoryId ? CATEGORIES.find((c) => c.id === categoryId)!.name : "")}</Link>}
         {open && <h2 className="h2 mb-1">{open.title}</h2>}
         <p className="mb-3 text-sm text-dim">
           {choosing ? s.list.pickGroup + " " : ""}{s.list.count(choosing ? groups.reduce((n, g) => n + g.parts.length, 0) : r.total)}
           {r.hidden > 0 && <>{". "}{s.list.hidden(r.hidden)}{". "}<Link href={href({ all: "1" })} className="link inline-block py-4 -my-4">{s.list.allBikes}</Link></>}
         </p>
         {choosing && groups.length > 0 ? (
-          <ul className="card row-list px-3">
+          <ul className="rise grid gap-2 sm:grid-cols-2 lg:grid-cols-3 lg:gap-3">
             {groups.map((g) => (
               <li key={g.title}>
-                <Link href={href({ g: g.title, page: undefined })} className="flex min-h-12 items-center justify-between gap-3 py-1 hover:text-accent">
+                <Link href={href({ g: g.title, page: undefined })} className="card flex h-full min-h-14 items-center justify-between gap-3 px-3 py-2">
                   <span className="min-w-0 font-semibold break-words">{g.title}</span>
                   <span className="flex shrink-0 items-center gap-1 text-sm text-dim">{s.list.inGroup(g.parts.length)}<ChevronRight aria-hidden="true" className="size-4" /></span>
                 </Link>
@@ -122,10 +127,11 @@ export function Listing({ parts, bike, query, path, categoryFilter = false, cate
             {r.page < r.pages ? <Link className="btn btn-outline" href={href({ page: String(r.page + 1) })}>{s.list.next}</Link> : <span />}
           </nav>
         )}
+      </PageEnter>
       </div>
 
       {/* Boodmo's bottom bar on phones */}
-      {(SHOW_PRICES || hasFilters) && (
+      {panel && (
         <div className="buybar flex gap-0 !p-0 lg:hidden">
           {SHOW_PRICES && (
             <button type="button" popoverTarget="sort-sheet" className="flex min-h-14 flex-1 cursor-pointer items-center justify-center gap-2 text-sm font-semibold uppercase">

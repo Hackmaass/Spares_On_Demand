@@ -1,4 +1,4 @@
-import { ReceiptText, Truck } from "lucide-react";
+import { MessageCircle, ReceiptText, Truck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,13 +7,14 @@ import { AddToCart } from "@/components/add-to-cart";
 import { CopyButton } from "@/components/copy-button";
 import { Crumbs } from "@/components/crumbs";
 import { FIT_ICON, FitChip } from "@/components/fit";
-import { CategoryIcon } from "@/components/icons";
 import { PartGrid } from "@/components/part-card";
 import { PaintForm } from "@/features/bike/paint-form";
 import { DrawingThumb } from "@/features/diagram/thumb";
 import { SHOW_PRICES } from "@/lib/flags";
 import { mrpFor } from "@/server/offers/pricelist";
 import { formatINR, percentOff } from "@/lib/money";
+import { askPriceUrl } from "@/lib/shop";
+import { PriceTag } from "@/components/price";
 import { jsonLd, SITE_URL } from "@/lib/seo";
 import { savedBike, savedPincode } from "@/lib/session";
 import { s } from "@/lib/strings";
@@ -88,34 +89,19 @@ export default async function PartPage({ params }: Props) {
       {structured.map((d) => <script key={d["@type"]} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(d) }} />)}
       <Crumbs items={[{ label: category.name, href: `/c/${category.id}` }, { label: part.name }]} />
 
-      <div className="grid gap-4 lg:grid-cols-[2fr_3fr] lg:grid-rows-[auto_1fr_auto] lg:items-start">
-        {/* an empty picture tells a phone buyer nothing: it returns there with real photos */}
-        <div className="card hidden h-52 min-w-0 place-items-center text-edge lg:col-start-1 lg:row-start-1 lg:grid">
-          <div className="grid justify-items-center gap-1">
-            <CategoryIcon id={category.id} className="size-14" />
-            <span className="text-sm text-dim">{s.part.noPhoto}</span>
-          </div>
-        </div>
-
-        <div className="min-w-0 space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+      {/* one reading order for both: what it is and whether it fits, the way to buy it, where it sits. On desktop the buying box
+          is its own column that stays in view, so the two columns never leave holes in each other */}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-6">
+        <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1">
           <section className="card p-4">
             <h1 className="h1">{part.name}</h1>
             <p className="mt-1 text-sm break-words text-dim">{s.part.printed}: {part.catalogueName}</p>
-            <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line">
-              <div className="bg-surface p-3">
+            <div className="mt-3 flex items-center justify-between gap-3 border-y border-line py-2">
+              <dl className="min-w-0">
                 <dt className="text-xs text-dim">{s.part.number}</dt>
-                <dd className="partno text-lg font-semibold select-all">{part.partNo}</dd>
-              </div>
-              <div className="bg-surface p-3">
-                <dt className="text-xs text-dim">{s.part.category}</dt>
-                <dd className="font-semibold break-words">{category.name}</dd>
-              </div>
-            </dl>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <dd className="partno text-xl leading-tight font-semibold select-all">{part.partNo}</dd>
+              </dl>
               <CopyButton value={part.partNo} />
-              <Link href={`/bike/${shownConfig}/diagrams/${places[0].figureId}?h=${places[0].key}`} className="link inline-flex min-h-12 items-center text-sm break-words">
-                {s.part.section(sectionLabel(shownConfig, places[0].figureId))}
-              </Link>
             </div>
 
             {/* fitment before the price */}
@@ -131,7 +117,13 @@ export default async function PartPage({ params }: Props) {
               )}
               {versions.length > 0 && <a href="#versions" className="link inline-flex min-h-12 items-center text-sm">{fit.state === "NO" ? s.fit.seeRight : s.fit.compare}</a>}
             </div>
-            <button type="button" popoverTarget="bike-sheet" className="btn btn-outline mt-3 w-full">{s.fit.checkButton}</button>
+            {/* already checked against the saved bike: then the only thing left to offer is another bike */}
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
+              <button type="button" popoverTarget="bike-sheet" className={`btn ${bike ? "btn-quiet" : "btn-outline w-full"}`}>{bike ? s.bike.change : s.fit.checkButton}</button>
+              <Link href={`/bike/${shownConfig}/diagrams/${places[0].figureId}?h=${places[0].key}`} className="link inline-flex min-h-12 items-center text-sm break-words">
+                {s.part.section(sectionLabel(shownConfig, places[0].figureId))}
+              </Link>
+            </div>
 
             {bookNotes.length > 0 && (
               <div className="mt-3 rounded-card bg-check-tint p-3 text-sm text-check">
@@ -161,17 +153,20 @@ export default async function PartPage({ params }: Props) {
 
         </div>
 
-          <section aria-labelledby="offers" className="min-w-0 lg:col-start-1 lg:row-start-2">
+          <section aria-labelledby="offers" className="min-w-0 lg:sticky lg:top-[8.5rem] lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <h2 id="offers" className="h2 mb-2">{SHOW_PRICES ? s.buy.offers(offers.length) : s.buy.quoteTitle}</h2>
             {onBike.length > 0 && <p className="mb-2 text-sm text-dim">{s.buy.perBike(qty)}</p>}
             <ul className="space-y-3">
               {(SHOW_PRICES ? offers : offers.slice(0, 1)).map((o, i) => (
                 <li key={o.sellerId} className="card p-4">
                   {!SHOW_PRICES && mrp !== undefined && (
-                    <p className="mb-2 flex flex-wrap items-baseline gap-x-2">
-                      <span className="text-2xl font-bold">{formatINR(mrp)}</span>
-                      <span className="text-sm text-dim">{s.buy.mrp}. {s.buy.taxes}</span>
-                    </p>
+                    <div className="mb-3">
+                      <p className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="text-2xl font-bold">{formatINR(mrp)}</span>
+                        <span className="text-sm text-dim">{s.buy.mrp}. {s.buy.taxes}</span>
+                      </p>
+                      <p className="text-sm text-dim">{s.buy.vary}</p>
+                    </div>
                   )}
                   {!SHOW_PRICES && <p className="mb-3 text-sm text-dim">{mrp !== undefined ? s.buy.quoteNotePriced : s.buy.quoteNote}</p>}
                   {SHOW_PRICES && <dl className="mb-3 grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1">
@@ -196,37 +191,25 @@ export default async function PartPage({ params }: Props) {
                     bar={i === 0 ? (
                       <>
                         {SHOW_PRICES && <span className="block text-lg leading-tight font-bold">{formatINR(o.price)}</span>}
-                        {mrp !== undefined && <span className="block text-lg leading-tight font-bold"><span className="sr-only">{s.buy.mrp} </span>{formatINR(mrp)}</span>}
+                        {mrp !== undefined && <PriceTag mrp={mrp} className="mb-1 text-lg" />}
                         <FitChip state={fit.state} splitAttr={fit.splitAttr} />
                       </>
                     ) : undefined} />
+                  {!SHOW_PRICES && mrp === undefined && (
+                    <a href={askPriceUrl(part)} target="_blank" rel="noopener noreferrer" className="btn btn-quiet mt-2 w-full"><MessageCircle aria-hidden="true" className="size-5" />{s.buy.askPrice}</a>
+                  )}
                 </li>
               ))}
             </ul>
           </section>
 
-        <div className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-3">
-          <section className="card p-4">
-            <h2 className="h2 mb-2">{s.part.spec}</h2>
-            <dl className="row-list text-sm">
-              {[
-                [s.part.number, part.partNo],
-                [s.part.printed, part.catalogueName],
-                ...(onBike.length ? [[s.part.qty, String(qty)]] : []),
-                ...(remarks.length ? [[s.part.remarks, remarks.join(" ")]] : []),
-              ].map(([term, value]) => (
-                <div key={term} className="grid grid-cols-2 gap-3 py-2">
-                  <dt className="text-dim">{term}</dt>
-                  <dd className="break-words">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
-          <section className="card p-4">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+          <section className="pt-2">
             <h2 className="h2 mb-1">{s.part.where}</h2>
             <p className="mb-2 text-sm text-dim">{bikeLabel(configById(shownConfig)!)}</p>
-            <DrawingThumb configId={shownConfig} figure={figure} keyNo={places[0].key} />
+            <Link href={`/bike/${shownConfig}/diagrams/${places[0].figureId}?h=${places[0].key}`} className="block">
+              <DrawingThumb configId={shownConfig} figure={figure} keyNo={places[0].key} />
+            </Link>
             <ul className="row-list mt-2">
               {places.map((o) => (
                 <li key={`${o.figureId}-${o.key}`}>

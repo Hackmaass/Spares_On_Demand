@@ -12,6 +12,15 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: { "/**": ["./private/diagrams/**"] },
   // PGlite is for `next dev` and tests only; keep its 27 MB out of the deployed functions (production uses DATABASE_URL=postgres://)
   outputFileTracingExcludes: { "/**": ["./node_modules/@electric-sql/**"] },
+  poweredByHeader: false,
+  headers: async () => [{
+    source: "/(.*)",
+    headers: [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    ],
+  }],
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },

@@ -24,7 +24,7 @@ export default async function Checkout() {
         <div className="order-2 min-w-0 lg:order-1">
           <CheckoutForm />
         </div>
-        <section className="order-1 h-fit card p-4 lg:sticky lg:top-20 lg:order-2" aria-labelledby="parts">
+        <section className="order-1 h-fit card p-4 lg:sticky lg:top-[8.5rem] lg:order-2" aria-labelledby="parts">
           <h2 id="parts" className="h2 mb-2">{s.checkout.parts}</h2>
           {bike && <p className="mb-1 text-sm text-dim">{s.checkout.bike}: <span className="font-semibold text-ink">{[bike.label, bike.paint].filter(Boolean).join(" · ")}</span></p>}
           <ul className="row-list">

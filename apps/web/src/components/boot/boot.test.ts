@@ -1,7 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import Loading from "@/app/loading";
 import { AssemblingLogo } from "./assembling-logo";
 import { MARK, WORD } from "./logo-paths";
 
@@ -31,14 +30,5 @@ describe("assembling logo", () => {
     expect(count(html, /class="asm-part/g)).toBe(6);
     expect(html).not.toContain("asm-word");
     expect(html).not.toContain("asm-tag");
-  });
-});
-
-describe("loading screen", () => {
-  it("announces itself as loading and shows the assembling mark", () => {
-    const html = renderToStaticMarkup(createElement(Loading));
-    expect(html).toContain('role="status"');
-    expect(html).toContain('aria-label="Loading"');
-    expect(count(html, /class="asm-part/g)).toBe(6);
   });
 });

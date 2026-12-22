@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { addToCart, type AddState } from "@/app/actions";
-import { AddResult } from "@/components/add-to-cart";
+import { AddLabel, AddResult, useAdded } from "@/components/add-to-cart";
 import { FitChip } from "@/components/fit";
 import { SHOW_PRICES } from "@/lib/flags";
 import { formatINR } from "@/lib/money";
@@ -16,6 +16,7 @@ export function Basket({ lines }: { lines: KitLine[] }) {
   // a line that does not fit the saved bike starts unticked
   const [off, setOff] = useState<string[]>(() => lines.filter((l) => l.state === "NO" || l.state === "CHECK").map((l) => l.item));
   const [state, action, pending] = useActionState(addToCart, { status: "idle", at: 0 } as AddState);
+  const { button, done } = useAdded(state);
   const on = lines.filter((l) => !off.includes(l.item));
   const total = on.reduce((n, l) => n + l.price * l.qty, 0);
   return (
@@ -30,7 +31,7 @@ export function Basket({ lines }: { lines: KitLine[] }) {
             </label>
             <input type="hidden" name={`qty:${l.item}`} value={l.qty} />
             <div className="min-w-0 flex-1">
-              <Link href={`/parts/${l.slug}`} className="inline-flex min-h-12 items-center font-semibold break-words hover:text-accent">{l.name}</Link>
+              <Link href={`/parts/${l.slug}`} className="-my-3 block w-fit min-w-12 py-3 font-semibold break-words hover:text-accent">{l.name}</Link>
               <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-dim">
                 <span className="partno">{l.partNo}</span>
                 <span>× {l.qty}</span>
@@ -46,10 +47,10 @@ export function Basket({ lines }: { lines: KitLine[] }) {
           </li>
         ))}
       </ul>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        {SHOW_PRICES ? <p>{s.kit.total} <strong className="text-2xl">{formatINR(total)}</strong></p> : <span />}
-        <button className="btn btn-primary min-w-48" disabled={pending || !on.length}>
-          {pending ? s.buy.adding : on.length ? s.kit.add(on.length) : s.kit.empty}
+      <div className="buybar mt-4 flex flex-wrap items-center justify-between gap-3">
+        {SHOW_PRICES ? <p>{s.kit.total} <strong className="text-2xl">{formatINR(total)}</strong></p> : <span className="max-lg:hidden" />}
+        <button ref={button} aria-busy={pending || undefined} data-done={done || undefined} className="btn btn-primary min-w-48 max-lg:flex-1" disabled={pending || !on.length}>
+          <AddLabel done={done}>{on.length ? s.kit.add(on.length) : s.kit.empty}</AddLabel>
         </button>
       </div>
       <AddResult state={state} />

@@ -32,8 +32,6 @@ export default async function BikePage({ params }: Props) {
   const siblings = MODELS.find((m) => m.id === config.modelId)!.configs;
   const numbers = new Set(figures.flatMap((f) => f.items.flatMap((i) => (i.partNo ? [i.partNo] : []))));
   const spec = [
-    [s.bike.spec.model, config.model],
-    [s.bike.spec.variant, config.variant],
     [s.bike.spec.emission, config.emission === config.variant ? undefined : config.emission],
     [s.bike.spec.abs, config.abs],
     [s.bike.spec.sections, String(figures.length)],
@@ -47,15 +45,15 @@ export default async function BikePage({ params }: Props) {
       <section className="card p-4 md:p-6">
         <h1 className="h1">{s.bike.title(bikeLabel(config))}</h1>
         <div className="mt-4 grid gap-5 lg:grid-cols-2">
-          <dl className="grid grid-cols-2 gap-px self-start overflow-hidden rounded-card border border-line bg-line [&>*:last-child:nth-child(odd)]:col-span-2">
-            {spec.map(([term, value]) => (
-              <div key={term} className="bg-surface p-3">
-                <dt className="text-xs text-dim">{term}</dt>
-                <dd className="font-semibold break-words">{value}</dd>
-              </div>
-            ))}
-          </dl>
           <div className="space-y-4">
+            <dl className="flex flex-wrap gap-x-10 gap-y-3 border-y border-line py-3">
+              {spec.map(([term, value]) => (
+                <div key={term}>
+                  <dt className="text-xs text-dim">{term}</dt>
+                  <dd className="font-semibold break-words">{value}</dd>
+                </div>
+              ))}
+            </dl>
             {siblings.length > 1 && (
               <nav aria-label={s.bike.variantSwitch}>
                 <p className="mb-1 text-sm font-semibold">{s.bike.variantSwitch}</p>
@@ -68,6 +66,8 @@ export default async function BikePage({ params }: Props) {
                 </ul>
               </nav>
             )}
+          </div>
+          <div className="space-y-4">
             {paintsFor(config.id).length > 0 && (
               <div>
                 <PaintForm id="bike-paint" configId={config.id} paints={paintsFor(config.id)} selected={mine ? saved.colourId : undefined} />
@@ -77,7 +77,7 @@ export default async function BikePage({ params }: Props) {
             <div className="flex flex-wrap items-center gap-3">
               {mine ? (
                 <>
-                  <p className="fit bg-accent-tint text-accent-strong"><CircleCheck aria-hidden="true" className="size-4" />{s.bike.saved}</p>
+                  <p className="flex items-center gap-2 font-semibold"><CircleCheck aria-hidden="true" className="size-5 text-accent" />{s.bike.saved}</p>
                   <form action={removeBike}><button className="btn btn-quiet">{s.bike.remove}</button></form>
                 </>
               ) : (

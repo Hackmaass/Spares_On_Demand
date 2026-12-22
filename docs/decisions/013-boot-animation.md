@@ -2,6 +2,8 @@
 
 Date: 2026-12-21. Status: built on branch `performance-accessories`; needs a look on a real iPhone (Safari) and a real Android phone.
 
+**2026-12-22:** the separate loading page is replaced by the same mark over the current page, see [017](017-fluid-navigation.md).
+
 ## Why
 The owner liked how the logo assembles itself in the launch video ("Spares on Demand launch - Back in Black") and asked for that animation as the loading screen and as a boot screen, on both mobile and desktop. This overrides the 2026-12-09 "no animation" rule for these two moments only.
 
