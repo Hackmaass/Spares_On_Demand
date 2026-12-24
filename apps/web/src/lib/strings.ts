@@ -7,7 +7,7 @@ const n = (count: number, one: string, many = `${one}s`) => `${count.toLocaleStr
 
 export const s = {
   brand: "Spares on Demand",
-  tagline: "Royal Enfield spare parts, checked against your bike",
+  tagline: "Spare parts and accessories for Royal Enfield and other motorcycles",
   skip: "Skip to content",
   breadcrumb: "Breadcrumb",
   home: "Home",
@@ -374,7 +374,7 @@ export const s = {
   // the lead line is the shop's own Facebook bio ("if not available with us we can get it for you"); nothing else here is a claim
   about: {
     title: "About us",
-    description: "Spares on Demand is an independent parts shop for Royal Enfield riders. Tell us your bike and the part; if we don't stock it, we'll get it for you.",
+    description: "Spares on Demand is an independent motorcycle parts shop. Tell us your bike and the part; if we don't stock it, we'll get it for you.",
     h1: "Behind the website, a real shop.",
     lead: "Spares on Demand is an independent parts shop. Tell us your bike and the part you need. If we don't stock it, we'll get it for you.",
     pick: "Find parts for your bike",
@@ -414,7 +414,7 @@ export const s = {
     phone: "+91 80078 15854", // from the logo plate; the shop's Facebook page lists the same digits (checked 2026-12-17); the owner confirmed it on 2026-12-22
     phoneHref: "tel:+918007815854",
     whatsapp: "918007815854", // the same number, digits only, where orders are sent; ORDER_WHATSAPP overrides it
-    independent: "Spares on Demand is an independent parts shop. “Royal Enfield” and model names are used only to say what a part fits. We are not affiliated with or endorsed by Royal Enfield.",
+    independent: "Spares on Demand is an independent parts shop. Brand and model names are used only to say what a part fits. We are not affiliated with the manufacturers.",
     demo: "Demo build. Prices, sellers, delivery fees and dispatch times are placeholders.",
     email: "sparesondemand@gmail.com", // from the shop's Facebook page
     about: "About us",
