@@ -98,7 +98,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <FooterLinks title={s.nav.categories} links={CATEGORIES.map((c) => ({ href: `/c/${c.id}`, name: c.name }))} />
             <FooterLinks title={s.nav.bikes} links={MODELS.map((m) => ({ href: `/bike/${m.configs[0].id}`, name: m.name }))} />
             <div className="space-y-3 max-md:pt-4">
-              <Link href="/about" className="flex min-h-12 w-fit items-center font-bold text-white underline underline-offset-4">{s.footer.about}</Link>
+              <ul>
+                {[["/about", s.footer.about], ...Object.entries(s.policies.pages).map(([slug, title]) => [`/policies/${slug}`, title])].map(([href, name]) => (
+                  <li key={href}><Link href={href} className="flex min-h-12 w-fit items-center font-bold text-white underline underline-offset-4">{name}</Link></li>
+                ))}
+              </ul>
               <p>{s.footer.independent}</p>
               <p>{SHOW_PRICES ? s.footer.demo : s.request.footer}</p>
             </div>

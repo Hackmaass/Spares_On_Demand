@@ -157,6 +157,7 @@ Name, city, ratings, dispatch performance, genuine-proof badge, return policy.
 ## 15. Help, policies, articles (Read mode)
 - Help centre with search; key articles: *Find your chassis number*, *UCE vs J-series: which do I have?*, *Genuine vs aftermarket*, *Returns*, *COD*
 - Policies: returns, shipping, privacy (DPDP), terms, genuine-parts policy, seller policy
+- **Built so far (2026-12-23):** `/policies/privacy` and `/policies/terms` as placeholders, linked from the footer, `noindex` and out of the sitemap. When the real text arrives, add it, then remove `robots` from the page and add both to `sitemapPaths()`
 
 ## 15b. About us (`/about`)
 

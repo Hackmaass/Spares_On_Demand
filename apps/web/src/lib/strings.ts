@@ -372,6 +372,11 @@ export const s = {
     whatsappValue: "Message us",
     emailLabel: "Email",
   },
+  // placeholders until the owner supplies the real text; the keys are the /policies/<slug> addresses
+  policies: {
+    pages: { privacy: "Privacy policy", terms: "Terms and conditions" },
+    soon: "We are still writing this page. If you have a question before it is ready, ask us.",
+  },
   // search-result descriptions; fitment is worded as "listed in the parts book", never as a promise it fits
   seo: {
     part: (name: string, partNo: string, bikes: string) => `${name}, part number ${partNo}. Listed in the parts book for ${bikes}. Check it against your bike before you order.`,

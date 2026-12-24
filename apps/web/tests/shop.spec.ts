@@ -448,6 +448,22 @@ test("the footer links to the About page", async ({ page }) => {
   await sound(page);
 });
 
+for (const [slug, name] of [["privacy", "Privacy policy"], ["terms", "Terms and conditions"]]) {
+  test(`the footer links to the ${name} page`, async ({ page }) => {
+    await page.goto("/");
+    const link = page.locator("footer").getByRole("link", { name });
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`/policies/${slug}$`));
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    await sound(page);
+  });
+}
+
+test("an unknown policy address is a 404", async ({ page }) => {
+  expect((await page.goto("/policies/constructor"))!.status()).toBe(404);
+});
+
 test("service kit, listings, every book, empty and error states", async ({ page, context }) => {
   await saveBike(context, GT);
   await page.goto(`${BIKE}/service-kit`);
