@@ -1,6 +1,6 @@
 # 012: Performance accessories category
 
-Date: 2026-12-21. Design: `docs/superpowers/specs/2026-12-21-performance-accessories-design.md`.
+Date: 2026-12-21. Scope and page layout superseded by [019](019-accessories-all-makes.md) (2026-12-24). Design: `docs/superpowers/specs/2026-12-21-performance-accessories-design.md`.
 
 ## Decision
 A 13th category, **Performance accessories**, lists third-party products from five brand catalogues the owner supplied: Red Rooster Performance (exhausts), RLZ Carbon (carbon fibre), Powertronic (PowerTRONIC plug-in ECU by Race Dynamics), Pro-Spec and Mototredz. 50 products today.

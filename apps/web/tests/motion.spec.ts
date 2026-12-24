@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { navReady } from "./helpers";
 
 // Motion (decision 015). These check that it is there, that it is quiet where it must be, and that reduced motion drops the movement.
 const FILTER = "/parts/575139-f-filter-comp-engine-oil";
@@ -62,8 +63,7 @@ const kept = (page: Page) => page.evaluate(() => (window as unknown as { kept?: 
 
 test("searching stays inside the site: no full reload, so no logo intro", async ({ page }) => {
   await page.goto("/");
-  // before its scripts run, the form is an ordinary one
-  await page.waitForFunction(() => Object.keys(document.querySelector("header")!).some((k) => k.startsWith("__react")));
+  await navReady(page);
   await mark(page);
   const box = page.getByRole("searchbox").filter({ visible: true });
   await box.fill("oil filter");
@@ -74,7 +74,8 @@ test("searching stays inside the site: no full reload, so no logo intro", async 
 });
 
 test("a slow page: the line answers at once, the old page stays, then the logo loader joins until the page is there", async ({ page }) => {
-  await page.goto("/categories", { waitUntil: "networkidle" }); // before its scripts run, a link is an ordinary page load
+  await page.goto("/categories");
+  await navReady(page); // before its scripts run, a link is an ordinary page load
   const title = await page.getByRole("heading", { level: 1 }).innerText();
   await page.route(/\/c\/engine/, async (route) => { await new Promise((r) => setTimeout(r, 4000)); await route.continue(); });
   await page.locator('main a[href="/c/engine"]').click({ noWaitAfter: true });

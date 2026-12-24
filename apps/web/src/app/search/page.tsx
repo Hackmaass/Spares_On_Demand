@@ -1,5 +1,6 @@
 import { MessageCircle } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CategoryGrid } from "@/components/category-grid";
 import { Crumbs } from "@/components/crumbs";
@@ -10,9 +11,12 @@ import { PRIVATE } from "@/lib/seo";
 import { shopWhatsAppUrl } from "@/lib/shop";
 import { s } from "@/lib/strings";
 import { bikeContext } from "@/server/bike";
+import { ACCESSORY_CATEGORY } from "@/server/accessories";
 import { searchAccessories } from "@/server/accessories/search";
 import { CATEGORIES } from "@/server/catalog";
 import { search } from "@/server/search";
+
+const SHOWN = 24;
 
 export const metadata: Metadata = { title: s.header.searchLabel, ...PRIVATE };
 
@@ -57,7 +61,13 @@ export default async function Search({ searchParams }: { searchParams: Promise<L
             <p className="shrink-0 text-sm text-dim">{s.accessories.products(accessories.length)}</p>
           </div>
           <p className="mb-4 max-w-prose text-pretty text-dim">{s.accessories.note}</p>
-          <AccessoryGrid items={accessories} showBrand />
+          <AccessoryGrid items={accessories.slice(0, SHOWN).map((l) => l.a)} matched={new Map(accessories.map((l) => [l.a.id, l.matched]))} />
+          {accessories.length > SHOWN && (
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <p className="text-sm text-dim">{s.accessories.firstOf(SHOWN, accessories.length)}</p>
+              <Link href={`/c/${ACCESSORY_CATEGORY}`} className="btn btn-outline">{s.accessories.browse}</Link>
+            </div>
+          )}
         </section>
       )}
     </div>

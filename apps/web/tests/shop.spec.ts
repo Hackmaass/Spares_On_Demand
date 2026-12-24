@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { sound } from "./helpers";
+import { navReady, sound } from "./helpers";
 
 const GT = "continental-gt-650-bs6";
 const BIKE = `/bike/${GT}`;
@@ -339,47 +339,78 @@ test("saving the bike that is already saved still closes the sheet", async ({ pa
   await expect(sheet).toBeHidden();
 });
 
-test("performance accessories: a category with brand sections, the fits each catalogue states, and an Ask for price link", async ({ page }) => {
+test("performance accessories: product types, then the products for one bike", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("main").getByRole("link", { name: "Performance accessories" })).toBeVisible();
-  await page.goto("/categories");
   await expect(page.locator("main").getByRole("link", { name: /Performance accessories/ })).toBeVisible();
 
   await page.goto("/c/performance-accessories");
+  const main = page.locator("main");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Performance accessories");
-  for (const brand of ["Red Rooster Performance", "RLZ Carbon", "Powertronic", "Pro-Spec", "Mototredz"]) {
-    await expect(page.getByRole("heading", { level: 2, name: brand })).toBeVisible();
-  }
-  // five brand links at the top: a 50-card page needs a way to jump, and every target is 48 px
-  const jump = page.getByRole("navigation", { name: "Brands" }).getByRole("link");
-  await expect(jump).toHaveCount(5);
-  expect(await jump.evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height < 48).length)).toBe(0);
-  await jump.filter({ hasText: "Powertronic" }).click();
-  await expect(page).toHaveURL(/#brand-powertronic$/);
-  await expect(page.getByRole("heading", { level: 2, name: "Powertronic" })).toBeInViewport();
-  await expect(page.getByText("20 products")).toBeVisible();
-  const card = (name: string) => page.locator("li").filter({ has: page.getByRole("heading", { level: 3, name, exact: true }) }).first();
-  await expect(card("Atlas")).toContainText("Classic 650");
-  await expect(card("Easy Ride")).toContainText("doesn't say which bikes");
-  await expect(card("PowerTRONIC ECU")).toContainText("Interceptor 650 2018-2020");
+  for (const type of ["Brake pads", "Batteries and charger", "Exhausts", "Carbon fibre parts", "Oil filters"]) await expect(main.getByRole("link", { name: new RegExp(`^${type}`) })).toBeVisible();
+  await sound(page);
 
-  const links = page.getByRole("link", { name: /Ask for price/ });
-  expect(await links.count()).toBe(50);
+  // any make, any way of writing the model; the address holds the choice, and the site doesn't reload (that would play the logo intro)
+  await navReady(page);
+  await page.evaluate(() => { (window as unknown as { kept: boolean }).kept = true; });
+  await main.getByLabel("Make").selectOption("KTM");
+  await main.getByLabel("Model").fill("duke 390");
+  await main.getByRole("button", { name: "Show accessories" }).click();
+  await expect(page).toHaveURL(/make=KTM&model=duke\+390$/);
+  expect(await page.evaluate(() => (window as unknown as { kept?: boolean }).kept)).toBe(true);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Accessories for KTM duke 390");
+  await expect(page.getByRole("heading", { level: 2, name: "Brake pads" })).toBeVisible();
+  const galactic = page.locator("li").filter({ has: page.getByRole("link", { name: "Galactic", exact: true }) }).first();
+  await expect(galactic).toContainText("390 Duke");
+  await expect(main).not.toContainText(/₹|MRP|INR/);
+
+  const links = main.getByRole("link", { name: /Ask for price/ });
   const bad = await links.evaluateAll((els) => els.filter((e) => !/^https:\/\/wa\.me\/\d+\?text=/.test((e as HTMLAnchorElement).href) || e.getBoundingClientRect().height < 48).length);
   expect(bad, "price links that are not wa.me or not 48 px tall").toBe(0);
-  await expect(page.locator("main")).not.toContainText(/₹|MRP|INR/);
-
-  // 49 of the 50 products have a picture (cut-out or catalogue photo) and each really decodes (a wrong path or a failing optimiser would show here)
-  const pictures = page.locator('main li img:not([src*="sod-logo"])');
-  expect(await pictures.count()).toBe(49);
-  for (let i = 0; i < 49; i++) {
-    const img = pictures.nth(i);
+  // each picture really decodes: a wrong path or a failing optimiser would show here
+  const pictures = main.locator('li img:not([src*="sod-logo"])');
+  expect(await pictures.count()).toBeGreaterThan(12);
+  for (const img of await pictures.all()) {
     await img.scrollIntoViewIfNeeded();
-    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth), { message: `picture ${i}` }).toBeGreaterThan(0);
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
   }
-  // the one product its catalogue has no picture of shows the logo, not a blank
-  await expect(card("Easy Brake").locator('img[src*="sod-logo"]')).toHaveCount(1);
   await sound(page);
+
+  // a bike no catalogue names: say so and offer to ask, never an empty page
+  await page.goto("/c/performance-accessories?make=KTM&model=zzz&type=brake-pads");
+  await expect(main.getByText("No catalogue lists anything for “KTM zzz” here.")).toBeVisible();
+  await expect(main.getByRole("link", { name: "Ask us on WhatsApp" })).toBeVisible();
+  await sound(page);
+
+  // a long type is paged
+  await page.goto("/c/performance-accessories?type=brake-pads");
+  await expect(main.getByText("Page 1 of 3")).toBeVisible();
+  await main.getByRole("link", { name: "Next" }).click();
+  await expect(main.getByText("Page 2 of 3")).toBeVisible();
+});
+
+test("an accessory page: picture, write-up, specs, the bikes by make, and a price request", async ({ page }) => {
+  await page.goto("/c/performance-accessories?type=brake-pads&make=Royal+Enfield&model=Interceptor+650");
+  const card = page.locator("main li").filter({ hasText: "CFB902" });
+  await expect(card).toContainText("Royal Enfield Interceptor 650 2018 onwards. Front");
+  await card.getByRole("link", { name: "Carbon brake pads", exact: true }).click();
+  await expect(page).toHaveURL(/\/accessories\/crank1-carbon-pads-cfb902$/);
+  const main = page.locator("main");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Carbon brake pads");
+  await expect(main.getByText("CFB902", { exact: true }).last()).toBeVisible();
+  for (const title of ["About this product", "Bikes it is listed for", "More for the same bikes"]) await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
+  await expect(main.getByText("Interceptor 650")).toBeHidden();
+  await main.locator("summary", { hasText: "Royal Enfield" }).click();
+  await expect(main.getByText("Interceptor 650")).toBeVisible();
+  await expect(main.getByRole("link", { name: "Ask for price", exact: true }).locator("visible=true")).toHaveAttribute("href", /^https:\/\/wa\.me\/\d+\?text=.*CFB902/);
+  await sound(page);
+
+  await page.goto("/accessories/crank1-battery-cb10s");
+  await expect(main.getByText("150 × 86 × 94 mm")).toBeVisible();
+  await sound(page);
+  // the one product its catalogue has no picture of shows the logo, not a blank
+  await page.goto("/accessories/pro-spec-easy-brake");
+  await expect(main.locator('figure img[src*="sod-logo"]')).toHaveCount(1);
+  expect((await page.goto("/accessories/nothing-here"))?.status()).toBe(404);
 });
 
 test("search finds performance accessories, with the brand on each card and the same Ask for price link", async ({ page }) => {
@@ -389,12 +420,21 @@ test("search finds performance accessories, with the brand on each card and the 
   const section = page.getByRole("region", { name: "Performance accessories" });
   await expect(section.getByRole("heading", { level: 3, name: "Atlas", exact: true })).toBeVisible();
   await expect(section.getByText("Red Rooster Performance").first()).toBeVisible();
-  await expect(section.getByRole("link", { name: /Ask for price: Red Rooster Performance Atlas \(Classic 650\)/ })).toHaveAttribute("href", /^https:\/\/wa\.me\/\d+\?text=/);
+  await expect(section.getByRole("link", { name: /Ask for price: Red Rooster Performance Atlas \(Royal Enfield Classic 650\)/ })).toHaveAttribute("href", /^https:\/\/wa\.me\/\d+\?text=/);
   await sound(page);
 
-  // the category's own name lists everything
+  // a bike in the search: each card names it, with front or rear, instead of a list of makes
+  await page.goto("/search?q=duke+390+brake+pads");
+  await expect(section.locator("li").filter({ hasText: "CFB606" })).toContainText("KTM 390 Duke 2014 onwards. Front");
+
+  // an accessory's own part number finds it
+  await page.goto("/search?q=cfb902");
+  await expect(section.getByRole("link", { name: /Ask for price/ })).toHaveCount(1);
+
+  // the category's own name lists everything: the first products, and the way to the rest
   await page.goto("/search?q=performance+accessories");
-  await expect(page.getByRole("region", { name: "Performance accessories" }).getByRole("link", { name: /Ask for price/ })).toHaveCount(50);
+  await expect(page.getByRole("region", { name: "Performance accessories" }).getByRole("link", { name: /Ask for price/ })).toHaveCount(24);
+  await expect(page.getByRole("link", { name: "Browse all accessories" })).toHaveAttribute("href", "/c/performance-accessories");
 
   // parts and accessories can both match: the parts stay first and a link jumps to the accessories
   await page.goto("/search?q=exhaust");

@@ -41,3 +41,9 @@ export async function sound(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow, "horizontal overflow").toBeLessThanOrEqual(0);
 }
+
+/** Waits until links and search forms are handled inside the site (NavFeedback). Before that a submit is an ordinary page load; Safari's engine gets there well after the network is quiet. */
+export async function navReady(page: Page) {
+  await page.waitForFunction(() => Object.keys(document.querySelector(".nav-line") ?? {}).some((k) => k.startsWith("__react")));
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 100)))); // its effects run after the paint
+}

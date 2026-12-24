@@ -80,8 +80,8 @@ export function NavFeedback() {
       if (form.getAttribute("role") !== "search") return;
       (document.activeElement as HTMLElement | null)?.blur(); // puts the phone's keyboard away
       e.preventDefault();
-      const q = String(new FormData(form).get("q") ?? "");
-      startSearch(() => router.push(`/search?${new URLSearchParams({ q })}`));
+      const query = new URLSearchParams([...new FormData(form)].filter(([, v]) => v !== "").map(([k, v]) => [k, String(v)]));
+      startSearch(() => router.push(`${form.getAttribute("action")}?${query}`));
     };
     document.addEventListener("pointerover", over);
     document.addEventListener("click", click, true);

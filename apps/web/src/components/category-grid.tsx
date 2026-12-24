@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ChevronRight } from "lucide-react";
 import { s } from "@/lib/strings";
 import { ACCESSORIES, ACCESSORY_CATEGORY } from "@/server/accessories";
+import { MAKES } from "@/server/accessories/list";
 import type { CategoryId } from "@/server/catalog";
 import { CategoryIcon } from "./icons";
 
@@ -16,7 +17,7 @@ function AccessoriesTile({ name, href, note }: { name: string; href: string; not
     <Link href={href} className="card flex items-center gap-4 overflow-hidden p-4 max-sm:flex-wrap sm:gap-6 sm:px-6">
       <span className="min-w-0 flex-1 basis-56">
         <span className="flex items-center gap-1 text-lg font-extrabold [font-stretch:108%]">{name}<ChevronRight aria-hidden="true" className="size-5 shrink-0 text-accent" /></span>
-        <span className="block text-sm text-dim">{s.accessories.teaser}{note && `. ${note}`}</span>
+        <span className="block text-sm text-dim">{s.accessories.teaser(MAKES.length)}{note && `. ${note}`}</span>
       </span>
       <span className="flex items-center gap-4 sm:gap-8">
         {SHOWN.map((p, i) => <Image key={p.src} src={p.src} alt="" width={p.width} height={p.height} sizes="8rem" className={`h-14 w-auto max-w-32 object-contain sm:h-20 ${i > 2 ? "hidden lg:block" : ""}`} />)}

@@ -18,6 +18,7 @@ Slug rule: readable slug + stable id where needed, so renames don't break links 
 | `/bike/[configId]` | **Bike page** (spec sheet, service kit, category tree, diagrams entry) | §4 | Operate | MVP |
 | `/categories` | Category tree | §5 | Operate | MVP |
 | `/c/[category]` | Category listing (all bikes) | §5 | Operate | MVP |
+| `/accessories/[id]` | Performance accessory (third-party, any make) | §5 | Operate | MVP |
 | `/c/[category]/[configId]` | Category listing for a bike (SEO page per bike × category) | §5 | Operate | MVP |
 | `/parts/[partSlug]` | **Product (part) page** | §6 | Operate | MVP |
 | `/bike/[configId]/diagrams` | Diagram groups | §7 | Operate | MVP |
