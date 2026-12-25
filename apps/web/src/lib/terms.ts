@@ -179,21 +179,5 @@ export const terms = {
         "We acknowledge a complaint within 48 hours and aim to resolve it within one month of receiving it.",
       ],
     },
-    {
-      id: "law",
-      title: "Governing law",
-      clauses: [
-        "These terms are governed by the laws of India. Disputes go to the courts in Maharashtra.",
-        "If you are a consumer, you can also take a complaint to the consumer commission for the place where you live or work.",
-      ],
-    },
-    {
-      id: "changes",
-      title: "Changes to these terms",
-      clauses: [
-        "We may update these terms. The date at the top shows the latest version. The version in force when you place an order applies to that order.",
-        "If a court finds that one part of these terms cannot be enforced, the rest still applies.",
-      ],
-    },
   ] satisfies Section[] as Section[],
 };

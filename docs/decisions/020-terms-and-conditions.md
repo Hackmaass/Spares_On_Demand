@@ -12,7 +12,7 @@ Date: 2026-12-25. Status: accepted. Text: `apps/web/src/lib/terms.ts`, page: `/p
 - Prices and payment follow the WhatsApp quote flow ([006](006-whatsapp-only-orders.md)). Quotes are valid "for the period written in them", because the draft left the number of days blank.
 - Aftermarket parts carry a warranty only where the listing or invoice says so: some listed batteries do have one.
 - The restocking fee does not apply when the customer's bike details were right and our listing or advice was wrong.
-- Sections 12 to 16 (liability, personal details, complaints, law, changes) were written for the draft, which stopped in section 11.
+- Sections 12 to 14 (liability, personal details, complaints) were written for the draft, which stopped in section 11. Sections 15 (governing law, Maharashtra courts) and 16 (changes to the terms) were written too, and removed at the owner's request on the same day they were published.
 
 ## Still missing
 - The shop's address and a named grievance officer (name, designation, contact), which the Consumer Protection (E-Commerce) Rules, 2020 require on the site. Add them to the business details on the page.
