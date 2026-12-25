@@ -9,7 +9,12 @@ import { s } from "@/lib/strings";
 import { bikeLabel, configById } from "@/server/bike";
 import { CATEGORIES, categoryOfSection, figuresFor, sectionLabel } from "@/server/catalog";
 
-export const metadata: Metadata = { title: s.diagrams.title };
+export async function generateMetadata({ params }: { params: Promise<{ configId: string }> }): Promise<Metadata> {
+  const config = configById((await params).configId);
+  if (!config) return { title: s.notFound.title };
+  const label = bikeLabel(config);
+  return { title: `${s.diagrams.title}: ${label}`, description: s.seo.diagrams(label, figuresFor(config.id).length) };
+}
 
 export default async function Diagrams({ params, searchParams }: { params: Promise<{ configId: string }>; searchParams: Promise<{ c?: string }> }) {
   const config = configById((await params).configId);

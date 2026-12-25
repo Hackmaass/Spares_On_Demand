@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 import { placeOrder, type CheckoutState } from "@/app/actions";
 import { SendingScreen } from "@/components/boot/sending-screen";
@@ -68,6 +69,9 @@ export function CheckoutForm() {
         </div>
       </fieldset>
       <div>
+        {/* before the button, so the fee is read before the order goes; a new tab, so the filled-in form is not lost */}
+        <p className="text-sm">{s.checkout.fee}</p>
+        <p className="mb-2 text-sm">{s.checkout.agree} <Link href="/policies/terms" target="_blank" className="link inline-block py-3.5 font-semibold">{s.checkout.terms}<span className="sr-only"> {s.checkout.newTab}</span></Link></p>
         <button className="btn btn-primary w-full sm:w-auto sm:min-w-64" disabled={pending}>{pending ? s.checkout.placing : s.checkout.place}</button>
         <p className="mt-2 text-sm text-dim">{s.checkout.privacy}</p>
       </div>

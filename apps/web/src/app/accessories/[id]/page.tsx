@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { CopyButton } from "@/components/copy-button";
 import { Crumbs } from "@/components/crumbs";
 import { AccessoryGrid, Picture } from "@/features/accessories/accessory-list";
-import { jsonLd, SITE_URL } from "@/lib/seo";
+import { jsonLd, OPEN_GRAPH, SITE_URL } from "@/lib/seo";
 import { s } from "@/lib/strings";
 import { accessoryById, ACCESSORY_CATEGORY, accessoryLabel, brandOf, byMake, priceRequestUrl, typeOf } from "@/server/accessories";
 import { relatedAccessories } from "@/server/accessories/list";
@@ -13,7 +13,13 @@ type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const a = accessoryById((await params).id);
-  return a ? { title: accessoryLabel(a), description: `${a.summary} ${a.about[0]}`.slice(0, 300) } : { title: s.notFound.title };
+  if (!a) return { title: s.notFound.title };
+  return {
+    title: accessoryLabel(a),
+    description: `${a.summary} ${a.about[0]}`.slice(0, 300),
+    // a shared link shows the product; one without a picture keeps the site's own
+    ...(a.image && { openGraph: { ...OPEN_GRAPH, images: [{ url: a.image.src, width: a.image.width, height: a.image.height, alt: accessoryLabel(a) }] } }),
+  };
 }
 
 export default async function AccessoryPage({ params }: Props) {

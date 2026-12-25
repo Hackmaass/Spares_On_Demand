@@ -16,7 +16,12 @@ type Props = { params: Promise<{ configId: string; figureId: string }>; searchPa
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { configId, figureId } = await params;
   const config = configById(configId);
-  return { title: config && figureById(configId, figureId) ? `${sectionLabel(configId, figureId)}, ${bikeLabel(config)}` : s.notFound.title };
+  const figure = figureById(configId, figureId);
+  if (!config || !figure) return { title: s.notFound.title };
+  const section = sectionLabel(configId, figureId);
+  const label = bikeLabel(config);
+  const numbers = new Set(figure.items.flatMap((i) => (i.partNo ? [i.partNo] : [])));
+  return { title: `${section}, ${label}`, description: s.seo.figure(section, label, numbers.size, figure.drawings.length > 0) };
 }
 
 export default async function FigurePage({ params, searchParams }: Props) {

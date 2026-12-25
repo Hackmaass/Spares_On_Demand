@@ -11,7 +11,7 @@ import { SheetSwipe } from "@/components/sheet-swipe";
 import { SocialLinks } from "@/components/social";
 import { BikePicker } from "@/features/bike/picker";
 import { SHOW_PRICES } from "@/lib/flags";
-import { INDEXABLE, SITE_URL } from "@/lib/seo";
+import { INDEXABLE, OPEN_GRAPH, SITE_URL } from "@/lib/seo";
 import { removeBike } from "@/app/actions";
 import { cartLines, noBikeChosen, savedBike } from "@/lib/session";
 import { s } from "@/lib/strings";
@@ -34,10 +34,11 @@ const archivo = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${s.brand}: ${s.tagline}`, template: `%s | ${s.brand}` },
-  description: s.tagline,
+  description: s.seo.home,
   // "./" is this page's own address without its query string, so filtered and paged lists all point at one canonical URL
   alternates: { canonical: "./" },
-  openGraph: { siteName: s.brand, locale: "en_IN", type: "website" },
+  // the share picture is opengraph-image.png beside this file
+  openGraph: OPEN_GRAPH,
   // previews, local runs and tests are never indexed; the live deploy is (pages that must stay private say so themselves)
   robots: INDEXABLE ? { index: true, follow: true } : { index: false, follow: false },
 };

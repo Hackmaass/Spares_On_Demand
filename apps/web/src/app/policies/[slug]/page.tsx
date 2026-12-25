@@ -9,7 +9,7 @@ type Props = { params: Promise<{ slug: string }> };
 const { pages } = s.policies;
 const titleOf = (slug: string) => (Object.hasOwn(pages, slug) ? pages[slug as keyof typeof pages] : undefined);
 
-// not indexed while the pages are placeholders; when the real text is in, drop PRIVATE and add them to sitemapPaths()
+// the pages whose text is not written yet; a finished one has its own folder beside this (see terms/), is indexed and is in SITEMAPS (server/seo)
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: titleOf((await params).slug) ?? s.notFound.title, ...PRIVATE };
 }

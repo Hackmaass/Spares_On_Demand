@@ -6,7 +6,7 @@ import { s } from "@/lib/strings";
 import { ACCESSORIES, ACCESSORY_CATEGORY } from "@/server/accessories";
 import { CATEGORIES, partsInCategory } from "@/server/catalog";
 
-export const metadata: Metadata = { title: s.nav.categories };
+export const metadata: Metadata = { title: s.seo.categoriesTitle, description: s.seo.categories };
 
 export default async function Categories() {
   const configId = (await savedBike())?.configId;

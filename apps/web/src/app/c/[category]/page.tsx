@@ -16,12 +16,19 @@ type Props = { params: Promise<{ category: string }>; searchParams: Promise<List
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const category = categoryById((await params).category);
   if (category?.id === ACCESSORY_CATEGORY) {
-    const { type, make, model } = readFilter(await searchParams);
-    const name = TYPES.find((t) => t.id === type)?.name;
+    const query = await searchParams;
+    const { type, make, model } = readFilter(query);
+    const name = TYPES.find((t) => t.id === type)?.name ?? category.name;
+    // a type's list and each of its further pages are pages of their own; the layout's canonical would drop the query and fold them into one
+    const own = new URLSearchParams({ ...(type && { type }), ...(type && /^([2-9]|[1-9]\d+)$/.test(query.page ?? "") && { page: query.page! }) });
     // every make and model would be its own near-copy of the same list, so only the plain and by-type lists are indexed
-    return { title: name ?? category.name, description: s.seo.category(name ?? category.name), ...((make || model) && PRIVATE) };
+    return {
+      title: s.seo.accessoriesTitle(name),
+      description: s.seo.accessories(name),
+      ...(make || model ? PRIVATE : { alternates: { canonical: `/c/${category.id}${own.size ? `?${own}` : ""}` } }),
+    };
   }
-  return category ? { title: category.name, description: s.seo.category(category.name) } : { title: s.notFound.title };
+  return category ? { title: s.seo.categoryTitle(category.name), description: s.seo.category(category.name) } : { title: s.notFound.title };
 }
 
 export default async function Category({ params, searchParams }: Props) {

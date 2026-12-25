@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { navReady, sound } from "./helpers";
+import { FILTER_PART, fillCart, navReady, sound } from "./helpers";
 
 const GT = "continental-gt-650-bs6";
 const BIKE = `/bike/${GT}`;
@@ -499,6 +499,39 @@ for (const [slug, name] of [["privacy", "Privacy policy"], ["terms", "Terms and 
     await sound(page);
   });
 }
+
+test("the terms: every contents link has its section, and the fee and the business details show", async ({ page }) => {
+  await page.goto("/policies/terms");
+  const targets = await page.locator("main nav a[href^='#']").evaluateAll((links) => links.map((a) => !!document.querySelector(a.getAttribute("href")!)));
+  expect(targets.length).toBeGreaterThan(0);
+  expect(targets).not.toContain(false);
+  await expect(page.locator("#returns")).toContainText("restocking fee of 70% of the invoice value");
+  await expect(page.getByRole("region", { name: "Business details" })).toContainText("GSTIN");
+  await page.goto("/policies/terms#returns");
+  await expect(page.getByRole("heading", { name: /Cancellations, returns and refunds/ })).toBeInViewport();
+});
+
+test("checkout names the wrong-part fee and links the terms before the order is sent", async ({ page, context }) => {
+  await fillCart(context, [[FILTER_PART, 1]]);
+  await page.goto("/checkout");
+  await expect(page.getByText("70% restocking fee")).toBeVisible();
+  const link = page.locator("form").getByRole("link", { name: /Terms and conditions/ });
+  await expect(link).toHaveAttribute("href", "/policies/terms");
+  await expect(link).toHaveAttribute("target", "_blank"); // the filled-in form must survive
+  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+  await sound(page);
+});
+
+test("search engines: the sitemap index lists every file, a type's list is its own page, and a shared link has a picture", async ({ request }) => {
+  const files = [...(await (await request.get("/sitemap.xml")).text()).matchAll(/<loc>([^<]+)/g)].map((m) => new URL(m[1]).pathname);
+  expect(files).toEqual(["pages", "bikes", "diagrams", "accessories", "parts"].map((name) => `/sitemap/${name}.xml`));
+  for (const file of files) expect(await (await request.get(file)).text(), file).toContain("<loc>https://");
+  const head = async (path: string) => (await (await request.get(path)).text()).split("</head>")[0];
+  expect(await head("/c/performance-accessories?type=brake-pads")).toMatch(/rel="canonical" href="[^"]*\?type=brake-pads"/);
+  expect(await head("/c/performance-accessories?type=brake-pads&page=2")).toMatch(/rel="canonical" href="[^"]*\?type=brake-pads&amp;page=2"/);
+  expect(await head("/c/engine?g=x&page=2")).toMatch(/rel="canonical" href="[^"]*\/c\/engine"/);
+  expect(await head("/")).toMatch(/property="og:image" content="[^"]*opengraph-image/);
+});
 
 test("an unknown policy address is a 404", async ({ page }) => {
   expect((await page.goto("/policies/constructor"))!.status()).toBe(404);

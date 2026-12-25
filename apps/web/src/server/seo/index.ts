@@ -3,19 +3,18 @@ import { ACCESSORIES, ACCESSORY_CATEGORY, TYPES } from "../accessories";
 import { CONFIGS } from "../bike";
 import { CATEGORIES, figuresFor, parts } from "../catalog";
 
-export function sitemapPaths(): string[] {
-  return [
+/** One sitemap file per kind of page, so Search Console shows which kind is not being indexed. Each name is the file's: /sitemap/<name>.xml */
+export const SITEMAPS: Record<string, () => string[]> = {
+  pages: () => [
     "/",
     "/categories",
     "/about",
+    "/policies/terms",
     ...CATEGORIES.map((c) => `/c/${c.id}`),
-    ...CONFIGS.flatMap((c) => [
-      `/bike/${c.id}`,
-      `/bike/${c.id}/diagrams`,
-      ...figuresFor(c.id).map((f) => `/bike/${c.id}/diagrams/${f.id}`),
-    ]),
     ...TYPES.map((t) => `/c/${ACCESSORY_CATEGORY}?type=${t.id}`),
-    ...ACCESSORIES.map((a) => `/accessories/${a.id}`),
-    ...parts.map((p) => `/parts/${p.slug}`),
-  ];
-}
+  ],
+  bikes: () => CONFIGS.flatMap((c) => [`/bike/${c.id}`, `/bike/${c.id}/diagrams`]),
+  diagrams: () => CONFIGS.flatMap((c) => figuresFor(c.id).map((f) => `/bike/${c.id}/diagrams/${f.id}`)),
+  accessories: () => ACCESSORIES.map((a) => `/accessories/${a.id}`),
+  parts: () => parts.map((p) => `/parts/${p.slug}`),
+};

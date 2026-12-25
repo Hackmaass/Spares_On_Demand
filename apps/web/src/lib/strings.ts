@@ -322,6 +322,10 @@ export const s = {
     placing: "Opening WhatsApp…",
     fix: "Check the marked fields.",
     privacy: "This opens WhatsApp with your order, name and address ready to send to us. We do not save them on this site.",
+    agree: "By sending this order you agree to our",
+    terms: "Terms and conditions",
+    newTab: "(opens in a new tab)",
+    fee: "Check the fit first: if you choose the wrong part, we may charge a 70% restocking fee and return shipping.",
     bike: "For your bike",
     myOrders: "My orders",
     next: "You send this order to us on WhatsApp. We reply there with the price and when it can ship. You pay then, not now.",
@@ -394,16 +398,24 @@ export const s = {
     whatsappValue: "Message us",
     emailLabel: "Email",
   },
-  // placeholders until the owner supplies the real text; the keys are the /policies/<slug> addresses
+  // the keys are the /policies/<slug> addresses. The terms' text is in terms.ts; privacy is a placeholder until the owner supplies it
   policies: {
     pages: { privacy: "Privacy policy", terms: "Terms and conditions" },
     soon: "We are still writing this page. If you have a question before it is ready, ask us.",
   },
   // search-result descriptions; fitment is worded as "listed in the parts book", never as a promise it fits
   seo: {
+    home: "Royal Enfield spare parts by exact part number, matched to your model and variant, plus performance accessories for many makes of motorcycle. Order on WhatsApp.",
+    categoriesTitle: "Motorcycle spare parts by category",
+    categories: "Browse Royal Enfield spare parts by category, from engine and brakes to body and electricals, plus performance accessories for many makes of motorcycle.",
+    accessoriesTitle: (name: string) => `${name} for motorcycles`,
+    accessories: (name: string) => `${name} for many makes of motorcycle, from the brands' own catalogues. See which bikes each product is listed for and ask us for the price.`,
+    diagrams: (label: string, sections: number) => `The ${label} parts book, section by section: ${n(sections, "section")} with part numbers and quantities. Open one to find the part you need.`,
+    figure: (section: string, label: string, parts: number, drawing: boolean) => `${section} for the Royal Enfield ${label}: ${drawing ? drawn("exploded drawing and ", "") : ""}${n(parts, "part number")} from the parts book, with quantities.`,
+    categoryTitle: (name: string) => `${name}: Royal Enfield spare parts`,
     part: (name: string, partNo: string, bikes: string) => `${name}, part number ${partNo}. Listed in the parts book for ${bikes}. Check it against your bike before you order.`,
     bike: (label: string, parts: string, sections: number) => `${label} spare parts: ${parts} part numbers across ${sections} sections of the parts book. Find the part, check it fits your bike, ask for a quote.`,
-    category: (name: string) => `${name} for Royal Enfield motorcycles. Choose your bike to see only the parts listed for it.`,
+    category: (name: string) => `${name}: spare parts for Royal Enfield motorcycles, by part number. Choose your bike to see only the parts listed for it.`,
   },
   notFound: { title: "Page not found", body: "That page isn't here. Search for the part instead.", action: "Back to the shop" },
   error: { title: "Something went wrong", body: "The page failed to load. Your cart is safe.", retry: "Try again" },

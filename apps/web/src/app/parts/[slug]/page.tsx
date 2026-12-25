@@ -72,21 +72,11 @@ export default async function PartPage({ params }: Props) {
   ];
 
   // no Offer: there are no real prices yet, and made-up ones would be an invented claim
-  const structured = [
-    { "@context": "https://schema.org", "@type": "Product", name: part.name, sku: part.partNo, mpn: part.partNo, category: category.name, url: `${SITE_URL}/parts/${part.slug}` },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: category.name, item: `${SITE_URL}/c/${category.id}` },
-        { "@type": "ListItem", position: 2, name: part.name },
-      ],
-    },
-  ];
+  const structured = { "@context": "https://schema.org", "@type": "Product", name: part.name, sku: part.partNo, mpn: part.partNo, category: category.name, url: `${SITE_URL}/parts/${part.slug}` };
 
   return (
     <div className="shell">
-      {structured.map((d) => <script key={d["@type"]} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(d) }} />)}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structured) }} />
       <Crumbs items={[{ label: category.name, href: `/c/${category.id}` }, { label: part.name }]} />
 
       {/* one reading order for both: what it is and whether it fits, the way to buy it, where it sits. On desktop the buying box

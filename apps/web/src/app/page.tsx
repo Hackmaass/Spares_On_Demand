@@ -7,12 +7,13 @@ import { BikePicker } from "@/features/bike/picker";
 import { jsonLd, SITE_URL } from "@/lib/seo";
 import { savedBike } from "@/lib/session";
 import { s } from "@/lib/strings";
+import { terms } from "@/lib/terms";
 import { bikeContext, describeBike, MAKES, MODELS, pickerMakes } from "@/server/bike";
 import { CATEGORIES, serviceBasket } from "@/server/catalog";
 
 // tells Google the site is the business "Spares on Demand" and which profiles are the same business
 const BRAND_LD = [
-  { "@context": "https://schema.org", "@type": "Organization", name: s.brand, url: SITE_URL, logo: `${SITE_URL}/icon.png`, sameAs: [s.footer.instagramHref, s.footer.facebookHref] },
+  { "@context": "https://schema.org", "@type": "Organization", name: s.brand, legalName: terms.legalName, url: SITE_URL, telephone: s.footer.phone, email: s.footer.email, logo: `${SITE_URL}/icon.png`, sameAs: [s.footer.instagramHref, s.footer.facebookHref] },
   { "@context": "https://schema.org", "@type": "WebSite", name: s.brand, url: SITE_URL },
 ];
 

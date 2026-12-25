@@ -167,7 +167,8 @@ Name, city, ratings, dispatch performance, genuine-proof badge, return policy.
 ## 15. Help, policies, articles (Read mode)
 - Help centre with search; key articles: *Find your chassis number*, *UCE vs J-series: which do I have?*, *Genuine vs aftermarket*, *Returns*, *COD*
 - Policies: returns, shipping, privacy (DPDP), terms, genuine-parts policy, seller policy
-- **Built so far (2026-12-23):** `/policies/privacy` and `/policies/terms` as placeholders, linked from the footer, `noindex` and out of the sitemap. When the real text arrives, add it, then remove `robots` from the page and add both to `sitemapPaths()`
+- **Terms (2026-12-25):** `/policies/terms`, text in `src/lib/terms.ts`, indexed and in the sitemap. Main points, numbered clauses with a contents list (folded on phones, beside the text on laptops), business details. It also holds the shipping and returns rules until those get pages of their own. Owner's rules and what is still missing: [decision 020](../decisions/020-terms-and-conditions.md)
+- **Privacy:** `/policies/privacy` is a placeholder, linked from the footer, `noindex` and out of the sitemap. When the real text arrives, give it its own folder like terms and add it to `SITEMAPS`
 
 ## 15b. About us (`/about`)
 
