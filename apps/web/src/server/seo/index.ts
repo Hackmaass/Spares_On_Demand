@@ -10,6 +10,7 @@ export const SITEMAPS: Record<string, () => string[]> = {
     "/categories",
     "/about",
     "/policies/terms",
+    "/policies/privacy",
     ...CATEGORIES.map((c) => `/c/${c.id}`),
     ...TYPES.map((t) => `/c/${ACCESSORY_CATEGORY}?type=${t.id}`),
   ],

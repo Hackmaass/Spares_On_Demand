@@ -500,15 +500,33 @@ for (const [slug, name] of [["privacy", "Privacy policy"], ["terms", "Terms and 
   });
 }
 
-test("the terms: every contents link has its section, and the fee and the business details show", async ({ page }) => {
-  await page.goto("/policies/terms");
-  const targets = await page.locator("main nav a[href^='#']").evaluateAll((links) => links.map((a) => !!document.querySelector(a.getAttribute("href")!)));
-  expect(targets.length).toBeGreaterThan(0);
-  expect(targets).not.toContain(false);
-  await expect(page.locator("#returns")).toContainText("restocking fee of 70% of the invoice value");
-  await expect(page.getByRole("region", { name: "Business details" })).toContainText("GSTIN");
-  await page.goto("/policies/terms#returns");
-  await expect(page.getByRole("heading", { name: /Cancellations, returns and refunds/ })).toBeInViewport();
+for (const [slug, section, text, heading] of [
+  ["terms", "returns", "restocking fee of 70% of the invoice value", /Cancellations, returns and refunds/],
+  ["privacy", "cookies", "two small cookies", /Cookies and searches/],
+] as const) {
+  test(`the ${slug} page: every contents link has its section, and the business details show`, async ({ page }) => {
+    await page.goto(`/policies/${slug}`);
+    const targets = await page.locator("main nav a[href^='#']").evaluateAll((links) => links.map((a) => !!document.querySelector(a.getAttribute("href")!)));
+    expect(targets.length).toBeGreaterThan(0);
+    expect(targets).not.toContain(false);
+    await expect(page.locator(`#${section}`)).toContainText(text);
+    await expect(page.getByRole("region", { name: "Business details" })).toContainText("GSTIN");
+    await page.goto(`/policies/${slug}#${section}`);
+    await expect(page.getByRole("heading", { name: heading })).toBeInViewport();
+  });
+}
+
+test("the privacy policy is true: shopping sets only the two cookies it names, and no page calls another website", async ({ page, context }) => {
+  const outside = new Set<string>();
+  page.on("request", (r) => { const { hostname, protocol } = new URL(r.url()); if (protocol.startsWith("http") && hostname !== "localhost") outside.add(hostname); });
+  await page.goto(FILTER);
+  await page.getByRole("button", { name: /^Add to cart/ }).first().click();
+  await expect(added(page)).toBeVisible();
+  for (const path of ["/", "/cart", "/checkout", "/policies/privacy"]) await page.goto(path);
+  await page.locator("#bike-sheet").evaluate((el: HTMLElement) => el.showPopover());
+  await page.getByRole("button", { name: "Shop without a bike" }).click();
+  await expect.poll(async () => (await context.cookies()).map((c) => c.name).filter((name) => name !== "sod_boot").sort()).toEqual(["sod_bike", "sod_cart"]); // sod_boot is this suite's own: it skips the intro
+  expect([...outside]).toEqual([]);
 });
 
 test("checkout names the wrong-part fee and links the terms before the order is sent", async ({ page, context }) => {

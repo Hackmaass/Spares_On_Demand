@@ -398,10 +398,9 @@ export const s = {
     whatsappValue: "Message us",
     emailLabel: "Email",
   },
-  // the keys are the /policies/<slug> addresses. The terms' text is in terms.ts; privacy is a placeholder until the owner supplies it
+  // the keys are the /policies/<slug> addresses. Their text is in terms.ts and privacy.ts
   policies: {
     pages: { privacy: "Privacy policy", terms: "Terms and conditions" },
-    soon: "We are still writing this page. If you have a question before it is ready, ask us.",
   },
   // search-result descriptions; fitment is worded as "listed in the parts book", never as a promise it fits
   seo: {

@@ -5,6 +5,8 @@
 /** A clause is a sentence or two, or a lead line with a list under it. */
 export type Clause = string | { lead: string; items: string[] };
 export type Section = { id: string; title: string; clauses: Clause[]; link?: { href: string; label: string } };
+/** What a legal page shows (components/legal-page.tsx). The labels and business details below are shared by all of them. */
+export type LegalDoc = { description: string; updated: string; key: string[][]; sections: Section[] };
 
 export const terms = {
   description: "The terms for ordering from Spares on Demand: prices and quotes, delivery, returns, refunds, warranty and complaints.",

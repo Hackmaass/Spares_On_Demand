@@ -15,7 +15,7 @@ describe("SITEMAPS", () => {
     expect(paths).toContain("/");
     expect(paths).toContain("/about");
     expect(paths).toContain("/policies/terms");
-    expect(paths).not.toContain("/policies/privacy"); // still a placeholder
+    expect(paths).toContain("/policies/privacy");
     for (const c of CONFIGS) expect(paths).toContain(`/bike/${c.id}`);
     expect(paths.filter((p) => p.startsWith("/parts/")).length).toBe(parts.length);
     expect(paths.filter((p) => /^\/(admin|staff|cart|checkout|account|garage|search)/.test(p) || p.endsWith("/service-kit"))).toEqual([]);

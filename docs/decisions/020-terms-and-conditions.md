@@ -16,5 +16,5 @@ Date: 2026-12-25. Status: accepted. Text: `apps/web/src/lib/terms.ts`, page: `/p
 
 ## Still missing
 - The shop's address and a named grievance officer (name, designation, contact), which the Consumer Protection (E-Commerce) Rules, 2020 require on the site. Add them to the business details on the page.
-- The privacy policy, which these terms refer to.
+- ~~The privacy policy, which these terms refer to.~~ Written on 2026-12-25: [021](021-privacy-policy.md).
 - A lawyer's review.
