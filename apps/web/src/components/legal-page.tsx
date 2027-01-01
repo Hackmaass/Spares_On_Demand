@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Crumbs } from "@/components/crumbs";
 import { s } from "@/lib/strings";
 import { terms as t, type LegalDoc } from "@/lib/terms";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { SHOW_PRICES } from "@/lib/flags";
 import { formatINR, percentOff } from "@/lib/money";
 import { s } from "@/lib/strings";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { ChevronRight } from "lucide-react";
 import { BikeIcon } from "@/components/icons";
 import { CategoryGrid } from "@/components/category-grid";

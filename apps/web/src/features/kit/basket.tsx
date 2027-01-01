@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useActionState, useState } from "react";
 import { addToCart, type AddState } from "@/app/actions";
 import { AddLabel, AddResult, useAdded } from "@/components/add-to-cart";

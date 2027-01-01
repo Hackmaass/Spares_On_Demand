@@ -2,7 +2,7 @@
 
 import { CartCount } from "@/components/cart-count";
 import { ChevronDown, Menu, Search, ShoppingCart, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { s } from "@/lib/strings";
 import { LogoPart } from "./logo";

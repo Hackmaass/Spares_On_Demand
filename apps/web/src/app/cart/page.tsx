@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { CategoryGrid } from "@/components/category-grid";
 import { Crumbs } from "@/components/crumbs";
 import { OrderSummary } from "@/components/summary";

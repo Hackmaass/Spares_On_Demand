@@ -1,6 +1,6 @@
 import { ArrowUpDown, ChevronRight, SlidersHorizontal } from "lucide-react";
 import { BikeIcon } from "./icons";
-import Link from "next/link";
+import Link from "@/components/link";
 import { SHOW_PRICES } from "@/lib/flags";
 import { s } from "@/lib/strings";
 import { CATEGORIES, type CategoryId, type Part } from "@/server/catalog";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import Image from "next/image";
 import { ChevronRight } from "lucide-react";
 import { s } from "@/lib/strings";

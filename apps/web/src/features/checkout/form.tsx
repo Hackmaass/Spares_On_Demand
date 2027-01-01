@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useActionState, useEffect, useRef } from "react";
 import { placeOrder, type CheckoutState } from "@/app/actions";
 import { SendingScreen } from "@/components/boot/sending-screen";

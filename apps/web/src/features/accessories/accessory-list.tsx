@@ -1,6 +1,6 @@
 import { MessageCircle } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { LogoPart } from "@/components/logo";
 import { PageEnter } from "@/components/page-enter";
 import { shopWhatsAppUrl } from "@/lib/shop";

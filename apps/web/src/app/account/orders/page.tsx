@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Crumbs } from "@/components/crumbs";
 import { formatIST } from "@/lib/time";
 import { PRIVATE } from "@/lib/seo";

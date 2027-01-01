@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { s } from "@/lib/strings";
 import { requireAdmin } from "@/lib/user";
 import { formatIST } from "@/lib/time";

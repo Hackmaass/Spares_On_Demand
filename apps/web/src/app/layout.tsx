@@ -1,7 +1,7 @@
 import { ChevronDown, X } from "lucide-react";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Suspense } from "react";
 import { BootScreen } from "@/components/boot/boot-screen";
 import { Header } from "@/components/header";

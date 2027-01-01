@@ -1,7 +1,7 @@
 "use client";
 
 import { CircleX, Minus, Plus } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useOptimistic, useState } from "react";
 import { updateLine } from "@/app/actions";
 import { FitChip } from "@/components/fit";
