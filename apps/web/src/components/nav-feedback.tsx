@@ -57,11 +57,14 @@ export function NavFeedback() {
 
   useEffect(() => {
     let dwell: ReturnType<typeof setTimeout> | undefined;
+    let clickedAt = { x: -9, y: -9 };
     const load = (a: HTMLAnchorElement) => router.prefetch(a.pathname + a.search, { kind: "full" } as Parameters<typeof router.prefetch>[1]);
     const over = (e: PointerEvent) => {
       clearTimeout(dwell);
-      const a = e.pointerType === "mouse" ? target(e) : null;
-      if (a) dwell = setTimeout(() => load(a), 70); // a pointer only passing over loads nothing
+      // after a click the new page slides in under a mouse that has not moved: that is not a wish to open what it landed on
+      const still = Math.hypot(e.clientX - clickedAt.x, e.clientY - clickedAt.y) < 2;
+      const a = e.pointerType === "mouse" && !still ? target(e) : null;
+      if (a) dwell = setTimeout(() => load(a), 150); // a pointer only passing over loads nothing
     };
     const click = (e: MouseEvent) => {
       if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -72,6 +75,8 @@ export function NavFeedback() {
       pressed.current?.removeAttribute("data-going");
       a.setAttribute("data-going", "");
       pressed.current = a;
+      clickedAt = { x: e.clientX, y: e.clientY };
+      clearTimeout(dwell); // the click loads it; a second copy would be waste
       setGoing(true);
     };
     // a plain form submit reloads the whole site, logo intro included. A transition also ends when the result is the page you are on
