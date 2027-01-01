@@ -82,3 +82,11 @@ test("boot screen: with scripts off it still ends by itself, so nobody is strand
   await expect(page.locator(overlay)).toBeHidden({ timeout: 6000 });
   await context.close();
 });
+
+test("boot screen: crawlers get the page without it", async ({ request }) => {
+  const html = async (agent: string) => (await request.get("/categories", { headers: { "User-Agent": agent } })).text();
+  const crawler = await html("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)");
+  expect(crawler).not.toContain("data-boot");
+  expect(crawler).toContain("<h1");
+  expect(await html("Mozilla/5.0 (Linux; Android 16; Pixel 7) Chrome/140.0 Mobile Safari/537.36")).toContain("data-boot");
+});
