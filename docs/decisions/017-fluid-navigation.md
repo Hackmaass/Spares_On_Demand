@@ -9,7 +9,7 @@ The cause was mostly waiting, not missing animation: every search was a full pag
 
 ## Navigation
 - **Search** no longer reloads the site, so no intro. Without scripts it is still an ordinary form.
-- **`components/nav-feedback.tsx`**, once in the layout, serves every link. It loads the page while the mouse rests on a link (70 ms), shows a red line at the top when pressed, and closes the menu so it slides away.
+- **`components/nav-feedback.tsx`**, once in the layout, serves every link. It loads the page while the mouse rests on a link (70 ms; 150 ms since [022](022-hosting-usage.md)), shows a red line at the top when pressed, and closes the menu so it slides away.
 - **The page you are on stays** until the next one is ready. `app/loading.tsx` is gone. After 0.7 s the logo loader appears over the current page (not in the first two seconds after a full load: [018](018-performance.md)).
 - **Trade-off:** pages loaded early cost some extra server requests, on desktop only (on touch a finger landing is often just a scroll). If hosting usage matters, raise the 70 ms or remove `pointerover`. A saved bike or cart change clears what was loaded early.
 

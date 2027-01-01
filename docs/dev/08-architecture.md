@@ -32,7 +32,7 @@
 | ORM / migrations | **Drizzle** with `postgres-js`, connecting through the **Supabase transaction pooler** (port 6543) with `prepare: false` | Typed SQL, plain SQL migrations in git, no runtime magic; the pooler stops short-lived serverless functions from running out of DB connections | — |
 | Search | **Postgres full-text + `pg_trgm`** (typo tolerance) + a synonyms table | No extra service; good enough for tens of thousands of parts | Search p95 > 300 ms or relevance complaints → Meilisearch Cloud (index design in [05 §3](05-business-logic.md) stays the same) |
 | Background jobs | **Postgres `job` table** + Vercel Cron hitting `/api/cron/*` every minute | No queue server; jobs are visible as rows; retries are columns | > ~10k jobs/day or long jobs → Inngest or Trigger.dev |
-| Cache | Next.js cache + CDN for catalogue pages; none for per-user fitment | No Redis to run | Hot DB reads hurt → Upstash Redis |
+| Cache | CDN for drawings, pictures and files; pages are made per visitor (bike, cart) and not cached ([022](../decisions/022-hosting-usage.md)) | No Redis to run | Hot DB reads hurt → Upstash Redis |
 | Files | **Supabase Storage** + Next/Image optimisation | Same account, signed URLs for seller documents | Egress costs → Cloudflare R2 |
 | Auth | **Own phone OTP** (MSG91) + DB sessions; staff via Google login (Auth.js) | Indian phone-first; tiny code; no auth vendor lock-in | — |
 | UI | **Tailwind CSS + Radix primitives**, tokens from DESIGN.md | Accessible primitives; tokens keep the look consistent across three areas | — |
